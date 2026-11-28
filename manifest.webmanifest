@@ -1,0 +1,17 @@
+{
+  "name": "Il colpo d’occhio — Subitizing 0–100",
+  "short_name": "Colpo d’occhio",
+  "description": "Tre lezioni video e due giochi sul subitizing e i fatti matematici fino a 20, 50 e 100.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFBF2",
+  "theme_color": "#FFFBF2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,2190 @@
+{
+ "generated_at": "2026-11-28T11:04:49.798Z",
+ "courses": [
+  {
+   "id": "v1",
+   "file": "media/v1.mp4",
+   "title": "Il colpo d’occhio",
+   "subtitle": "Subitizing e fatti matematici fino a 20 · Classe Prima",
+   "range": "0 → 20",
+   "classLabel": "CLASSE PRIMA · 0–20",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "La colazione della classe",
+     "sub": "Il potere del 5",
+     "start": 0,
+     "dur": 90,
+     "beats": [
+      {
+       "id": "m1-title",
+       "text": "Ciao! Oggi impariamo un superpotere: il colpo d’occhio. Si chiama subitizing: riconoscere una quantità senza contarla una per una.",
+       "start": 0,
+       "dur": 9.97
+      },
+      {
+       "id": "m1-problem",
+       "text": "Prepariamo la merenda: cinque uova sode in un cartone, e per ognuno un casco da cinque banane. Due gruppi diversi, sempre da cinque: senza contare!",
+       "start": 9.97,
+       "dur": 11.19
+      },
+      {
+       "id": "m1-eggs5",
+       "text": "Ecco il cartone da cinque: cinque posti in fila. Se tutti i posti sono pieni, l’occhio dice subito: cinque.",
+       "start": 21.17,
+       "dur": 9.37
+      },
+      {
+       "id": "m1-banana",
+       "text": "Anche il casco di banane è un cinque: cinque banane attaccate allo stesso picciolo. Un solo colpo d’occhio.",
+       "start": 30.53,
+       "dur": 8.6
+      },
+      {
+       "id": "m1-detach",
+       "text": "Ne stacchiamo una: cinque meno uno fa quattro. Ne stacchiamo due: cinque meno due fa tre. Il cinque si scompone, e noi lo vediamo al volo.",
+       "start": 39.13,
+       "dur": 10.89
+      },
+      {
+       "id": "m1-facts",
+       "text": "Ricorda: quattro più uno fa cinque, tre più due fa cinque. Sono gli amici del cinque.",
+       "start": 81.46,
+       "dur": 8.54
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "La scatola da dieci",
+     "sub": "Gli amici del 10",
+     "start": 90,
+     "dur": 105,
+     "beats": [
+      {
+       "id": "m2-problem",
+       "text": "Ora la scatola da dieci uova. Alcune sono state usate per fare una torta: quante ce ne sono, e quante ne mancano?",
+       "start": 90,
+       "dur": 10.84
+      },
+      {
+       "id": "m2-ten",
+       "text": "Il cartone da dieci è fatto di due cinquine: cinque sopra, cinque sotto. Sette uova sono una cinquina piena più due. E i posti vuoti sono tre.",
+       "start": 100.84,
+       "dur": 14.99
+      },
+      {
+       "id": "m2-friends",
+       "text": "Ecco tutti gli amici del dieci. Nove più uno, otto più due, sette più tre, sei più quattro, cinque più cinque: fanno sempre dieci.",
+       "start": 115.84,
+       "dur": 19.85
+      },
+      {
+       "id": "m2-close",
+       "text": "Con il cartone da dieci non serve contare: guardiamo i pieni e i vuoti.",
+       "start": 186.44,
+       "dur": 8.56
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "La collana magica da 20",
+     "sub": "5 gialle, 5 verdi",
+     "start": 195,
+     "dur": 120,
+     "beats": [
+      {
+       "id": "m3-problem",
+       "text": "Per la festa costruiamo una collana da venti perline. Come facciamo a sapere subito quante perline spostiamo, senza contarle?",
+       "start": 195,
+       "dur": 16.4
+      },
+      {
+       "id": "m3-build",
+       "text": "Entrano cinque gialle, poi cinque verdi: siamo a dieci. Ancora cinque gialle: quindici. E cinque verdi: venti.",
+       "start": 211.4,
+       "dur": 30.4
+      },
+      {
+       "id": "m3-slide",
+       "text": "Spostiamo due blocchi interi: cinque e cinque fanno dieci. Ne aggiungo tre gialle: tredici. Poi un altro blocco da cinque: quindici. E due verdi in più: diciassette.",
+       "start": 241.8,
+       "dur": 30.4
+      },
+      {
+       "id": "m3-morph",
+       "text": "La collana diventa una linea numerica: tacche grandi a dieci, tacche medie a cinque. I numeri da undici a venti sono dieci più qualcosa.",
+       "start": 272.2,
+       "dur": 22.4
+      },
+      {
+       "id": "m3-facts",
+       "text": "Da dieci in poi aggiungiamo solo le unità: dieci più quattro fa quattordici, quindici più tre fa diciotto.",
+       "start": 294.6,
+       "dur": 20.4
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Torri di cubetti bicolore",
+     "sub": "Addizioni con il trucco del 10",
+     "start": 315,
+     "dur": 120,
+     "beats": [
+      {
+       "id": "m4-problem",
+       "text": "Leo ha otto cubetti arancioni e Sofia gliene regala cinque blu. Quanti cubetti ha adesso la torre? Guardiamo le barre da dieci.",
+       "start": 315,
+       "dur": 11.45
+      },
+      {
+       "id": "m4-b1",
+       "text": "Otto arancioni e cinque blu. Prima domanda, sempre la stessa: quanto manca a otto per arrivare a dieci? Due. Otto e due sono amici del dieci: questa è la tappa, e non è un passaggio da saltare.",
+       "start": 326.45,
+       "dur": 14.49
+      },
+      {
+       "id": "m4-b2",
+       "text": "Quei due li prendo dai cinque blu: salgono sulla barra arancione e la barra si chiude. Dieci: una barra piena, e non ho contato niente.",
+       "start": 340.94,
+       "dur": 13.11
+      },
+      {
+       "id": "m4-b3",
+       "text": "Dei cinque blu ne restano tre, e non si perdono: stanno fuori dalla barra. Dieci più tre fa tredici.",
+       "start": 354.05,
+       "dur": 11.88
+      },
+      {
+       "id": "m4-nine4",
+       "text": "Nove più quattro. A nove manca uno solo: prendo un blu, la barra è piena a dieci. Dei quattro blu ne restano tre: dieci più tre, tredici.",
+       "start": 365.93,
+       "dur": 14.75
+      },
+      {
+       "id": "m4-seven5",
+       "text": "Sette più cinque: a sette mancano tre, e i cinque blu li hanno. La barra si chiude a dieci, restano due blu: dodici.",
+       "start": 380.68,
+       "dur": 13.65
+      },
+      {
+       "id": "m4-double",
+       "text": "Sei più sei: a sei mancano quattro, quindi il dieci si chiude e restano due. Dodici.",
+       "start": 394.33,
+       "dur": 13.37
+      },
+      {
+       "id": "m4-facts",
+       "text": "Il trucco è sempre questo, e vale per ogni numero: quanto manca al dieci, lo prendo dall’altro numero, poi aggiungo quello che avanza.",
+       "start": 407.7,
+       "dur": 14.76
+      },
+      {
+       "id": "m4-grid",
+       "text": "Sulla griglia del venti vediamo la stessa cosa: una riga piena da dieci, più tre.",
+       "start": 422.46,
+       "dur": 12.54
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Quante figurine restano?",
+     "sub": "Sottrazioni a colpo d’occhio",
+     "start": 435,
+     "dur": 90,
+     "beats": [
+      {
+       "id": "m5-problem",
+       "text": "Avevamo un pacco da dieci caramelle e quattro sfuse: quattordici. Ne abbiamo mangiate sei. Quante ne restano?",
+       "start": 435,
+       "dur": 16.5
+      },
+      {
+       "id": "m5-sub",
+       "text": "Quattordici: una barra da dieci e quattro sfusi. Togliamo i quattro sfusi, poi due dalla barra. Restano otto.",
+       "start": 451.5,
+       "dur": 30.5
+      },
+      {
+       "id": "m5-facts",
+       "text": "Quindici meno cinque fa dieci. Diciotto meno dieci fa otto. Le sottrazioni diventano facili se vediamo i blocchi.",
+       "start": 482,
+       "dur": 22.5
+      },
+      {
+       "id": "m5-line",
+       "text": "Sulla linea numerica è un salto indietro: da quattordici a otto, sei passi.",
+       "start": 504.5,
+       "dur": 20.5
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "La grande sfida finale",
+     "sub": "Padronanza fino a 20",
+     "start": 525,
+     "dur": 75,
+     "beats": [
+      {
+       "id": "m6-intro",
+       "text": "Ultima tappa: cinque indovinelli per conquistare il diploma del colpo d’occhio. Pronti?",
+       "start": 525,
+       "dur": 6.84
+      },
+      {
+       "id": "m6-r1",
+       "text": "Primo indovinello. Due cartoni da dieci uova: nel primo ce ne sono sei, nel secondo cinque. Quante uova ci sono in tutto?",
+       "start": 531.84,
+       "dur": 11.82
+      },
+      {
+       "id": "m6-r2",
+       "text": "Secondo. Nel cartone da dieci ci sono sei uova. Quante ne mancano per arrivare a dieci?",
+       "start": 543.67,
+       "dur": 10.58
+      },
+      {
+       "id": "m6-r3",
+       "text": "Terzo. Ho tre cinquine di figurine e due figurine sfuse. Quante figurine ho?",
+       "start": 554.25,
+       "dur": 10.43
+      },
+      {
+       "id": "m6-r4",
+       "text": "Quarto. Nella collana da venti vedo tre perline verdi scoperte alla fine. Quante perline ho già spostato?",
+       "start": 564.67,
+       "dur": 11.6
+      },
+      {
+       "id": "m6-r5",
+       "text": "Quinto, l’ultimo. Ho nove cubetti arancioni e quattro blu. Quanti cubetti mi servono per fare due barre da dieci?",
+       "start": 576.28,
+       "dur": 12.47
+      },
+      {
+       "id": "m6-outro",
+       "text": "Bravissimi! Hai il diploma del colpo d’occhio: sai leggere fino a venti senza contare. Al prossimo video arriviamo a cinquanta!",
+       "start": 588.75,
+       "dur": 11.25
+      }
+     ]
+    }
+   ],
+   "flash": [
+    {
+     "module": 1,
+     "start": 50.02,
+     "visibleMs": 2200,
+     "thinkMs": 3000,
+     "rounds": [
+      {
+       "kind": "eggs",
+       "n": 2,
+       "rows": 1,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "dots",
+       "n": 4,
+       "rows": 1,
+       "layout": "dice",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "eggs",
+       "n": 3,
+       "rows": 1,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "dots",
+       "n": 5,
+       "rows": 1,
+       "layout": "dice",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "eggs",
+       "n": 1,
+       "rows": 1,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "dots",
+       "n": 4,
+       "rows": 1,
+       "layout": "dice",
+       "parts": null,
+       "broken": 0
+      }
+     ]
+    },
+    {
+     "module": 2,
+     "start": 135.68,
+     "visibleMs": 2200,
+     "thinkMs": 3000,
+     "rounds": [
+      {
+       "kind": "eggs",
+       "n": 6,
+       "rows": 2,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "choc",
+       "n": 10,
+       "rows": 1,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "eggs",
+       "n": 9,
+       "rows": 2,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "dots",
+       "n": 7,
+       "rows": 1,
+       "layout": "frame",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "eggs",
+       "n": 5,
+       "rows": 2,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "dots",
+       "n": 10,
+       "rows": 1,
+       "layout": "frame",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "eggs",
+       "n": 8,
+       "rows": 2,
+       "layout": "auto",
+       "parts": null,
+       "broken": 0
+      },
+      {
+       "kind": "dots",
+       "n": 6,
+       "rows": 1,
+       "layout": "frame",
+       "parts": null,
+       "broken": 0
+      }
+     ]
+    }
+   ],
+   "riddles": [
+    {
+     "module": 6,
+     "index": "INDOVINELLO 1",
+     "question": "Un cartone da 10 con 6 uova, un altro con 5. Quante uova in tutto?",
+     "answer": 11,
+     "structure": "6 + 5 = 11",
+     "at": 531.84,
+     "choices": [
+      10,
+      11,
+      12,
+      13
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 2",
+     "question": "6 uova nel cartone da 10. Quante ne mancano?",
+     "answer": 4,
+     "structure": "6 + 4 = 10, amici del 10",
+     "at": 543.67,
+     "choices": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 3",
+     "question": "Tre mazzetti da 5 figurine + 2 sfuse. Quante figurine?",
+     "answer": 17,
+     "structure": "5 + 5 + 5 + 2 = 17",
+     "at": 554.25,
+     "choices": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 4",
+     "question": "Collana da 20: restano 3 perline verdi non spostate. Quante ne ho spostate?",
+     "answer": 17,
+     "structure": "20 - 3 = 17",
+     "at": 564.67,
+     "choices": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 5",
+     "question": "9 arancioni + 4 blu: quanti cubetti mancano per arrivare a 20?",
+     "answer": 7,
+     "structure": "13 + 7 = 20",
+     "at": 576.28,
+     "choices": [
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ],
+   "practice": [
+    {
+     "kind": "dots",
+     "n": 3,
+     "layout": "dice",
+     "answer": 3,
+     "parts": null
+    },
+    {
+     "kind": "eggs",
+     "rows": 1,
+     "n": 4,
+     "answer": 4,
+     "parts": null
+    },
+    {
+     "kind": "choc",
+     "answer": 10,
+     "parts": null
+    },
+    {
+     "kind": "dots",
+     "n": 5,
+     "layout": "frame",
+     "answer": 5,
+     "parts": null
+    },
+    {
+     "kind": "eggs",
+     "rows": 2,
+     "n": 7,
+     "answer": 7,
+     "parts": null
+    },
+    {
+     "kind": "necklace",
+     "count": 20,
+     "groupSize": 5,
+     "slid": 10,
+     "reached": 10,
+     "answer": 10,
+     "parts": null
+    },
+    {
+     "kind": "dots",
+     "n": 6,
+     "layout": "frame",
+     "answer": 6,
+     "parts": null
+    },
+    {
+     "kind": "necklace",
+     "count": 20,
+     "groupSize": 5,
+     "slid": 13,
+     "reached": 13,
+     "answer": 13,
+     "parts": null
+    },
+    {
+     "kind": "eggs",
+     "rows": 2,
+     "n": 9,
+     "answer": 9,
+     "parts": null
+    },
+    {
+     "kind": "dots",
+     "n": 4,
+     "layout": "dice",
+     "answer": 4,
+     "parts": null
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "file": "media/v2.mp4",
+   "title": "Il colpo d’occhio fino a 50",
+   "subtitle": "Subitizing e fatti matematici fino a 50 · Classe Seconda",
+   "range": "0 → 50",
+   "classLabel": "CLASSE SECONDA · 0–50",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "La collana gigante",
+     "sub": "10 gialle, 10 verdi",
+     "start": 0,
+     "dur": 90,
+     "beats": [
+      {
+       "id": "v2m1-problem",
+       "text": "Per l’album di classe servono cinquanta figurine. Organizziamole in blocchi da dieci, così le vediamo tutte a colpo d’occhio.",
+       "start": 0,
+       "dur": 13.5
+      },
+      {
+       "id": "v2m1-build",
+       "text": "Dieci gialle, dieci verdi, ancora dieci gialle: trenta. Aggiungo mezza decina verde, cinque, e arrivo a trentacinque. Poi altre due perline: trentasette.",
+       "start": 13.5,
+       "dur": 31.5
+      },
+      {
+       "id": "v2m1-slide",
+       "text": "Sposto quattro decine intere: quaranta. Poi mezza decina, cioè cinque perline: quarantacinque. E tre perline verdi: quarantotto.",
+       "start": 45,
+       "dur": 25.5
+      },
+      {
+       "id": "v2m1-facts",
+       "text": "Il cinque dentro il cinquanta: trentacinque è trenta più cinque. Quarantasette è quaranta più cinque più due.",
+       "start": 70.5,
+       "dur": 19.5
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "La dispensa del pasticcere",
+     "sub": "Cartoni da dieci e unità",
+     "start": 90,
+     "dur": 105,
+     "beats": [
+      {
+       "id": "v2m2-problem",
+       "text": "Il pasticcere controlla le uova della dispensa: tre cartoni pieni da dieci e quattro uova sfuse. Quante uova in tutto? Ogni cartone è una decina.",
+       "start": 90,
+       "dur": 11.5
+      },
+      {
+       "id": "v2m2-mix1",
+       "text": "Tre cartoni pieni fanno tre decine: trenta. Più quattro uova sfuse: trentaquattro. Nella griglia si legge subito: tre file piene e quattro.",
+       "start": 101.5,
+       "dur": 18.02
+      },
+      {
+       "id": "v2m2-mix2",
+       "text": "Quattro cartoni pieni fanno quaranta. Più otto uova sfuse: quarantotto. Quattro decine e otto unità.",
+       "start": 119.52,
+       "dur": 15.94
+      },
+      {
+       "id": "v2m2-close",
+       "text": "Quarantasette non si conta: si vede quaranta, cinque, due.",
+       "start": 184.45,
+       "dur": 10.55
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "La griglia della cinquantina",
+     "sub": "Gli amici del 50",
+     "start": 195,
+     "dur": 105,
+     "beats": [
+      {
+       "id": "v2m3-problem",
+       "text": "Il teatro ha cinquanta poltrone. Se sono occupate trentasette, quante ne restano libere? Guardiamo la griglia, non contiamo.",
+       "start": 195,
+       "dur": 13
+      },
+      {
+       "id": "v2m3-grid",
+       "text": "Trentasette: tre righe piene, trenta, più una cinquina piena e due. Il vuoto è la parte che manca alla quarta riga: tre posti, più una riga intera da dieci: tredici.",
+       "start": 208,
+       "dur": 29
+      },
+      {
+       "id": "v2m3-comp1",
+       "text": "Ecco i complementari del cinquanta: trentacinque più quindici, venticinque più venticinque, quarantadue più otto.",
+       "start": 237,
+       "dur": 23
+      },
+      {
+       "id": "v2m3-comp2",
+       "text": "Trentasette più tredici, ventinove più ventuno. Il vuoto si legge veloce come il pieno.",
+       "start": 260,
+       "dur": 23
+      },
+      {
+       "id": "v2m3-facts",
+       "text": "Ricorda: per arrivare a cinquanta completo la riga, poi conto le righe vuote.",
+       "start": 283,
+       "dur": 17
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Costruzioni bicolore",
+     "sub": "Addizioni fino a 50",
+     "start": 300,
+     "dur": 120,
+     "beats": [
+      {
+       "id": "v2m4-problem",
+       "text": "Uniamo ventisette cubetti arancioni e sedici blu. Quante barre da dieci riusciamo a incastrare?",
+       "start": 300,
+       "dur": 11.62
+      },
+      {
+       "id": "v2m4-b1",
+       "text": "Ventisette più sedici. Le decine le sommo subito: due barre più una fanno trenta. Poi la tappa alla decina: a sette mancano tre, e quei tre li trovo nei sedici blu.",
+       "start": 311.62,
+       "dur": 15.58
+      },
+      {
+       "id": "v2m4-b2",
+       "text": "Tre salgono sulla barra: si chiude a dieci, e le decine diventano quattro. Quaranta.",
+       "start": 327.2,
+       "dur": 13.41
+      },
+      {
+       "id": "v2m4-b3",
+       "text": "Dei sedici blu ne restano tre. Quaranta più tre: quarantatré.",
+       "start": 340.6,
+       "dur": 12.37
+      },
+      {
+       "id": "v2m4-add2",
+       "text": "Diciotto più venticinque: a otto mancano due, che prendo dal venticinque. Le barre diventano quattro, e restano tre: quarantatré.",
+       "start": 352.98,
+       "dur": 17.3
+      },
+      {
+       "id": "v2m4-add3",
+       "text": "Ventiquattro più sedici: a quattro mancano sei, e i sedici li hanno tutti. Non avanza niente: quaranta esatti.",
+       "start": 370.28,
+       "dur": 17.25
+      },
+      {
+       "id": "v2m4-add4",
+       "text": "Trentacinque più quattordici: a cinque mancano cinque, e dei quattordici ne restano nove. Quarantanove.",
+       "start": 387.52,
+       "dur": 17.17
+      },
+      {
+       "id": "v2m4-facts",
+       "text": "Sommo le decine, poi uso gli amici del dieci per il riporto, poi aggiungo quello che avanza.",
+       "start": 404.7,
+       "dur": 15.3
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Sottrazioni strategiche",
+     "sub": "Togliere decine, rompere il 10",
+     "start": 420,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v2m5-problem",
+       "text": "Avevamo quarantatré figurine: quattro mazzetti da dieci e tre sfuse. Ne scambiamo quindici. Quante ne restano?",
+       "start": 420,
+       "dur": 13.4
+      },
+      {
+       "id": "v2m5-sub",
+       "text": "Tolgo una decina: trentatré. Poi tolgo cinque: tre sfuse e due dalla barra. Restano due barre e otto cubetti: ventotto.",
+       "start": 433.4,
+       "dur": 28.4
+      },
+      {
+       "id": "v2m5-near",
+       "text": "Quarantatré meno diciannove? Tolgo venti e restituisco uno: ventiquattro. Sulla griglia si vede subito.",
+       "start": 461.8,
+       "dur": 22.4
+      },
+      {
+       "id": "v2m5-line",
+       "text": "Sulla linea numerica: indietro di venti, avanti di uno. Il numero vicino è più facile.",
+       "start": 484.2,
+       "dur": 20.4
+      },
+      {
+       "id": "v2m5-facts",
+       "text": "Togliere quindici è togliere dieci e cinque. Togliere diciannove è togliere venti e restituire uno.",
+       "start": 504.6,
+       "dur": 15.4
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "La sfida dei cinque indovinelli",
+     "sub": "Padronanza fino a 50",
+     "start": 520,
+     "dur": 80,
+     "beats": [
+      {
+       "id": "v2m6-intro",
+       "text": "Cinque indovinelli per diventare maestri del cinquanta. Occhio ai blocchi, non contare!",
+       "start": 520,
+       "dur": 6.91
+      },
+      {
+       "id": "v2m6-r1",
+       "text": "Primo. Parti da cinquanta sulla collana, togli una decina gialla e due perline verdi. A che numero sei?",
+       "start": 526.91,
+       "dur": 12.33
+      },
+      {
+       "id": "v2m6-r2",
+       "text": "Secondo. Ho ventiquattro cubetti arancioni e ne aggiungo tanti blu quanti ne servono per arrivare a cinquanta. Quanti blu?",
+       "start": 539.24,
+       "dur": 13.37
+      },
+      {
+       "id": "v2m6-r3",
+       "text": "Terzo. Tre cartoni da dieci uova, un mezzo cartone da cinque con una già tolta, e quattro uova sfuse. Quante uova?",
+       "start": 552.61,
+       "dur": 12.4
+      },
+      {
+       "id": "v2m6-r4",
+       "text": "Quarto. Nella griglia da cinquanta sono piene due righe e mezza, più quattro palline. Che numero è?",
+       "start": 565.01,
+       "dur": 12.31
+      },
+      {
+       "id": "v2m6-r5",
+       "text": "Quinto. Ho trentasei figurine e ne regalo diciannove. Quante me ne restano?",
+       "start": 577.32,
+       "dur": 12.15
+      },
+      {
+       "id": "v2m6-outro",
+       "text": "Bravissimo: ora leggi fino a cinquanta con un solo sguardo. Nel prossimo video la piazza del cento!",
+       "start": 589.47,
+       "dur": 10.53
+      }
+     ]
+    }
+   ],
+   "flash": [
+    {
+     "module": 2,
+     "start": 135.46,
+     "visibleMs": 1800,
+     "thinkMs": 2800,
+     "rounds": [
+      {
+       "kind": "mixed",
+       "n": 26,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 1
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 35,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 42,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "units",
+         "n": 2
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 29,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 4
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 47,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 2
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 38,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 3
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 44,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "units",
+         "n": 4
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 50,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        }
+       ],
+       "broken": 0
+      }
+     ]
+    }
+   ],
+   "riddles": [
+    {
+     "module": 6,
+     "index": "INDOVINELLO 1",
+     "question": "Da 50 togli una decina e due perline: a che numero arrivi?",
+     "answer": 38,
+     "structure": "50 - 10 - 2 = 38",
+     "at": 526.91,
+     "choices": [
+      37,
+      38,
+      39,
+      40
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 2",
+     "question": "24 cubetti: quanti blu servono per arrivare a 50?",
+     "answer": 26,
+     "structure": "24 + 26 = 50",
+     "at": 539.24,
+     "choices": [
+      25,
+      26,
+      27,
+      28
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 3",
+     "question": "3 cartoni da 10 + mezzo cartone da 5 meno 1 + 4 uova sfuse: quante uova?",
+     "answer": 38,
+     "structure": "30 + 4 + 4 = 38",
+     "at": 552.61,
+     "choices": [
+      37,
+      38,
+      39,
+      40
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 4",
+     "question": "Due righe piene, mezza riga, più 4 palline: che numero è?",
+     "answer": 29,
+     "structure": "20 + 5 + 4 = 29",
+     "at": 565.01,
+     "choices": [
+      28,
+      29,
+      30,
+      31
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 5",
+     "question": "36 figurine, ne regali 19. Quante ne restano?",
+     "answer": 17,
+     "structure": "36 - 20 + 1 = 17",
+     "at": 577.32,
+     "choices": [
+      16,
+      17,
+      18,
+      19
+     ]
+    }
+   ],
+   "practice": [
+    {
+     "kind": "mixed",
+     "n": 26,
+     "answer": 26,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "kind": "dots",
+     "n": 34,
+     "layout": "grid",
+     "answer": 34,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 35,
+     "answer": 35,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      }
+     ]
+    },
+    {
+     "kind": "necklace",
+     "count": 50,
+     "groupSize": 10,
+     "slid": 40,
+     "reached": 40,
+     "answer": 40,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 42,
+     "answer": 42,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "kind": "dots",
+     "n": 48,
+     "layout": "grid",
+     "answer": 48,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 29,
+     "answer": 29,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 4
+      }
+     ]
+    },
+    {
+     "kind": "necklace",
+     "count": 50,
+     "groupSize": 10,
+     "slid": 45,
+     "reached": 45,
+     "answer": 45,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 47,
+     "answer": 47,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "n": 37,
+     "answer": 37,
+     "parts": null
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "file": "media/v3.mp4",
+   "title": "La piazza del 100",
+   "subtitle": "Subitizing e fatti matematici fino a 100 · Classe Seconda",
+   "range": "0 → 100",
+   "classLabel": "CLASSE SECONDA · 0–100",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "La piazza del 100",
+     "sub": "Due cinquantine, quattro quadranti",
+     "start": 0,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v3m1-problem",
+       "text": "Cento palline colorate da sistemare in una piazza quadrata. Come la dividiamo per leggere qualunque numero in un lampo?",
+       "start": 0,
+       "dur": 13.2
+      },
+      {
+       "id": "v3m1-grid",
+       "text": "Dieci righe da dieci, oppure due cinquantine una sopra l’altra. La linea verticale dopo la quinta colonna divide ogni decina in due cinquine.",
+       "start": 13.2,
+       "dur": 26.2
+      },
+      {
+       "id": "v3m1-read",
+       "text": "La metà sopra piena fa cinquanta. Poi due righe: venti. Una cinquina: cinque. E tre palline: settantotto, in un solo sguardo.",
+       "start": 39.4,
+       "dur": 22.2
+      },
+      {
+       "id": "v3m1-facts",
+       "text": "Il cento si scompone in tanti modi: cinquanta più cinquanta, venti per cinque, venticinque per quattro, dieci per dieci.",
+       "start": 61.6,
+       "dur": 20.2
+      },
+      {
+       "id": "v3m1-morph",
+       "text": "Dalla griglia alla linea dei numeri: cento passi, con le tacche grandi ogni dieci.",
+       "start": 81.8,
+       "dur": 18.2
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Il magazzino delle 100 meraviglie",
+     "sub": "Subitizing fino a 100",
+     "start": 100,
+     "dur": 110,
+     "beats": [
+      {
+       "id": "v3m2-problem",
+       "text": "Facciamo l’inventario del magazzino della festa: sei scatole piene da dieci palline, altre due scatole piene e tre palline sfuse. Quante palline in tutto?",
+       "start": 100,
+       "dur": 12.57
+      },
+      {
+       "id": "v3m2-build",
+       "text": "Sei scatole da dieci fanno sessanta. Altre due scatole da dieci: ottanta. Più tre palline sfuse: ottantatré.",
+       "start": 112.57,
+       "dur": 19.71
+      },
+      {
+       "id": "v3m2-facts",
+       "text": "I punti di riferimento sono cinquanta, settantacinque e cento: ogni numero si legge come un passo oltre il riferimento.",
+       "start": 177.64,
+       "dur": 16.34
+      },
+      {
+       "id": "v3m2-grid",
+       "text": "Sulla griglia del cento, ottantatré è otto righe piene, una cinquina e tre palline.",
+       "start": 193.98,
+       "dur": 16.02
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "La caccia al 100",
+     "sub": "Complementari senza trappole",
+     "start": 210,
+     "dur": 110,
+     "beats": [
+      {
+       "id": "v3m3-problem",
+       "text": "Un videogioco richiede cento punti per il livello finale. Ne abbiamo sessantaquattro. Quanti ne mancano? Attenti alla trappola: non quarantasei!",
+       "start": 210,
+       "dur": 20.5
+      },
+      {
+       "id": "v3m3-comp",
+       "text": "Sessantaquattro occupa sei righe e quattro caselle. Mancano sei caselle per finire la riga, settanta. Poi tre righe intere, trenta. Trentasei!",
+       "start": 230.5,
+       "dur": 34.5
+      },
+      {
+       "id": "v3m3-cubes",
+       "text": "Con i cubetti: sei barre e quattro arancioni si completano con sei cubetti e tre barre blu. Il quadrato è pieno: cento.",
+       "start": 265,
+       "dur": 30.5
+      },
+      {
+       "id": "v3m3-facts",
+       "text": "Altri amici del cento: settantacinque più venticinque, ottantadue più diciotto, cinquantatré più quarantasette.",
+       "start": 295.5,
+       "dur": 24.5
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "La fabbrica delle addizioni",
+     "sub": "Addizioni bicolore fino a 100",
+     "start": 320,
+     "dur": 110,
+     "beats": [
+      {
+       "id": "v3m4-problem",
+       "text": "Uniamo quarantotto cubetti arancioni e trentacinque blu. Quanto diventa grande la nostra collezione?",
+       "start": 320,
+       "dur": 11.44
+      },
+      {
+       "id": "v3m4-b1",
+       "text": "Quarantotto più trentacinque. Le decine: quattro barre più tre fanno settanta. Poi la tappa alla decina: a otto mancano due.",
+       "start": 331.44,
+       "dur": 15.17
+      },
+      {
+       "id": "v3m4-b2",
+       "text": "Quei due li prendo dai trentacinque blu: la decina si chiude, e le barre diventano otto. Ottanta.",
+       "start": 346.62,
+       "dur": 13.2
+      },
+      {
+       "id": "v3m4-b3",
+       "text": "Dei trentacinque blu ne restano tre. Ottanta più tre: ottantatré.",
+       "start": 359.81,
+       "dur": 12.12
+      },
+      {
+       "id": "v3m4-sprint",
+       "text": "Cinquantasei più ventiquattro: ottanta esatti. Trentasette più quarantacinque: ottantadue. Sessantacinque più ventotto: novantatré.",
+       "start": 371.94,
+       "dur": 27.84
+      },
+      {
+       "id": "v3m4-grid",
+       "text": "Ottantatré sulla griglia: otto righe piene e tre palline. Il riporto non cambia la lettura, la rende più veloce.",
+       "start": 399.78,
+       "dur": 16.91
+      },
+      {
+       "id": "v3m4-facts",
+       "text": "Sommo le decine, completo la decina con gli amici del dieci, poi leggo il risultato: decine, cinquine, unità.",
+       "start": 416.69,
+       "dur": 13.31
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Sottrazioni dal 100",
+     "sub": "Sottrarre senza fatica",
+     "start": 430,
+     "dur": 95,
+     "beats": [
+      {
+       "id": "v3m5-problem",
+       "text": "Avevamo ottantadue figurine: otto mazzetti da dieci e due sfuse. Ne regaliamo trentacinque. Quante restano?",
+       "start": 430,
+       "dur": 17
+      },
+      {
+       "id": "v3m5-sub",
+       "text": "Tolgo tre barre: da ottantadue a cinquantadue. Poi tolgo cinque: due sfusi, e tre dalla barra. Restano quarantasette.",
+       "start": 447,
+       "dur": 32
+      },
+      {
+       "id": "v3m5-near",
+       "text": "Quattro meno ventinove? Tolgo trenta: sessantaquattro. Restituisco uno: sessantacinque.",
+       "start": 479,
+       "dur": 24
+      },
+      {
+       "id": "v3m5-facts",
+       "text": "Sottrarre dal cento: tolgo le decine, poi le unità; oppure tolgo il numero vicino e restituisco uno.",
+       "start": 503,
+       "dur": 22
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "I maestri del 100",
+     "sub": "Padronanza completa",
+     "start": 525,
+     "dur": 75,
+     "beats": [
+      {
+       "id": "v3m6-intro",
+       "text": "Cinque indovinelli finali, ad alta velocità. Dimostriamo di dominare qualsiasi numero fino a cento.",
+       "start": 525,
+       "dur": 6.97
+      },
+      {
+       "id": "v3m6-r1",
+       "text": "Primo. Nella griglia del cento la cinquantina sopra è piena; sotto ci sono tre decine, una cinquina e quattro palline. Quanto manca al cento?",
+       "start": 531.97,
+       "dur": 12.65
+      },
+      {
+       "id": "v3m6-r2",
+       "text": "Secondo. Ho quarantasette cubetti arancioni e trentotto blu: quante barre da dieci formo, e quanti restano sfusi?",
+       "start": 544.61,
+       "dur": 11.94
+      },
+      {
+       "id": "v3m6-r3",
+       "text": "Terzo. Vedo tre scatole da dieci palline, due scatole da dieci, e un sacchetto da cinque con due palline già tolte. Quante palline?",
+       "start": 556.56,
+       "dur": 11.69
+      },
+      {
+       "id": "v3m6-r4",
+       "text": "Quarto. Ho settantacinque palline: quante ne mancano per arrivare a cento?",
+       "start": 568.25,
+       "dur": 9.77
+      },
+      {
+       "id": "v3m6-r5",
+       "text": "Quinto. Da cento togli tre decine e una cinquina, poi aggiungi due. A che numero sei?",
+       "start": 578.02,
+       "dur": 10.56
+      },
+      {
+       "id": "v3m6-outro",
+       "text": "Bravissimo! Hai completato la trilogia: venti, cinquanta, cento. Ora ogni quantità ha la sua struttura, e il tuo occhio la legge in un lampo.",
+       "start": 588.58,
+       "dur": 11.42
+      }
+     ]
+    }
+   ],
+   "flash": [
+    {
+     "module": 2,
+     "start": 132.29,
+     "visibleMs": 1500,
+     "thinkMs": 2500,
+     "rounds": [
+      {
+       "kind": "mixed",
+       "n": 64,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "units",
+         "n": 4
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 85,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 72,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "units",
+         "n": 2
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 91,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "units",
+         "n": 1
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 58,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 3
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 96,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 1
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 77,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 2
+        }
+       ],
+       "broken": 0
+      },
+      {
+       "kind": "mixed",
+       "n": 89,
+       "rows": 1,
+       "layout": "auto",
+       "parts": [
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "ten"
+        },
+        {
+         "type": "five"
+        },
+        {
+         "type": "units",
+         "n": 4
+        }
+       ],
+       "broken": 0
+      }
+     ]
+    }
+   ],
+   "riddles": [
+    {
+     "module": 6,
+     "index": "INDOVINELLO 1",
+     "question": "Sopra tutto pieno, sotto 30 + 5 + 4. Quanto manca a 100?",
+     "answer": 11,
+     "structure": "50 + 39 = 89  →  100 - 89 = 11",
+     "at": 531.97,
+     "choices": [
+      10,
+      11,
+      12,
+      13
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 2",
+     "question": "47 arancioni + 38 blu: quante barre da 10 e quanti sfusi?",
+     "answer": null,
+     "structure": "40 + 30 + 7 + 3 + 5 = 85",
+     "at": 544.61,
+     "choices": [
+      null,
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 3",
+     "question": "30 + 20 + (5 - 2): quante palline?",
+     "answer": 53,
+     "structure": "30 + 20 + 3 = 53",
+     "at": 556.56,
+     "choices": [
+      52,
+      53,
+      54,
+      55
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 4",
+     "question": "75 palline: quante mancano a 100?",
+     "answer": 25,
+     "structure": "75 + 25 = 100",
+     "at": 568.25,
+     "choices": [
+      24,
+      25,
+      26,
+      27
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 5",
+     "question": "100 - 30 - 5 + 2 = ?",
+     "answer": 67,
+     "structure": "100 - 35 = 65, poi + 2 = 67",
+     "at": 578.02,
+     "choices": [
+      66,
+      67,
+      68,
+      69
+     ]
+    }
+   ],
+   "practice": [
+    {
+     "kind": "mixed",
+     "n": 64,
+     "answer": 64,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 4
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "n": 83,
+     "answer": 83,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 72,
+     "answer": 72,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 91,
+     "answer": 91,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "n": 78,
+     "answer": 78,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 58,
+     "answer": 58,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 3
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 96,
+     "answer": 96,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "n": 64,
+     "answer": 64,
+     "parts": null
+    },
+    {
+     "kind": "mixed",
+     "n": 89,
+     "answer": 89,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 4
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "n": 50,
+     "answer": 50,
+     "parts": null
+    }
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "id": "v1-choc",
+   "video": "v1",
+   "module": 2,
+   "course": "Classe Prima · 0–20",
+   "title": "Il cioccolato: due file da cinque",
+   "caption": "La tavoletta da dieci quadratini si legge come 5 + 5, senza contare.",
+   "file": "clips/v1-choc.mp4",
+   "start": 142.43,
+   "dur": 8.55
+  },
+  {
+   "id": "v1-collana-20",
+   "video": "v1",
+   "module": 3,
+   "course": "Classe Prima · 0–20",
+   "title": "Collana da 20: spostare i blocchi",
+   "caption": "Due blocchi da cinque fanno dieci, più tre: tredici. Le perline spostate stanno sul vassoio.",
+   "file": "clips/v1-collana-20.mp4",
+   "start": 241.8,
+   "dur": 30.4
+  },
+  {
+   "id": "v1-tappa-10",
+   "video": "v1",
+   "module": 4,
+   "course": "Classe Prima · 0–20",
+   "title": "La tappa al 10: 8 + 5",
+   "caption": "Quanto manca a otto per arrivare a dieci? Due, che prendo dai cinque blu. Restano tre.",
+   "file": "clips/v1-tappa-10.mp4",
+   "start": 326.45,
+   "dur": 39.48
+  },
+  {
+   "id": "v2-collana-50",
+   "video": "v2",
+   "module": 1,
+   "course": "Classe Seconda · 0–50",
+   "title": "Collana da 50: decine e mezza decina",
+   "caption": "Quattro decine, una cinquina, tre perline: quarantotto.",
+   "file": "clips/v2-collana-50.mp4",
+   "start": 45,
+   "dur": 25.5
+  },
+  {
+   "id": "v2-tappa-10",
+   "video": "v2",
+   "module": 4,
+   "course": "Classe Seconda · 0–50",
+   "title": "La tappa al 10: 27 + 16",
+   "caption": "Tre decine, poi sette chiama tre blu: quaranta, più tre.",
+   "file": "clips/v2-tappa-10.mp4",
+   "start": 311.62,
+   "dur": 41.36
+  },
+  {
+   "id": "v3-piazza-100",
+   "video": "v3",
+   "module": 1,
+   "course": "Classe Seconda · 0–100",
+   "title": "La piazza del 100",
+   "caption": "Dieci righe da dieci, la linea dopo la quinta colonna separa le cinquine.",
+   "file": "clips/v3-piazza-100.mp4",
+   "start": 13.2,
+   "dur": 26.2
+  },
+  {
+   "id": "v3-amici-100",
+   "video": "v3",
+   "module": 3,
+   "course": "Classe Seconda · 0–100",
+   "title": "Gli amici del 100: 64 + 36",
+   "caption": "Completo la riga (sei), poi conto le righe vuote (tre): trentasei.",
+   "file": "clips/v3-amici-100.mp4",
+   "start": 230.5,
+   "dur": 34.5
+  },
+  {
+   "id": "v3-tappa-10",
+   "video": "v3",
+   "module": 4,
+   "course": "Classe Seconda · 0–100",
+   "title": "La tappa al 10: 48 + 35",
+   "caption": "Quattro più tre barre fanno settanta, otto chiama due: ottanta più tre.",
+   "file": "clips/v3-tappa-10.mp4",
+   "start": 331.44,
+   "dur": 40.49
+  }
+ ],
+ "audio": "Colonna sonora: brani strumentali di Kevin MacLeod (incompetech.com), licenza CC BY 4.0."
+}

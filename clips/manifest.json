@@ -1,0 +1,90 @@
+[
+ {
+  "id": "v1-choc",
+  "video": "v1",
+  "module": 2,
+  "course": "Classe Prima · 0–20",
+  "title": "Il cioccolato: due file da cinque",
+  "caption": "La tavoletta da dieci quadratini si legge come 5 + 5, senza contare.",
+  "file": "clips/v1-choc.mp4",
+  "start": 142.43,
+  "dur": 8.55
+ },
+ {
+  "id": "v1-collana-20",
+  "video": "v1",
+  "module": 3,
+  "course": "Classe Prima · 0–20",
+  "title": "Collana da 20: spostare i blocchi",
+  "caption": "Due blocchi da cinque fanno dieci, più tre: tredici. Le perline spostate stanno sul vassoio.",
+  "file": "clips/v1-collana-20.mp4",
+  "start": 241.8,
+  "dur": 30.4
+ },
+ {
+  "id": "v1-tappa-10",
+  "video": "v1",
+  "module": 4,
+  "course": "Classe Prima · 0–20",
+  "title": "La tappa al 10: 8 + 5",
+  "caption": "Quanto manca a otto per arrivare a dieci? Due, che prendo dai cinque blu. Restano tre.",
+  "file": "clips/v1-tappa-10.mp4",
+  "start": 326.45,
+  "dur": 39.48
+ },
+ {
+  "id": "v2-collana-50",
+  "video": "v2",
+  "module": 1,
+  "course": "Classe Seconda · 0–50",
+  "title": "Collana da 50: decine e mezza decina",
+  "caption": "Quattro decine, una cinquina, tre perline: quarantotto.",
+  "file": "clips/v2-collana-50.mp4",
+  "start": 45,
+  "dur": 25.5
+ },
+ {
+  "id": "v2-tappa-10",
+  "video": "v2",
+  "module": 4,
+  "course": "Classe Seconda · 0–50",
+  "title": "La tappa al 10: 27 + 16",
+  "caption": "Tre decine, poi sette chiama tre blu: quaranta, più tre.",
+  "file": "clips/v2-tappa-10.mp4",
+  "start": 311.62,
+  "dur": 41.36
+ },
+ {
+  "id": "v3-piazza-100",
+  "video": "v3",
+  "module": 1,
+  "course": "Classe Seconda · 0–100",
+  "title": "La piazza del 100",
+  "caption": "Dieci righe da dieci, la linea dopo la quinta colonna separa le cinquine.",
+  "file": "clips/v3-piazza-100.mp4",
+  "start": 13.2,
+  "dur": 26.2
+ },
+ {
+  "id": "v3-amici-100",
+  "video": "v3",
+  "module": 3,
+  "course": "Classe Seconda · 0–100",
+  "title": "Gli amici del 100: 64 + 36",
+  "caption": "Completo la riga (sei), poi conto le righe vuote (tre): trentasei.",
+  "file": "clips/v3-amici-100.mp4",
+  "start": 230.5,
+  "dur": 34.5
+ },
+ {
+  "id": "v3-tappa-10",
+  "video": "v3",
+  "module": 4,
+  "course": "Classe Seconda · 0–100",
+  "title": "La tappa al 10: 48 + 35",
+  "caption": "Quattro più tre barre fanno settanta, otto chiama due: ottanta più tre.",
+  "file": "clips/v3-tappa-10.mp4",
+  "start": 331.44,
+  "dur": 40.49
+ }
+]
