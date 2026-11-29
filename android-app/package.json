@@ -6,7 +6,7 @@
   "scripts": {
     "stage": "node stage.mjs",
     "sync": "npm run stage && cap sync android",
-    "android:release": "npm run sync && cd android && ./gradlew assembleRelease -PandroidVersionName=${ANDROID_VERSION_NAME:-1.0.0} -PandroidVersionCode=${ANDROID_VERSION_CODE:-1} && cd .. && bash verify-release.sh"
+    "android:release": "npm run sync && cd android && bash ./gradlew assembleRelease -PandroidVersionName=${ANDROID_VERSION_NAME:-1.0.0} -PandroidVersionCode=${ANDROID_VERSION_CODE:-1} && cd .. && bash verify-release.sh"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",
