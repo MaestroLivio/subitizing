@@ -55,7 +55,7 @@ jobs:
           path: |
             desktop/dist/*.exe
             desktop/dist/*.blockmap
-            desktop/dist/*.yml
+            desktop/dist/latest.yml
           if-no-files-found: error
 
   android:
