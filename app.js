@@ -33,9 +33,35 @@ function tint(hex, a) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
+// Relative luminance of a #RRGGBB colour, WCAG definition.
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+// Text colour for a filled control, and how readable it actually is.
+function onColor(bg) {
+  const L = lum(bg);
+  const white = 1.05 / (L + 0.05);
+  const ink = (L + 0.05) / (lum('#17263D') + 0.05);
+  return white >= ink ? { color: '#FFFFFF', ratio: white } : { color: '#17263D', ratio: ink };
+}
 function vars(id) {
   const a = ACCENT[id] || ACCENT.v1;
-  return `--accent:${a};--deep:${DEEP[id] || DEEP.v1};--tint:${tint(a, 0.10)};--tint-2:${tint(a, 0.18)}`;
+  const deep = DEEP[id] || DEEP.v1;
+  // Filled buttons need 4.5:1. White on orange stops at 2.8, so orange buttons
+  // carry ink text (5.4:1); purple peaks at 4.2 and falls back to --deep (7.1).
+  let bg = a;
+  let on = onColor(a);
+  if (on.ratio < 4.5) {
+    bg = deep;
+    on = onColor(deep);
+  }
+  return `--accent:${a};--deep:${deep};--btn:${bg};--on-accent:${on.color};`
+    + `--tint:${tint(a, 0.10)};--tint-2:${tint(a, 0.18)}`;
 }
 
 function buzz(pattern) {
@@ -584,7 +610,7 @@ function clips() {
       ${list.map((k) => `
         <article class="card clip">
           <video controls playsinline preload="none" src="${esc(k.file)}"></video>
-          <h3>${esc(k.title)}</h3>
+          <h2>${esc(k.title)}</h2>
           <p>${esc(k.caption || '')}</p>
           <p class="credit">${fmt(k.dur)} · ${esc(k.course || '')}</p>
           <div class="actions"><a class="btn small" href="#/corso/${esc(k.video)}">Apri la lezione</a></div>

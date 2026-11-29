@@ -182,7 +182,7 @@ p { margin: 0 0 12px; }
 }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line-2); }
 .btn.primary {
-  background: var(--accent, var(--coral)); color: #fff; border-color: transparent;
+  background: var(--btn, var(--accent, var(--coral))); color: var(--on-accent, #fff); border-color: transparent;
   box-shadow: 0 5px 0 var(--deep, #B45309);
 }
 .btn.primary:active { box-shadow: 0 2px 0 var(--deep, #B45309); }
@@ -244,7 +244,7 @@ p { margin: 0 0 12px; }
   scroll-snap-align: start; max-width: 78vw;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.chapter[aria-current="true"] { background: var(--accent, var(--coral)); color: #fff; border-color: transparent; }
+.chapter[aria-current="true"] { background: var(--btn, var(--accent, var(--coral))); color: var(--on-accent, #fff); border-color: transparent; }
 .modules { display: grid; gap: 12px; margin-top: 18px; }
 .module {
   display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start;
@@ -265,7 +265,7 @@ p { margin: 0 0 12px; }
   min-height: 48px; width: 100%; touch-action: manipulation;
 }
 .beats button:hover, .beats button:focus-visible { background: rgba(23, 38, 61, 0.05); color: var(--ink); }
-.beats time { color: var(--accent, var(--coral)); font-variant-numeric: tabular-nums; margin-right: 8px; font-weight: bold; }
+.beats time { color: var(--deep, var(--coral)); font-variant-numeric: tabular-nums; margin-right: 8px; font-weight: bold; }
 
 /* --------------------------------- game ---------------------------------- */
 .stage {
@@ -365,7 +365,7 @@ p { margin: 0 0 12px; }
 .clip video {
   width: 100%; border-radius: 18px; background: #000; aspect-ratio: 16 / 9; display: block;
 }
-.clip h3 { margin: 12px 0 4px; font-size: 17px; }
+.clip h2, .clip h3 { margin: 12px 0 4px; font-size: 17px; }
 .clip p { color: var(--soft); font-size: 14px; margin: 0 0 6px; }
 
 /* info */
