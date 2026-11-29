@@ -1,14 +1,23 @@
 // Il colpo d’occhio — PWA. No framework, no build step: the app reads the same
-// scripts that drive the three videos, plus the clips cut from their masters.
+// catalog that drives the three videos, plus the clips cut from their masters.
+// The interface is built for fingers first: big targets, short texts, feedback
+// that can be felt (vibration) as well as seen.
 import { drawArt } from './art.js';
 
-const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#22C55E' };
-const VISIBLE = { v1: 2200, v2: 1800, v3: 1500 };
+const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A' };
+const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D' };
+const VISIBLE = { v1: 2000, v2: 1700, v3: 1400 };
+const BEST_KEY = 'cdd-best-streak';
+
 const main = document.getElementById('main');
 const toastEl = document.getElementById('toast');
+const topEl = document.querySelector('.top');
+const bestEl = document.getElementById('best');
+const installBtn = document.getElementById('install');
+
 let db = null;
-let current = null;          // active practice session
 let installPrompt = null;
+let stopRound = null;   // cancels the timers of the running game, if any
 
 const fmt = (s) => {
   const m = Math.floor(s / 60), x = Math.round(s % 60);
@@ -18,11 +27,26 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const course = (id) => db.courses.find((c) => c.id === id);
 const clipsFor = (id) => (db.clips || []).filter((c) => c.video === id);
 
+// Accent tints are computed here instead of CSS colour-mix: school tablets are
+// often a few Safari/Chrome versions behind.
+function tint(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function vars(id) {
+  const a = ACCENT[id] || ACCENT.v1;
+  return `--accent:${a};--deep:${DEEP[id] || DEEP.v1};--tint:${tint(a, 0.10)};--tint-2:${tint(a, 0.18)}`;
+}
+
+function buzz(pattern) {
+  try { navigator.vibrate?.(pattern); } catch { /* unsupported: fine */ }
+}
+
 function toast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+  toast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
 
 function store(key, value) {
@@ -43,40 +67,139 @@ function scoreAdd(video, ok) {
   return s;
 }
 
-/* ------------------------------- views ---------------------------------- */
+function bestStreak(n) {
+  const best = Number(store(BEST_KEY) || 0);
+  if (n > best) {
+    store(BEST_KEY, n);
+    paintBest();
+    return n;
+  }
+  return best;
+}
+function paintBest() {
+  const n = Number(store(BEST_KEY) || 0);
+  bestEl.hidden = !n;
+  if (n) bestEl.textContent = `★ record ${n}`;
+}
 
-function home() {
-  const cards = db.courses.map((c) => `
-    <article class="card course" style="--accent:${ACCENT[c.id]}">
+/* ------------------------------ confetti --------------------------------- */
+
+const fx = document.getElementById('fx');
+let fxRun = 0;
+
+function burst(x, y, { n = 80, power = 1 } = {}) {
+  if (!fx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = window.innerWidth, h = window.innerHeight;
+  fx.width = Math.round(w * dpr);
+  fx.height = Math.round(h * dpr);
+  const ctx = fx.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ['#F97316', '#0284C7', '#FACC15', '#16A34A', '#8B5CF6', '#D9A227'];
+  const parts = Array.from({ length: n }, () => {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+    const sp = (180 + Math.random() * 420) * power;
+    return {
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      g: 900 + Math.random() * 400,
+      w: 6 + Math.random() * 8,
+      h: 4 + Math.random() * 6,
+      rot: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 12,
+      c: cols[(Math.random() * cols.length) | 0],
+      life: 0.9 + Math.random() * 0.5,
+    };
+  });
+  const run = ++fxRun;
+  let last = performance.now();
+  let age = 0;
+  const tick = (now) => {
+    if (run !== fxRun) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    age += dt;
+    ctx.clearRect(0, 0, w, h);
+    let alive = false;
+    for (const p of parts) {
+      if (age > p.life) continue;
+      alive = true;
+      p.vy += p.g * dt;
+      p.vx *= 1 - 1.6 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.spin * dt;
+      const fade = Math.min(1, (p.life - age) / 0.4);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (alive) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, w, h);
+  };
+  requestAnimationFrame(tick);
+}
+
+function celebrateAt(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, { n: 70, power: 0.9 });
+}
+
+/* -------------------------------- views ---------------------------------- */
+
+function heroBlock() {
+  return `
+    <section class="hero">
+      <span class="eyebrow">Subitizing e fatti matematici</span>
+      <h1>Quante sono?<br>Rispondi con il colpo d’occhio.</h1>
+      <p class="lead">Tre lezioni e due giochi. Si guarda la struttura — cinquine, decine,
+        tappe al dieci — e la quantità si legge senza contare.</p>
+      <div class="row">
+        <a class="btn primary" href="#/corso/v1" style="${vars('v1')}">&#9654;&#xFE0E; Inizia da 0–20</a>
+        <a class="btn ghost" href="#/gioca">Gioca subito</a>
+      </div>
+      <div class="hero-mascot">
+        <span class="eye" aria-hidden="true"><i></i></span>
+        <p><strong>Consiglio:</strong> due secondi per guardare, poi si risponde.
+          Sbagliare serve: la struttura arriva subito dopo.</p>
+      </div>
+    </section>`;
+}
+
+function courseCard(c) {
+  return `
+    <article class="card course" style="${vars(c.id)}">
       <span class="badge">${esc(c.range)}</span>
       <h2>${esc(c.title)}</h2>
       <p>${esc(c.subtitle)}</p>
-      <p class="credit">${fmt(c.duration)} di video · ${c.modules.length} moduli · ${c.practice.length} lampi · ${c.riddles.length} indovinelli</p>
+      <p class="meta">${fmt(c.duration)} di video · ${c.modules.length} moduli · ${c.practice.length} lampi</p>
       <div class="actions">
-        <a class="btn primary" href="#/corso/${c.id}">Guarda la lezione</a>
-        <a class="btn" href="#/gioca/${c.id}">Allena il lampo</a>
-        <a class="btn ghost" href="#/indovinelli/${c.id}">Indovinelli</a>
+        <a class="btn primary" href="#/gioca/${c.id}">★ Gioca</a>
+        <a class="btn" href="#/corso/${c.id}">▶ Guarda</a>
+        <a class="btn ghost small" href="#/indovinelli/${c.id}">Indovinelli</a>
       </div>
-    </article>`).join('');
+    </article>`;
+}
 
+function home() {
   main.innerHTML = `
-    <section class="hero">
-      <span class="eyebrow">Subitizing e fatti matematici</span>
-      <h1>Riconoscere una quantità senza contarla.</h1>
-      <p class="lead">Tre lezioni video, due giochi. Il colpo d’occhio si allena guardando la struttura:
-        cinquine, decine, tappe al dieci. Niente conteggio uno per uno.</p>
-      <div class="row">
-        <a class="btn primary" href="#/corso/v1" style="--accent:${ACCENT.v1}">Inizia da 0–20</a>
-        <a class="btn" href="#/clip">Guarda le clip</a>
-      </div>
+    ${heroBlock()}
+    <h2 style="margin:6px 0 12px">Scegli la tua lezione</h2>
+    <section class="grid courses" aria-label="Le tre lezioni">
+      ${db.courses.map(courseCard).join('')}
     </section>
-    <section class="grid courses" aria-label="Le tre lezioni">${cards}</section>
-    <section class="card" style="margin-top:22px">
+    <section class="card" style="margin-top:16px">
       <h2>Come si usa</h2>
-      <p class="lead">Ogni lezione ha un video di dieci minuti diviso in sei moduli: puoi saltare a un modulo,
-        riascoltare una frase, oppure aprire la clip che mostra solo quel passaggio. Poi si gioca:
-        un lampo di due secondi, la domanda, la struttura che spiega la risposta.</p>
-      <p class="credit">Le clip e i giochi sono ritagliati dagli stessi video: quello che si vede è quello che si studia.</p>
+      <p class="lead" style="font-size:16px">Ogni lezione è un video di dieci minuti in sei moduli: puoi saltare
+        a un modulo, riascoltare una frase o aprire la clip di quel passaggio. Poi si gioca: un lampo
+        brevissimo, la domanda, la struttura che spiega la risposta.</p>
+      <p class="credit">Clip e giochi sono ritagliati dagli stessi video: quello che si vede è quello che si studia.</p>
     </section>`;
 }
 
@@ -98,7 +221,7 @@ function corso(id) {
   const modules = c.modules.map((m) => {
     const clip = clips.find((k) => k.module === m.n);
     return `
-      <article class="module" style="--accent:${ACCENT[id]}">
+      <article class="module" style="${vars(id)}">
         <div class="num">${m.n}</div>
         <div>
           <h3>${esc(m.title)}</h3>
@@ -116,23 +239,24 @@ function corso(id) {
 
   main.innerHTML = `
     <p><a class="crumb" href="#/">← Tutte le lezioni</a></p>
-    <div class="row" style="--accent:${ACCENT[id]}; margin-bottom:14px">
+    <div class="row" style="${vars(id)}; margin-bottom:12px">
       <h1 style="margin:0">${esc(c.title)}</h1>
       <span class="tag">${esc(c.classLabel)}</span>
     </div>
     <div class="grid split" style="align-items:start">
-      <section class="card" style="--accent:${ACCENT[id]}">${playerCard(c)}
+      <section class="card" style="${vars(id)}">${playerCard(c)}
         <div id="clipbox" class="hidden" style="margin-top:14px"></div>
       </section>
-      <aside class="card">
+      <aside class="card" style="${vars(id)}">
         <h2>In questa lezione</h2>
         <p class="lead" style="font-size:16px">${esc(c.subtitle)}</p>
         <div class="actions">
-          <a class="btn primary" href="#/gioca/${id}" style="--accent:${ACCENT[id]}">Allena il lampo</a>
-          <a class="btn" href="#/indovinelli/${id}">Indovinelli</a>
+          <a class="btn primary wide" href="#/gioca/${id}">★ Allena il lampo</a>
+          <a class="btn wide" href="#/indovinelli/${id}">Indovinelli</a>
         </div>
       </aside>
     </div>
+    <h2 style="margin:22px 0 10px">I sei moduli</h2>
     <div class="modules">${modules}</div>`;
 
   const vid = document.getElementById('vid');
@@ -159,7 +283,12 @@ function corso(id) {
       const start = Number(ch.dataset.start);
       const next = main.querySelector(`.chapter[data-module="${Number(ch.dataset.module) + 1}"]`);
       const end = next ? Number(next.dataset.start) : c.duration + 1;
-      ch.setAttribute('aria-current', String(t >= start && t < end));
+      const on = t >= start && t < end;
+      ch.setAttribute('aria-current', String(on));
+      if (on && !ch.dataset.seen) {
+        ch.dataset.seen = '1';
+        ch.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
     });
   };
   vid.addEventListener('timeupdate', syncChips);
@@ -185,12 +314,16 @@ function explain(spec) {
     }
     case 'mixed': {
       const tens = Math.floor(n / 10), five = Math.floor((n % 10) / 5), units = n % 5;
-      const parts = [tens ? `${tens} ${tens === 1 ? 'decina' : 'decine'}` : '', five ? 'una cinquina' : '', units ? `${units} ${units === 1 ? 'unità' : 'unità'}` : ''].filter(Boolean);
+      const parts = [
+        tens ? `${tens} ${tens === 1 ? 'decina' : 'decine'}` : '',
+        five ? 'una cinquina' : '',
+        units ? `${units} ${units === 1 ? 'unità' : 'unità'}` : '',
+      ].filter(Boolean);
       return `${parts.join(' + ')} = ${n}.`;
     }
     case 'necklace': {
       const blocks = Math.floor(n / spec.groupSize), rest = n % spec.groupSize;
-      return `${blocks} ${blocks === 1 ? 'blocco' : 'blocchi'} da ${spec.groupSize}${rest ? ` + ${rest}` : ''} = ${n}. Le perline spostate si leggono a blocchi, non una per una.`;
+      return `${blocks} ${blocks === 1 ? 'blocco' : 'blocchi'} da ${spec.groupSize}${rest ? ` + ${rest}` : ''} = ${n}. Le perline si leggono a blocchi, non una per una.`;
     }
     case 'grid': {
       const rows = Math.floor(n / 10), rest = n % 10;
@@ -200,16 +333,17 @@ function explain(spec) {
   }
 }
 
-function drawNow(spec, frames) {
+function drawNow(spec, reveal) {
   const cv = document.getElementById('art');
   if (!cv) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = cv.clientWidth || 560, h = cv.clientHeight || 400;
+  const w = Math.max(280, cv.clientWidth || 560);
+  const h = Math.round(w * 0.74);
   cv.width = Math.round(w * dpr);
   cv.height = Math.round(h * dpr);
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawArt(ctx, spec, w, h, { frames });
+  drawArt(ctx, spec, w, h, { frames: reveal });
 }
 
 function shuffleChoices(answer, max) {
@@ -220,92 +354,125 @@ function shuffleChoices(answer, max) {
   return [...set].sort((a, b) => a - b);
 }
 
+function picker() {
+  main.innerHTML = `
+    <span class="eyebrow">Allena il lampo</span>
+    <h1>Scegli il tuo livello</h1>
+    <p class="lead">La quantità resta visibile per due secondi, poi rispondi.
+      Se sbagli, la struttura ti mostra perché.</p>
+    <section class="grid courses" style="margin-top:16px">
+      ${db.courses.map((c) => `
+        <article class="card course" style="${vars(c.id)}">
+          <span class="badge">${esc(c.range)}</span>
+          <h2>${esc(c.classLabel)}</h2>
+          <p>${c.practice.length} lampi · ${c.riddles.length} indovinelli</p>
+          <div class="actions">
+            <a class="btn primary" href="#/gioca/${c.id}">Gioca</a>
+            <a class="btn" href="#/indovinelli/${c.id}">Indovinelli</a>
+          </div>
+        </article>`).join('')}
+    </section>`;
+}
+
 function gioca(id) {
+  if (!id) return picker();
   const c = course(id);
-  if (!c) return home();
+  if (!c) return picker();
   const sc = (store('cdd-scores') || {})[id] || { ok: 0, tot: 0 };
+  const visible = VISIBLE[id] || 2000;
+
   main.innerHTML = `
     <p><a class="crumb" href="#/corso/${id}">← ${esc(c.title)}</a></p>
-    <div class="row" style="--accent:${ACCENT[id]}">
+    <div class="row" style="${vars(id)}">
       <h1 style="margin:0">Allena il lampo</h1>
       <span class="tag">${esc(c.range)}</span>
     </div>
-    <p class="lead">Guarda la quantità per ${(VISIBLE[id] / 1000).toFixed(1)} secondi, poi rispondi.
-      Se sbagli non è un problema: la struttura ti mostra perché.</p>
-    <section class="stage" id="stage" style="--accent:${ACCENT[id]}">
-      <div class="scoreline"><span id="roundno">Lampo 1</span><span class="spacer"></span>
-        <span id="score">${sc.ok} / ${sc.tot} giusti</span></div>
-      <div class="canvas-wrap">
-        <canvas id="art" width="560" height="400" aria-label="Quantità da riconoscere"></canvas>
-        <div class="curtain hidden" id="curtain"><strong>Quanti sono?</strong><span>Rispondi con il colpo d’occhio</span></div>
+    <section class="stage" id="stage" style="${vars(id)}">
+      <div class="gamebar">
+        <strong id="roundno">Lampo 1</strong>
+        <span id="streak" class="pill" hidden></span>
+        <span class="spacer"></span>
+        <span id="score">${sc.ok} / ${sc.tot} giochi</span>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+      <div class="canvas-wrap" id="wrap">
+        <canvas id="art" width="560" height="414" aria-label="Quantità da riconoscere"></canvas>
+        <div class="peek hidden" id="peek">
+          <span class="q">Quanti sono?</span>
+          <span class="s">Rispondi con il colpo d’occhio</span>
+        </div>
       </div>
       <div class="choices" id="choices"></div>
       <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-      <div class="row"><button class="btn primary" id="next" disabled style="--accent:${ACCENT[id]}">Prossimo lampo</button>
-        <button class="btn ghost" id="again">Rivedi questo lampo</button></div>
+      <div class="row" style="display:grid;grid-template-columns:1fr;gap:8px">
+        <button class="btn primary wide" id="next" disabled>Prossimo lampo →</button>
+        <button class="btn ghost wide" id="again">Rivedi questo lampo</button>
+      </div>
     </section>`;
 
   const list = c.practice;
-  let i = 0, answered = false, wrongCount = 0, timer = null;
+  const max = Number(c.range.split('→')[1].trim());
+  let i = 0, answered = false, wrongCount = 0, streak = 0, timer = null;
+
   const cv = document.getElementById('art');
-  const curtain = document.getElementById('curtain');
+  const peek = document.getElementById('peek');
   const choicesEl = document.getElementById('choices');
   const feedback = document.getElementById('feedback');
   const nextBtn = document.getElementById('next');
   const roundNo = document.getElementById('roundno');
   const scoreEl = document.getElementById('score');
+  const streakEl = document.getElementById('streak');
+  const progressEl = document.getElementById('progress');
+  const wrap = document.getElementById('wrap');
 
-  const startRound = () => {
-    const spec = list[i];
-    answered = false; wrongCount = 0;
-    nextBtn.disabled = true;
-    feedback.textContent = ''; feedback.className = 'feedback';
-    roundNo.textContent = `Lampo ${i + 1} di ${list.length}`;
-    choicesEl.innerHTML = '';
-    curtain.classList.add('hidden');
-    cv.classList.remove('hidden');
-    drawNow(spec, false);
+  const paintStreak = () => {
+    streakEl.hidden = streak < 2;
+    if (streak >= 2) streakEl.textContent = `🔥 ${streak} di fila`;
+  };
+
+  const revealAnswer = (spec, ok) => {
+    answered = true;
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      curtain.classList.remove('hidden');
-      cv.classList.add('hidden');
-      ask(spec);
-    }, VISIBLE[id]);
+    peek.classList.add('hidden');
+    drawNow(spec, true);
+    const s = scoreAdd(id, ok);
+    scoreEl.textContent = `${s.ok} / ${s.tot} giochi`;
+    nextBtn.disabled = false;
+    nextBtn.focus({ preventScroll: true });
   };
 
   const ask = (spec) => {
-    const max = Number(c.range.split('→')[1].trim());
+    peek.classList.remove('hidden');
     const opts = shuffleChoices(spec.answer, max);
     choicesEl.innerHTML = opts.map((n) => `<button class="choice" data-n="${n}">${n}</button>`).join('');
     choicesEl.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (answered) return;
       const n = Number(b.dataset.n);
       if (n === spec.answer) {
-        answered = true;
         b.classList.add('correct');
-        curtain.classList.add('hidden');
-        cv.classList.remove('hidden');
-        drawNow(spec, true);
+        revealAnswer(spec, wrongCount === 0);
+        streak = wrongCount === 0 ? streak + 1 : 1;
+        paintStreak();
+        const record = bestStreak(streak);
         feedback.className = 'feedback good';
-        feedback.textContent = `Esatto: ${spec.answer}. ${explain(spec)}`;
-        const s = scoreAdd(id, wrongCount === 0);
-        scoreEl.textContent = `${s.ok} / ${s.tot} giusti`;
-        nextBtn.disabled = false;
-        nextBtn.focus({ preventScroll: true });
+        feedback.innerHTML = `<strong>Esatto, sono ${spec.answer}!</strong> ${esc(explain(spec))}`;
+        buzz([18, 40, 22]);
+        celebrateAt(wrap);
+        if (streak > 1 && streak === record) toast(`Nuovo record: ${streak} di fila!`);
+        else if (streak === 5) toast('Cinque di fila! Che occhio.');
       } else {
         wrongCount += 1;
         b.classList.add('wrong');
         b.disabled = true;
+        buzz(35);
         if (wrongCount >= 2) {
-          answered = true;
-          choicesEl.querySelector(`.choice[data-n="${spec.answer}"]`)?.classList.add('correct');
-          curtain.classList.add('hidden');
-          cv.classList.remove('hidden');
-          drawNow(spec, true);
+          const right = choicesEl.querySelector(`.choice[data-n="${spec.answer}"]`);
+          right?.classList.add('correct');
+          revealAnswer(spec, false);
+          streak = 0;
+          paintStreak();
           feedback.className = 'feedback bad';
-          feedback.textContent = `Sono ${spec.answer}. ${explain(spec)}`;
-          scoreAdd(id, false);
-          nextBtn.disabled = false;
+          feedback.innerHTML = `<strong>Sono ${spec.answer}.</strong> ${esc(explain(spec))}`;
         } else {
           feedback.className = 'feedback bad';
           feedback.textContent = 'Non ancora: guarda di nuovo la struttura e riprova.';
@@ -314,11 +481,39 @@ function gioca(id) {
     }));
   };
 
+  const startRound = () => {
+    const spec = list[i];
+    answered = false;
+    wrongCount = 0;
+    nextBtn.disabled = true;
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    roundNo.textContent = `Lampo ${i + 1} / ${list.length}`;
+    progressEl.style.width = `${(i / list.length) * 100}%`;
+    choicesEl.innerHTML = '';
+    peek.classList.add('hidden');
+    drawNow(spec, false);
+    clearTimeout(timer);
+    timer = setTimeout(() => ask(spec), visible);
+  };
+
+  stopRound = () => clearTimeout(timer);
+
   document.getElementById('again').addEventListener('click', startRound);
-  nextBtn.addEventListener('click', () => { i = (i + 1) % list.length; startRound(); });
+  nextBtn.addEventListener('click', () => {
+    i += 1;
+    if (i >= list.length) {
+      i = 0;
+      progressEl.style.width = '100%';
+      toast('Giro completo! Si ricomincia.');
+      burst(window.innerWidth / 2, window.innerHeight * 0.4, { n: 110, power: 1.1 });
+      buzz([20, 60, 20, 60, 30]);
+    }
+    startRound();
+  });
+
   const onResize = () => {
     if (!document.body.contains(cv)) { window.removeEventListener('resize', onResize); return; }
-    if (!curtain.classList.contains('hidden')) return;
     drawNow(list[i], answered || wrongCount >= 2);
   };
   window.addEventListener('resize', onResize);
@@ -332,15 +527,15 @@ function indovinelli(id) {
   if (!c) return home();
   main.innerHTML = `
     <p><a class="crumb" href="#/corso/${id}">← ${esc(c.title)}</a></p>
-    <div class="row" style="--accent:${ACCENT[id]}">
+    <div class="row" style="${vars(id)}">
       <h1 style="margin:0">Indovinelli</h1>
       <span class="tag">${esc(c.range)}</span>
     </div>
     <p class="lead">Cinque domande. Prima la risposta, poi la struttura che la spiega.</p>
-    <div class="grid" id="riddles"></div>`;
+    <div class="grid" id="riddles" style="margin-top:12px"></div>`;
   const host = document.getElementById('riddles');
   host.innerHTML = c.riddles.map((r, i) => `
-    <article class="card" style="--accent:${ACCENT[id]}">
+    <article class="card riddle-card" style="${vars(id)}">
       <span class="eyebrow">${esc(r.index)}</span>
       <p class="riddle">${esc(r.question)}</p>
       <div class="choices" data-riddle="${i}">
@@ -361,13 +556,16 @@ function indovinelli(id) {
         done = true;
         b.classList.add('correct');
         fb.className = 'feedback good';
-        fb.textContent = `Esatto: ${r.answer}. ${r.structure}`;
+        fb.innerHTML = `<strong>Esatto: ${r.answer}.</strong> ${esc(r.structure)}`;
         scoreAdd(id, true);
+        buzz([18, 40, 22]);
+        celebrateAt(box);
       } else {
         b.classList.add('wrong');
         b.disabled = true;
         fb.className = 'feedback bad';
         fb.textContent = 'Riprova: pensa ai blocchi, non alle unità.';
+        buzz(30);
       }
     }));
   });
@@ -382,7 +580,7 @@ function clips() {
     <h1>I passaggi chiave</h1>
     <p class="lead">Ogni clip è un pezzo dei video, ritagliato dove il passaggio viene spiegato.
       Utile per riprendere un punto preciso, o per mostrarlo alla lavagna.</p>
-    <section class="grid clips">
+    <section class="grid clips" style="margin-top:14px">
       ${list.map((k) => `
         <article class="card clip">
           <video controls playsinline preload="none" src="${esc(k.file)}"></video>
@@ -398,7 +596,7 @@ function info() {
   main.innerHTML = `
     <span class="eyebrow">Info</span>
     <h1>Come è fatta questa app</h1>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <div class="grid info-grid" style="margin-top:12px">
       <section class="card">
         <h2>Il metodo</h2>
         <p>Tre lezioni da dieci minuti: 0–20 in Classe Prima, 0–50 e 0–100 in Classe Seconda.
@@ -433,21 +631,33 @@ function info() {
 const ROUTES = [
   [/^\/?$/, home],
   [/^\/corso\/(v\d)$/, corso],
-  [/^\/gioca\/(v\d)$/, gioca],
+  [/^\/gioca\/?(v\d)?$/, gioca],
   [/^\/indovinelli\/(v\d)$/, indovinelli],
   [/^\/clip\/?$/, clips],
   [/^\/info\/?$/, info],
 ];
 
+function markTab(path) {
+  const tab = path.startsWith('/corso') ? 'home'
+    : path.startsWith('/gioca') || path.startsWith('/indovinelli') ? 'gioca'
+    : path.startsWith('/clip') ? 'clip'
+    : path.startsWith('/info') ? 'info'
+    : 'home';
+  document.querySelectorAll('.tabbar a').forEach((a) => {
+    a.setAttribute('aria-current', String(a.dataset.tab === tab));
+  });
+}
+
 function render() {
+  if (stopRound) { stopRound(); stopRound = null; }
   const path = (location.hash || '#/').replace(/^#/, '');
+  markTab(path);
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
     if (m) {
-      current = fn;
       fn(m[1]);
       main.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
   }
@@ -465,8 +675,13 @@ async function boot() {
       direttamente dal disco, avvia il server: <code>node pwa/server.mjs</code>.</p>`;
     return;
   }
+  paintBest();
   render();
   window.addEventListener('hashchange', render);
+
+  const onScroll = () => topEl.classList.toggle('stuck', window.scrollY > 6);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js')
@@ -476,22 +691,20 @@ async function boot() {
       }))
       .catch(() => {});
   }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
-    const bar = document.createElement('button');
-    bar.className = 'btn small';
-    bar.textContent = 'Installa l’app';
-    bar.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:15';
-    bar.addEventListener('click', async () => {
-      bar.remove();
-      if (!installPrompt) return;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
-    });
-    document.body.appendChild(bar);
+    installBtn.hidden = false;
   });
+  installBtn.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installBtn.hidden = true;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+  });
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
 }
 
 boot();
