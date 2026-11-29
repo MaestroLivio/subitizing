@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -81,7 +87,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_VERSION_NAME: ${{ github.ref_name }}
+          ANDROID_VERSION_NAME: ${{ inputs.release_tag || github.ref_name }}
           ANDROID_VERSION_CODE: ${{ github.run_number }}
           ANDROID_EXPECTED_CERT_SHA256: B3F073C50C04C89A6234EE33F032AD28129EA55D404E55787DBDDDCA60474B2E
         run: |
@@ -128,7 +134,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release-assets/* \
+          gh release create "${{ inputs.release_tag || github.ref_name }}" release-assets/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Il colpo d’occhio $GITHUB_REF_NAME" \
+            --title "Il colpo d’occhio ${{ inputs.release_tag || github.ref_name }}" \
             --generate-notes
