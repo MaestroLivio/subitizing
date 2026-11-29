@@ -1,0 +1,73 @@
+{
+  "name": "il-colpo-docchio-desktop",
+  "version": "1.0.0",
+  "description": "Il colpo d’occhio — Subitizing 0–100",
+  "main": "main.cjs",
+  "author": "MaestroLivio",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "stage": "node stage.mjs",
+    "dist:mac": "npm run stage && electron-builder --mac dmg zip --arm64 --publish never",
+    "dist:win": "npm run stage && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "it.maestrolivio.colpodocchio",
+    "productName": "Il colpo d’occhio",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "web",
+        "to": "web",
+        "filter": ["**/*"]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "MaestroLivio",
+        "repo": "subitizing",
+        "releaseType": "release"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        { "target": "dmg", "arch": ["arm64"] },
+        { "target": "zip", "arch": ["arm64"] }
+      ],
+      "artifactName": "Colpo-dOcchio-macOS-ARM64-${version}.${ext}",
+      "identity": null
+    },
+    "dmg": {
+      "sign": false
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "artifactName": "Colpo-dOcchio-Windows-x64-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

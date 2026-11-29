@@ -2,7 +2,7 @@
 // catalog that drives the three videos, plus the clips cut from their masters.
 // The interface is built for fingers first: big targets, short texts, feedback
 // that can be felt (vibration) as well as seen.
-import { drawArt } from './art.js';
+import { drawArt, drawMediatorArt } from './art.js';
 
 const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A' };
 const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D' };
@@ -363,13 +363,39 @@ function drawNow(spec, reveal) {
   const cv = document.getElementById('art');
   if (!cv) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(280, cv.clientWidth || 560);
-  const h = Math.round(w * 0.74);
+  const w = Math.max(1, cv.clientWidth || 560);
+  const h = Math.max(1, cv.clientHeight || Math.round(w * 0.74));
   cv.width = Math.round(w * dpr);
   cv.height = Math.round(h * dpr);
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawArt(ctx, spec, w, h, { frames: reveal });
+}
+
+function drawRiddleVisuals(visual) {
+  const host = document.getElementById('riddle-artifacts');
+  if (!host) return;
+  const entries = [
+    ['physical', visual?.physical, 'Oggetto'],
+    ['analog', visual?.analog, 'Struttura'],
+  ];
+  host.innerHTML = entries.map(([key, spec, label]) => `
+    <figure class="riddle-artifact">
+      <figcaption>${label}</figcaption>
+      <canvas data-mediator="${key}" aria-label="${label}: ${esc(spec?.kind || 'artefatto')}"></canvas>
+    </figure>`).join('');
+  for (const [key, spec] of entries) {
+    const canvas = host.querySelector(`[data-mediator="${key}"]`);
+    if (!spec || !canvas) continue;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawMediatorArt(ctx, spec, w, h);
+  }
 }
 
 function shuffleChoices(answer, max) {
@@ -408,11 +434,14 @@ function gioca(id) {
   const visible = VISIBLE[id] || 2000;
 
   main.innerHTML = `
-    <p><a class="crumb" href="#/corso/${id}">← ${esc(c.title)}</a></p>
-    <div class="row" style="${vars(id)}">
-      <h1 style="margin:0">Allena il lampo</h1>
-      <span class="tag">${esc(c.range)}</span>
-    </div>
+    <section class="exercise-screen">
+      <div class="exercise-head">
+        <a class="crumb" href="#/corso/${id}">← ${esc(c.title)}</a>
+        <div class="row" style="${vars(id)}">
+          <h1>Allena il lampo</h1>
+          <span class="tag">${esc(c.range)}</span>
+        </div>
+      </div>
     <section class="stage" id="stage" style="${vars(id)}">
       <div class="gamebar">
         <strong id="roundno">Lampo 1</strong>
@@ -430,10 +459,11 @@ function gioca(id) {
       </div>
       <div class="choices" id="choices"></div>
       <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-      <div class="row" style="display:grid;grid-template-columns:1fr;gap:8px">
+      <div class="game-controls">
         <button class="btn primary wide" id="next" disabled>Prossimo lampo →</button>
-        <button class="btn ghost wide" id="again">Rivedi questo lampo</button>
+        <button class="btn ghost small" id="again">Rivedi</button>
       </div>
+    </section>
     </section>`;
 
   const list = c.practice;
@@ -502,6 +532,7 @@ function gioca(id) {
         } else {
           feedback.className = 'feedback bad';
           feedback.textContent = 'Non ancora: guarda di nuovo la struttura e riprova.';
+          choicesEl.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
         }
       }
     }));
@@ -552,49 +583,103 @@ function indovinelli(id) {
   const c = course(id);
   if (!c) return home();
   main.innerHTML = `
-    <p><a class="crumb" href="#/corso/${id}">← ${esc(c.title)}</a></p>
-    <div class="row" style="${vars(id)}">
-      <h1 style="margin:0">Indovinelli</h1>
-      <span class="tag">${esc(c.range)}</span>
-    </div>
-    <p class="lead">Cinque domande. Prima la risposta, poi la struttura che la spiega.</p>
-    <div class="grid" id="riddles" style="margin-top:12px"></div>`;
-  const host = document.getElementById('riddles');
-  host.innerHTML = c.riddles.map((r, i) => `
-    <article class="card riddle-card" style="${vars(id)}">
-      <span class="eyebrow">${esc(r.index)}</span>
-      <p class="riddle">${esc(r.question)}</p>
-      <div class="choices" data-riddle="${i}">
-        ${r.choices.map((n) => `<button class="choice" data-n="${n}">${n}</button>`).join('')}
+    <section class="exercise-screen riddle-screen" style="${vars(id)}">
+      <div class="exercise-head">
+        <a class="crumb" href="#/corso/${id}">← ${esc(c.title)}</a>
+        <div class="row">
+          <h1>Indovinelli</h1>
+          <span class="tag">${esc(c.range)}</span>
+        </div>
       </div>
-      <p class="feedback" data-fb="${i}" role="status" aria-live="polite"></p>
-    </article>`).join('');
+      <article class="card riddle-card" id="riddle-card">
+        <div class="riddle-progress"><span id="riddle-index"></span><div class="bar" aria-hidden="true"><i id="riddle-progress"></i></div></div>
+        <h2 class="eyebrow" id="riddle-label"></h2>
+        <p class="riddle" id="riddle-question"></p>
+        <div class="riddle-artifacts" id="riddle-artifacts" aria-label="Artefatti dell’indovinello"></div>
+        <div class="choices" id="riddle-choices"></div>
+        <p class="feedback" id="riddle-feedback" role="status" aria-live="polite"></p>
+        <div class="riddle-controls">
+          <button class="btn ghost small" id="riddle-prev">← Indietro</button>
+          <button class="btn primary wide" id="riddle-next" disabled>Avanti →</button>
+        </div>
+      </article>
+    </section>`;
 
-  host.querySelectorAll('[data-riddle]').forEach((box) => {
-    const i = Number(box.dataset.riddle);
+  let i = 0;
+  let done = false;
+  const label = document.getElementById('riddle-label');
+  const question = document.getElementById('riddle-question');
+  const choices = document.getElementById('riddle-choices');
+  const feedback = document.getElementById('riddle-feedback');
+  const index = document.getElementById('riddle-index');
+  const progress = document.getElementById('riddle-progress');
+  const prev = document.getElementById('riddle-prev');
+  const next = document.getElementById('riddle-next');
+  const card = document.getElementById('riddle-card');
+  const resizeRiddle = () => drawRiddleVisuals(c.riddles[i]?.visual);
+
+  const show = (focusChoice = false) => {
     const r = c.riddles[i];
-    const fb = host.querySelector(`[data-fb="${i}"]`);
-    let done = false;
-    box.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
+    done = false;
+    label.textContent = r.index;
+    question.textContent = r.question;
+    drawRiddleVisuals(r.visual);
+    index.textContent = `Indovinello ${i + 1} / ${c.riddles.length}`;
+    progress.style.width = `${((i + 1) / c.riddles.length) * 100}%`;
+    feedback.className = 'feedback';
+    feedback.textContent = '';
+    choices.innerHTML = r.choices.map((n) =>
+      `<button class="choice" data-n="${n}">${n}</button>`).join('');
+    prev.disabled = i === 0;
+    next.disabled = true;
+    next.textContent = i === c.riddles.length - 1 ? 'Fine' : 'Avanti →';
+    choices.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (done) return;
       const n = Number(b.dataset.n);
       if (n === r.answer) {
         done = true;
         b.classList.add('correct');
-        fb.className = 'feedback good';
-        fb.innerHTML = `<strong>Esatto: ${r.answer}.</strong> ${esc(r.structure)}`;
+        feedback.className = 'feedback good';
+        feedback.innerHTML = `<strong>Esatto: ${r.answer}.</strong> ${esc(r.structure)}`;
         scoreAdd(id, true);
         buzz([18, 40, 22]);
-        celebrateAt(box);
+        celebrateAt(card);
+        next.disabled = false;
+        next.focus({ preventScroll: true });
       } else {
         b.classList.add('wrong');
         b.disabled = true;
-        fb.className = 'feedback bad';
-        fb.textContent = 'Riprova: pensa ai blocchi, non alle unità.';
+        feedback.className = 'feedback bad';
+        feedback.textContent = 'Riprova: pensa ai blocchi, non alle unità.';
         buzz(30);
+        choices.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
       }
     }));
+    if (focusChoice) choices.querySelector('.choice')?.focus({ preventScroll: true });
+  };
+
+  prev.addEventListener('click', () => { if (i > 0) { i--; show(true); } });
+  next.addEventListener('click', () => {
+    if (!done) return;
+    if (i < c.riddles.length - 1) { i++; show(true); }
+    else if (next.textContent === 'Ricomincia') {
+      i = 0;
+      show(true);
+    }
+    else {
+      label.textContent = 'Percorso completato';
+      question.textContent = 'Hai risolto tutti gli indovinelli.';
+      document.getElementById('riddle-artifacts').innerHTML = '';
+      choices.innerHTML = '';
+      feedback.className = 'feedback good';
+      feedback.textContent = 'Hai completato il percorso. Puoi ricominciare dal primo indovinello.';
+      next.disabled = false;
+      next.textContent = 'Ricomincia';
+      prev.disabled = false;
+    }
   });
+  window.addEventListener('resize', resizeRiddle);
+  show();
 }
 
 /* ------------------------------- clips ---------------------------------- */
@@ -644,6 +729,16 @@ function info() {
         <p class="credit">I video completi arrivano in streaming: la prima volta serve la connessione, poi il browser li tiene in cache.</p>
       </section>
       <section class="card">
+        <h2>App per computer</h2>
+        <p>Scarica l’installer per il tuo sistema. L’APK Android è già firmato e si installa dal dispositivo. Windows installa automaticamente le nuove versioni; su macOS l’app segnala gli aggiornamenti e apre il DMG da installare manualmente.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-Android.apk">Android · APK firmato</a>
+          <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-macOS-ARM64.dmg">macOS · Apple Silicon</a>
+          <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-Windows-x64-Setup.exe">Windows · x64</a>
+        </div>
+        <p class="credit">Installer non firmati: il sistema può mostrare un avviso di sicurezza alla prima apertura.</p>
+      </section>
+      <section class="card">
         <h2>Crediti</h2>
         <p>Musica: brani strumentali di <a href="https://incompetech.com">Kevin MacLeod</a> (incompetech.com),
           licenza Creative Commons BY 4.0. Le tracce sono montate con dissolvenze e abbassate sotto la voce.</p>
@@ -677,6 +772,8 @@ function markTab(path) {
 function render() {
   if (stopRound) { stopRound(); stopRound = null; }
   const path = (location.hash || '#/').replace(/^#/, '');
+  const exerciseScreen = /^\/(?:gioca\/v\d|indovinelli\/v\d)\/?$/.test(path);
+  document.body.classList.toggle('exercise-mode', exerciseScreen);
   markTab(path);
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);

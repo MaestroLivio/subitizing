@@ -1,6 +1,6 @@
 // Offline shell for "Il colpo d’occhio". Clips are cached on first play and
 // precached from the app once it knows the catalog; the long masters stay online.
-const CACHE = 'colpo-occhio-v7';
+const CACHE = 'colpo-occhio-v8';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js',
   './data/content.json', './manifest.webmanifest',

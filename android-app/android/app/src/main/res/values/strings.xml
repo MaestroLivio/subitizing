@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Il colpo d’occhio</string>
+    <string name="title_activity_main">Il colpo d’occhio</string>
+    <string name="package_name">it.maestrolivio.colpodocchio</string>
+    <string name="custom_url_scheme">it.maestrolivio.colpodocchio</string>
+</resources>

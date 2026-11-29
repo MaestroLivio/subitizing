@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T15:14:16.792Z",
+ "generated_at": "2026-11-29T17:01:27.419Z",
  "courses": [
   {
    "id": "v1",
@@ -234,43 +234,43 @@
        "id": "m6-intro",
        "text": "Ultima tappa: cinque indovinelli per conquistare il diploma del colpo d’occhio. Pronti?",
        "start": 525,
-       "dur": 6.84
+       "dur": 6.85
       },
       {
        "id": "m6-r1",
-       "text": "Primo indovinello. Due cartoni da dieci uova: nel primo ce ne sono sei, nel secondo cinque. Quante uova ci sono in tutto?",
-       "start": 531.84,
-       "dur": 11.82
+       "text": "Primo indovinello. Nel cartone da dieci ci sono sei uova. Quante ne mancano per riempirlo?",
+       "start": 531.85,
+       "dur": 11.43
       },
       {
        "id": "m6-r2",
-       "text": "Secondo. Nel cartone da dieci ci sono sei uova. Quante ne mancano per arrivare a dieci?",
-       "start": 543.67,
-       "dur": 10.58
+       "text": "Secondo. Tre mazzetti da cinque figurine e due figurine sfuse. Quante figurine in tutto?",
+       "start": 543.28,
+       "dur": 10.66
       },
       {
        "id": "m6-r3",
-       "text": "Terzo. Ho tre cinquine di figurine e due figurine sfuse. Quante figurine ho?",
-       "start": 554.25,
-       "dur": 10.43
+       "text": "Terzo. Nella collana da venti ho spostato tutte le perline tranne tre in fondo. Quante ne ho spostate?",
+       "start": 553.93,
+       "dur": 11.62
       },
       {
        "id": "m6-r4",
-       "text": "Quarto. Nella collana da venti vedo tre perline verdi scoperte alla fine. Quante perline ho già spostato?",
-       "start": 564.67,
-       "dur": 11.6
+       "text": "Quarto. Nove cubetti arancioni e quattro blu. Quanti cubetti in tutto?",
+       "start": 565.56,
+       "dur": 11.14
       },
       {
        "id": "m6-r5",
-       "text": "Quinto, l’ultimo. Ho nove cubetti arancioni e quattro blu. Quanti cubetti mi servono per fare due barre da dieci?",
-       "start": 576.28,
-       "dur": 12.47
+       "text": "Quinto, l’ultimo. Ho tredici cubetti: quanti me ne mancano per fare due barre da dieci?",
+       "start": 576.7,
+       "dur": 12.04
       },
       {
        "id": "m6-outro",
        "text": "Bravissimi! Hai il diploma del colpo d’occhio: sai leggere fino a venti senza contare. Al prossimo video arriviamo a cinquanta!",
-       "start": 588.75,
-       "dur": 11.25
+       "start": 588.73,
+       "dur": 11.27
       }
      ]
     }
@@ -409,24 +409,22 @@
     {
      "module": 6,
      "index": "INDOVINELLO 1",
-     "question": "Un cartone da 10 con 6 uova, un altro con 5. Quante uova in tutto?",
-     "answer": 11,
-     "structure": "6 + 5 = 11",
-     "at": 531.84,
-     "choices": [
-      10,
-      11,
-      12,
-      13
-     ]
-    },
-    {
-     "module": 6,
-     "index": "INDOVINELLO 2",
-     "question": "6 uova nel cartone da 10. Quante ne mancano?",
+     "question": "Nel cartone da dieci ci sono sei uova: quante ne mancano?",
      "answer": 4,
-     "structure": "6 + 4 = 10, amici del 10",
-     "at": 543.67,
+     "structure": "6 + 4 = 10",
+     "visual": {
+      "physical": {
+       "kind": "eggs",
+       "rows": 1,
+       "n": 6
+      },
+      "analog": {
+       "kind": "tenframe",
+       "count": 6,
+       "label": "sei pieni, quattro posti vuoti"
+      }
+     },
+     "at": 531.85,
      "choices": [
       3,
       4,
@@ -436,11 +434,50 @@
     },
     {
      "module": 6,
-     "index": "INDOVINELLO 3",
-     "question": "Tre mazzetti da 5 figurine + 2 sfuse. Quante figurine?",
+     "index": "INDOVINELLO 2",
+     "question": "Tre mazzetti da cinque figurine e due sfuse: quante figurine?",
      "answer": 17,
      "structure": "5 + 5 + 5 + 2 = 17",
-     "at": 554.25,
+     "visual": {
+      "physical": {
+       "kind": "stickers",
+       "n": 17
+      },
+      "analog": {
+       "kind": "abacus",
+       "tens": 1,
+       "units": 7
+      }
+     },
+     "at": 543.28,
+     "choices": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    {
+     "module": 6,
+     "index": "INDOVINELLO 3",
+     "question": "Collana da venti: restano tre perline non spostate. Quante ne ho spostate?",
+     "answer": 17,
+     "structure": "20 − 3 = 17",
+     "visual": {
+      "physical": {
+       "kind": "necklace",
+       "count": 20,
+       "groupSize": 5,
+       "slid": 17
+      },
+      "analog": {
+       "kind": "tenframe",
+       "frames": 2,
+       "count": 17,
+       "s": 0.95
+      }
+     },
+     "at": 553.93,
      "choices": [
       16,
       17,
@@ -451,24 +488,53 @@
     {
      "module": 6,
      "index": "INDOVINELLO 4",
-     "question": "Collana da 20: restano 3 perline verdi non spostate. Quante ne ho spostate?",
-     "answer": 17,
-     "structure": "20 - 3 = 17",
-     "at": 564.67,
+     "question": "Nove cubetti arancioni e quattro blu: quanti in tutto?",
+     "answer": 13,
+     "structure": "9 + 4 = 13",
+     "visual": {
+      "physical": {
+       "kind": "cubes",
+       "n": 13,
+       "split": 9,
+       "color": "#F97316",
+       "color2": "#0284C7"
+      },
+      "analog": {
+       "kind": "tenframe",
+       "frames": 2,
+       "count": 13,
+       "s": 0.95
+      }
+     },
+     "at": 565.56,
      "choices": [
-      16,
-      17,
-      18,
-      19
+      12,
+      13,
+      14,
+      15
      ]
     },
     {
      "module": 6,
      "index": "INDOVINELLO 5",
-     "question": "9 arancioni + 4 blu: quanti cubetti mancano per arrivare a 20?",
+     "question": "Ho tredici cubetti: quanti me ne mancano per due barre da dieci?",
      "answer": 7,
      "structure": "13 + 7 = 20",
-     "at": 576.28,
+     "visual": {
+      "physical": {
+       "kind": "cubes",
+       "n": 13
+      },
+      "analog": {
+       "kind": "partwhole",
+       "total": 20,
+       "parts": [
+        13,
+        "?"
+       ]
+      }
+     },
+     "at": 576.7,
      "choices": [
       6,
       7,
@@ -773,43 +839,43 @@
        "id": "v2m6-intro",
        "text": "Cinque indovinelli per diventare maestri del cinquanta. Occhio ai blocchi, non contare!",
        "start": 520,
-       "dur": 6.91
+       "dur": 6.92
       },
       {
        "id": "v2m6-r1",
-       "text": "Primo. Parti da cinquanta sulla collana, togli una decina gialla e due perline verdi. A che numero sei?",
-       "start": 526.91,
-       "dur": 12.33
+       "text": "Primo. Da cinquanta togli una decina gialla e due perline verdi: a che numero arrivi?",
+       "start": 526.92,
+       "dur": 12.31
       },
       {
        "id": "v2m6-r2",
        "text": "Secondo. Ho ventiquattro cubetti arancioni e ne aggiungo tanti blu quanti ne servono per arrivare a cinquanta. Quanti blu?",
-       "start": 539.24,
-       "dur": 13.37
+       "start": 539.23,
+       "dur": 13.46
       },
       {
        "id": "v2m6-r3",
-       "text": "Terzo. Tre cartoni da dieci uova, un mezzo cartone da cinque con una già tolta, e quattro uova sfuse. Quante uova?",
-       "start": 552.61,
-       "dur": 12.4
+       "text": "Terzo. Tre cartoni da dieci uova e otto uova sfuse. Quante uova in tutto?",
+       "start": 552.69,
+       "dur": 12.24
       },
       {
        "id": "v2m6-r4",
-       "text": "Quarto. Nella griglia da cinquanta sono piene due righe e mezza, più quattro palline. Che numero è?",
-       "start": 565.01,
-       "dur": 12.31
+       "text": "Quarto. Due righe piene, mezza riga e quattro palline: che numero è?",
+       "start": 564.93,
+       "dur": 12.2
       },
       {
        "id": "v2m6-r5",
        "text": "Quinto. Ho trentasei figurine e ne regalo diciannove. Quante me ne restano?",
-       "start": 577.32,
-       "dur": 12.15
+       "start": 577.13,
+       "dur": 12.27
       },
       {
        "id": "v2m6-outro",
        "text": "Bravissimo: ora leggi fino a cinquanta con un solo sguardo. Nel prossimo video la piazza del cento!",
-       "start": 589.47,
-       "dur": 10.53
+       "start": 589.4,
+       "dur": 10.6
       }
      ]
     }
@@ -1020,10 +1086,23 @@
     {
      "module": 6,
      "index": "INDOVINELLO 1",
-     "question": "Da 50 togli una decina e due perline: a che numero arrivi?",
+     "question": "Da cinquanta togli una decina e due perline: a che numero arrivi?",
      "answer": 38,
-     "structure": "50 - 10 - 2 = 38",
-     "at": 526.91,
+     "structure": "50 − 10 − 2 = 38",
+     "visual": {
+      "physical": {
+       "kind": "necklace",
+       "count": 50,
+       "groupSize": 10,
+       "slid": 38
+      },
+      "analog": {
+       "kind": "abacus",
+       "tens": 3,
+       "units": 8
+      }
+     },
+     "at": 526.92,
      "choices": [
       37,
       38,
@@ -1037,7 +1116,20 @@
      "question": "24 cubetti: quanti blu servono per arrivare a 50?",
      "answer": 26,
      "structure": "24 + 26 = 50",
-     "at": 539.24,
+     "visual": {
+      "physical": {
+       "kind": "cubes",
+       "n": 24,
+       "color": "#F97316",
+       "color2": "#0284C7"
+      },
+      "analog": {
+       "kind": "grid",
+       "filled": 24,
+       "rows": 5
+      }
+     },
+     "at": 539.23,
      "choices": [
       25,
       26,
@@ -1048,10 +1140,21 @@
     {
      "module": 6,
      "index": "INDOVINELLO 3",
-     "question": "3 cartoni da 10 + mezzo cartone da 5 meno 1 + 4 uova sfuse: quante uova?",
+     "question": "Tre cartoni da dieci e otto uova sfuse: quante uova?",
      "answer": 38,
-     "structure": "30 + 4 + 4 = 38",
-     "at": 552.61,
+     "structure": "30 + 8 = 38",
+     "visual": {
+      "physical": {
+       "kind": "eggq",
+       "n": 38
+      },
+      "analog": {
+       "kind": "grid",
+       "filled": 38,
+       "rows": 4
+      }
+     },
+     "at": 552.69,
      "choices": [
       37,
       38,
@@ -1062,10 +1165,21 @@
     {
      "module": 6,
      "index": "INDOVINELLO 4",
-     "question": "Due righe piene, mezza riga, più 4 palline: che numero è?",
+     "question": "Due righe piene, mezza riga e quattro palline: che numero è?",
      "answer": 29,
      "structure": "20 + 5 + 4 = 29",
-     "at": 565.01,
+     "visual": {
+      "physical": {
+       "kind": "stickers",
+       "n": 29
+      },
+      "analog": {
+       "kind": "grid",
+       "filled": 29,
+       "rows": 5
+      }
+     },
+     "at": 564.93,
      "choices": [
       28,
       29,
@@ -1076,10 +1190,24 @@
     {
      "module": 6,
      "index": "INDOVINELLO 5",
-     "question": "36 figurine, ne regali 19. Quante ne restano?",
+     "question": "36 figurine, ne regali 19: quante ne restano?",
      "answer": 17,
-     "structure": "36 - 20 + 1 = 17",
-     "at": 577.32,
+     "structure": "36 − 19 = 17",
+     "visual": {
+      "physical": {
+       "kind": "stickers",
+       "n": 36
+      },
+      "analog": {
+       "kind": "partwhole",
+       "total": 36,
+       "parts": [
+        19,
+        "?"
+       ]
+      }
+     },
+     "at": 577.13,
      "choices": [
       16,
       17,
@@ -1793,9 +1921,19 @@
     {
      "module": 6,
      "index": "INDOVINELLO 1",
-     "question": "Sopra tutto pieno, sotto 30 + 5 + 4. Quanto manca a 100?",
+     "question": "Sopra tutto pieno, sotto 30 + 5 + 4: quanto manca a 100?",
      "answer": 11,
-     "structure": "50 + 39 = 89  →  100 - 89 = 11",
+     "structure": "89 + 11 = 100",
+     "visual": {
+      "physical": {
+       "kind": "stickers",
+       "n": 89
+      },
+      "analog": {
+       "kind": "grid",
+       "filled": 89
+      }
+     },
      "at": 531.97,
      "choices": [
       10,
@@ -1808,22 +1946,47 @@
      "module": 6,
      "index": "INDOVINELLO 2",
      "question": "47 arancioni + 38 blu: quante barre da 10 e quanti sfusi?",
-     "answer": null,
+     "answer": 85,
      "structure": "40 + 30 + 7 + 3 + 5 = 85",
+     "visual": {
+      "physical": {
+       "kind": "cubes",
+       "n": 85,
+       "split": 47,
+       "color": "#F97316",
+       "color2": "#0284C7"
+      },
+      "analog": {
+       "kind": "abacus",
+       "tens": 8,
+       "units": 5
+      }
+     },
      "at": 544.61,
      "choices": [
-      null,
-      0,
-      1,
-      2
+      84,
+      85,
+      86,
+      87
      ]
     },
     {
      "module": 6,
      "index": "INDOVINELLO 3",
-     "question": "30 + 20 + (5 - 2): quante palline?",
+     "question": "30 + 20 + (5 − 2): quante palline?",
      "answer": 53,
      "structure": "30 + 20 + 3 = 53",
+     "visual": {
+      "physical": {
+       "kind": "stickers",
+       "n": 53
+      },
+      "analog": {
+       "kind": "abacus",
+       "tens": 5,
+       "units": 3
+      }
+     },
      "at": 556.56,
      "choices": [
       52,
@@ -1838,6 +2001,16 @@
      "question": "75 palline: quante mancano a 100?",
      "answer": 25,
      "structure": "75 + 25 = 100",
+     "visual": {
+      "physical": {
+       "kind": "stickers",
+       "n": 75
+      },
+      "analog": {
+       "kind": "grid",
+       "filled": 75
+      }
+     },
      "at": 568.25,
      "choices": [
       24,
@@ -1849,9 +2022,21 @@
     {
      "module": 6,
      "index": "INDOVINELLO 5",
-     "question": "100 - 30 - 5 + 2 = ?",
+     "question": "100 − 30 − 5 + 2 = ?",
      "answer": 67,
-     "structure": "100 - 35 = 65, poi + 2 = 67",
+     "structure": "100 − 35 = 65, poi + 2 = 67",
+     "visual": {
+      "physical": {
+       "kind": "cubes",
+       "n": 67,
+       "color": "#8B5CF6"
+      },
+      "analog": {
+       "kind": "abacus",
+       "tens": 6,
+       "units": 7
+      }
+     },
      "at": 578.02,
      "choices": [
       66,

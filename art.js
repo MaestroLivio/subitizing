@@ -277,3 +277,115 @@ export function drawArt(ctx, spec, w, h, opts = {}) {
   }
   ctx.restore();
 }
+
+// Draw one of the lesson-riddle mediators in a compact, labeled panel.
+// Physical and analogical specifications are copied from scripts.mjs, keeping
+// the PWA illustration tied to the same artifacts used in the videos.
+export function drawMediatorArt(ctx, spec, w, h, opts = {}) {
+  if (!spec) return;
+  const { kind } = spec;
+  if (kind === 'eggq') {
+    const rows = Math.max(1, Math.min(10, Math.ceil((spec.n || 0) / 5)));
+    const scale = Math.min(w / 9.8, h / (rows * 1.75));
+    FRAMES = opts.frames !== false;
+    eggs(ctx, w / 2, h / 2, scale, rows, spec.n || 0);
+    return;
+  }
+  if (kind === 'tenframe') {
+    const frames = Math.max(1, spec.frames || 1);
+    const count = Math.max(0, spec.count || 0);
+    const gap = Math.min(w * 0.035, 12);
+    const fw = (w * 0.88 - gap * (frames - 1)) / frames;
+    const fh = Math.min(h * 0.62, fw * 0.52);
+    const cell = fw / 5;
+    const totalW = frames * fw + (frames - 1) * gap;
+    const x0 = (w - totalW) / 2;
+    const y = (h - fh) / 2;
+    ctx.save();
+    for (let f = 0; f < frames; f++) {
+      const x = x0 + f * (fw + gap);
+      rr(ctx, x, y, fw, fh, Math.min(10, fh * 0.12));
+      ctx.fillStyle = '#FFF'; ctx.fill();
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = Math.max(2, fh * 0.025); ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const cx = x + (i % 5 + 0.5) * cell;
+        const cy = y + (Math.floor(i / 5) + 0.5) * fh / 2;
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(cell, fh / 2) * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = f * 10 + i < count ? PAL.sky : '#E9EEF3'; ctx.fill();
+      }
+    }
+    ctx.restore();
+    return;
+  }
+  if (kind === 'abacus') {
+    const tens = Math.max(0, spec.tens || 0), units = Math.max(0, spec.units || 0);
+    const top = h * 0.2, bottom = h * 0.8, x1 = w * 0.38, x2 = w * 0.65;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const x of [x1, x2]) {
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom);
+      ctx.strokeStyle = '#8B7355'; ctx.lineWidth = Math.max(3, w * 0.012); ctx.stroke();
+    }
+    for (const [x, n, color] of [[x1, tens, PAL.coral], [x2, units, PAL.sky]]) {
+      const r = Math.min(w * 0.055, h * 0.13);
+      for (let i = 0; i < Math.min(n, 9); i++) {
+        const y = bottom - r - i * Math.min(r * 2.2, (bottom - top - r * 2) / 8);
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      ctx.fillStyle = PAL.soft; ctx.font = `bold ${Math.max(10, h * 0.14)}px ${FONT}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(x === x1 ? 'D' : 'U', x, h * 0.91);
+    }
+    ctx.restore();
+    return;
+  }
+  if (kind === 'partwhole') {
+    const total = spec.total ?? 0;
+    const parts = spec.parts || [];
+    const x = w * 0.12, y = h * 0.36, bw = w * 0.76, bh = h * 0.27;
+    ctx.save();
+    rr(ctx, x, y, bw, bh, 12);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w / 2, y); ctx.lineTo(w / 2, y + bh);
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+    const size = Math.max(13, Math.min(22, h * 0.21));
+    ctx.font = `bold ${size}px ${FONT}`; ctx.fillStyle = PAL.ink;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(total), w / 2, h * 0.18);
+    ctx.fillText(String(parts[0] ?? '?'), x + bw * 0.25, y + bh / 2);
+    ctx.fillText(String(parts[1] ?? '?'), x + bw * 0.75, y + bh / 2);
+    ctx.restore();
+    return;
+  }
+  if (kind === 'cubes') {
+    const n = Math.max(0, Math.min(100, spec.n || 0));
+    const cols = n > 20 ? 10 : 5;
+    const rows = Math.max(1, Math.ceil(n / cols));
+    const gap = Math.min(w / (cols * 7), h / (rows * 3));
+    const side = Math.min((w * 0.82 - gap * (cols - 1)) / cols, (h * 0.68 - gap * (rows - 1)) / rows);
+    const totalW = cols * side + (cols - 1) * gap;
+    const totalH = rows * side + (rows - 1) * gap;
+    const x0 = (w - totalW) / 2, y0 = (h - totalH) / 2;
+    const split = spec.split ?? n;
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (i % cols) * (side + gap);
+      const y = y0 + Math.floor(i / cols) * (side + gap);
+      rr(ctx, x, y, side, side, Math.min(4, side * 0.14));
+      ctx.fillStyle = i < split ? (spec.color || PAL.coral) : (spec.color2 || PAL.sky);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(23,38,61,.25)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
+  // Adapt the lesson's physical artifacts to the compact PWA renderer.
+  const adapted = kind === 'stickers'
+      ? { kind: 'dots', n: spec.n || 5, layout: 'grid' }
+      : kind === 'grid'
+        ? { kind: 'grid', n: spec.filled ?? spec.n ?? 50 }
+        : spec;
+  drawArt(ctx, adapted, w, h, { frames: opts.frames !== false });
+}

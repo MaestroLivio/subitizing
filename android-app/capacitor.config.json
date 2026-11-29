@@ -1,0 +1,8 @@
+{
+  "appId": "it.maestrolivio.colpodocchio",
+  "appName": "Il colpo d’occhio",
+  "webDir": "web",
+  "android": {
+    "allowMixedContent": false
+  }
+}
