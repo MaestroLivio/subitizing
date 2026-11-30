@@ -1,7 +1,7 @@
 {
-  "name": "Il colpo d’occhio — Subitizing 0–100",
+  "name": "Il colpo d’occhio — Calcolo fino a 100",
   "short_name": "Colpo d’occhio",
-  "description": "Tre lezioni video e due giochi sul subitizing e i fatti matematici fino a 20, 50 e 100.",
+  "description": "Quattro lezioni video e due giochi sul subitizing e il calcolo flessibile fino a 100.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
