@@ -1,7 +1,8 @@
 # Android release build
 
 The app is a Capacitor Android shell around the bundled PWA. Its release APK
-contains the offline web files and the three video masters. It is signed with a
+contains the offline web files and the four lesson videos. Exercise films are
+not bundled in the app. It is signed with a
 private RSA-3072 key held outside the repository; no Play Store account or paid
 certificate is used.
 

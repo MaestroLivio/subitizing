@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T17:01:27.419Z",
+ "generated_at": "2026-11-30T19:47:25.306Z",
  "courses": [
   {
    "id": "v1",
@@ -2276,6 +2276,450 @@
      "kind": "grid",
      "n": 50,
      "answer": 50,
+     "parts": null
+    }
+   ]
+  },
+  {
+   "id": "v4",
+   "file": "media/v4.mp4",
+   "title": "Numeri docili, calcoli furbi",
+   "subtitle": "Decine e unità · linea numerica · calcolo flessibile · Classe Seconda",
+   "range": "0 → 100",
+   "classLabel": "CLASSE SECONDA · CALCOLO FLESSIBILE FINO A 100",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "Torri da dieci e unità sciolte",
+     "sub": "Costruire i numeri fino a 99",
+     "start": 0,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v4m1-title",
+       "text": "Oggi costruiamo i numeri e poi li rendiamo docili. Una torre vale dieci; ogni cubetto sciolto vale uno.",
+       "start": 0,
+       "dur": 12.83
+      },
+      {
+       "id": "v4m1-90",
+       "text": "Nove torri da dieci sono nove decine: novanta. Non occorre contare i cubetti della torre: è un blocco da dieci.",
+       "start": 12.83,
+       "dur": 15.83
+      },
+      {
+       "id": "v4m1-99",
+       "text": "Aggiungiamo nove cubetti sciolti: novanta più nove fa novantanove. Nove decine e nove unità.",
+       "start": 28.67,
+       "dur": 15.83
+      },
+      {
+       "id": "v4m1-13",
+       "text": "Tredici è una torre da dieci e tre cubetti sciolti. Venti invece sono due torri: due decine esatte.",
+       "start": 44.5,
+       "dur": 18.83
+      },
+      {
+       "id": "v4m1-add",
+       "text": "Tredici più venti: unisco una torre e due torri, poi restano i tre cubetti. Tre decine e tre unità: trentatré.",
+       "start": 63.33,
+       "dur": 23.83
+      },
+      {
+       "id": "v4m1-close",
+       "text": "Le torri si sommano con le torri e le unità con le unità. È una lettura per gruppi, non un conteggio uno a uno.",
+       "start": 87.17,
+       "dur": 12.83
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Sommo decine e unità",
+     "sub": "25 + 12 e 13 + 20",
+     "start": 100,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v4m2-problem",
+       "text": "Sul tavolo ci sono venticinque cubetti arancioni e dodici blu. Quante torri e quanti cubetti sciolti avremo unendo i materiali?",
+       "start": 100,
+       "dur": 16.2
+      },
+      {
+       "id": "v4m2-add",
+       "text": "Venticinque sono due decine e cinque unità; dodici è una decina e due unità. Due più una decina fa tre decine; cinque più due fa sette. Il totale è trentasette.",
+       "start": 116.2,
+       "dur": 26.2
+      },
+      {
+       "id": "v4m2-line",
+       "text": "Sulla linea possiamo partire da venti e aggiungere dieci, poi tre: trenta, trentatré. Oppure partire da tredici e saltare venti: stesso arrivo.",
+       "start": 142.4,
+       "dur": 24.2
+      },
+      {
+       "id": "v4m2-facts",
+       "text": "Cambiare l’ordine degli addendi non cambia il totale: tredici più venti e venti più tredici arrivano entrambi a trentatré.",
+       "start": 166.6,
+       "dur": 19.2
+      },
+      {
+       "id": "v4m2-close",
+       "text": "Quando non c’è cambio, la somma per decine e unità si vede direttamente nei materiali.",
+       "start": 185.8,
+       "dur": 14.2
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "La tappa alla decina",
+     "sub": "19 + 8: un passo fino a 20",
+     "start": 200,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v4m3-problem",
+       "text": "Diciannove è vicino a venti: manca una sola unità. Per aggiungere otto, lo spezziamo in uno e sette.",
+       "start": 200,
+       "dur": 16.6
+      },
+      {
+       "id": "v4m3-line",
+       "text": "Parto da diciannove, faccio un salto corto più uno fino a venti; poi aggiungo i sette rimasti. Atterro su ventisette.",
+       "start": 216.6,
+       "dur": 23.6
+      },
+      {
+       "id": "v4m3-alt",
+       "text": "Un’altra strada scompone diciannove in dieci e nove. Da otto salto più dieci fino a diciotto, poi più nove: ventisette. La tappa a venti rende però più trasparente il passaggio.",
+       "start": 240.2,
+       "dur": 25.6
+      },
+      {
+       "id": "v4m3-facts",
+       "text": "Non facciamo un cambio al buio: vediamo prima la decina tonda e poi quello che resta. Diciannove più otto fa ventisette.",
+       "start": 265.8,
+       "dur": 19.6
+      },
+      {
+       "id": "v4m3-close",
+       "text": "Prima la domanda: quanto manca alla decina? Poi sposto quella parte e continuo con il resto.",
+       "start": 285.4,
+       "dur": 14.6
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "La compensazione",
+     "sub": "Sposto una parte senza cambiare il totale",
+     "start": 300,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v4m4-problem",
+       "text": "Diciannove più otto fa ventisette. Se tolgo uno dall’otto e lo aggiungo al diciannove, ottengo venti più sette: il totale resta ventisette.",
+       "start": 300,
+       "dur": 33.67
+      },
+      {
+       "id": "v4m4-variants",
+       "text": "Possiamo spostare anche due: cinque più ventidue fa ventisette. Oppure venticinque più due: ancora ventisette. Aumenta un addendo quanto diminuisce l’altro.",
+       "start": 333.67,
+       "dur": 36.67
+      },
+      {
+       "id": "v4m4-close",
+       "text": "La compensazione è utile se rende i numeri più comodi. Controlliamo sempre che lo spostamento sia uguale e opposto.",
+       "start": 370.33,
+       "dur": 29.67
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Sottrarre con numeri docili",
+     "sub": "35 − 17 e 47 − 29",
+     "start": 400,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v4m5-sub",
+       "text": "Sulla linea numerica la sottrazione va all’indietro. Da trentacinque tolgo dieci e arrivo a venticinque. Sette si spezza in cinque e due: meno cinque fino a venti, meno due fino a diciotto.",
+       "start": 400,
+       "dur": 31
+      },
+      {
+       "id": "v4m5-docile",
+       "text": "Ventisette è vicino a trenta. Per fare quarantasette meno ventinove, tolgo trenta: arrivo a diciassette. Ho tolto uno di troppo, perché ventinove è uno meno di trenta, quindi restituisco uno: diciotto.",
+       "start": 431,
+       "dur": 31
+      },
+      {
+       "id": "v4m5-facts",
+       "text": "Quando tolgo ventinove, togliere trenta è più facile, ma devo restituire uno. Il controllo protegge dal dimenticare la correzione.",
+       "start": 462,
+       "dur": 22
+      },
+      {
+       "id": "v4m5-close",
+       "text": "Prima riconosco il numero tondo vicino, poi correggo nella direzione giusta.",
+       "start": 484,
+       "dur": 16
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "Salti flessibili e biscotti",
+     "sub": "Scomporre, compensare, correggere",
+     "start": 500,
+     "dur": 100,
+     "beats": [
+      {
+       "id": "v4m6-a18",
+       "text": "Quarantatré più diciotto: faccio un salto avanti di venti e poi torno indietro di due. Arrivo a sessantuno: più venti meno due equivale a più diciotto.",
+       "start": 500,
+       "dur": 16.95
+      },
+      {
+       "id": "v4m6-a37",
+       "text": "Ventotto più trentasette: più trenta fino a cinquantotto, più due fino a sessanta, poi più cinque fino a sessantacinque.",
+       "start": 516.95,
+       "dur": 16.99
+      },
+      {
+       "id": "v4m6-s39",
+       "text": "Settantasei meno trentanove: tolgo quaranta, arrivo a trentasei, poi restituisco uno: trentasette.",
+       "start": 533.94,
+       "dur": 14.77
+      },
+      {
+       "id": "v4m6-s53",
+       "text": "Ottantasette meno cinquantatré: tolgo cinquanta, restano trentasette; tolgo ancora tre e arrivo a trentaquattro.",
+       "start": 548.71,
+       "dur": 14.33
+      },
+      {
+       "id": "v4m6-biscotti",
+       "text": "Venticinque biscotti, ne mangio dodici: ne restano tredici. Se ne mangio quattordici, cioè due in più, ne restano due in meno: undici. Aumenta il sottraendo, diminuisce la differenza della stessa quantità.",
+       "start": 563.04,
+       "dur": 22.21
+      },
+      {
+       "id": "v4m6-outro",
+       "text": "Abbiamo costruito i numeri con decine e unità, usato la linea in entrambe le direzioni e scelto numeri docili. Ora tocca a te: nel video esercizi prova ogni strategia, poi guarda la verifica.",
+       "start": 585.25,
+       "dur": 14.75
+      }
+     ]
+    }
+   ],
+   "flash": [],
+   "riddles": [],
+   "practice": [
+    {
+     "kind": "mixed",
+     "n": 27,
+     "answer": 27,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 33,
+     "answer": 33,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 3
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 43,
+     "answer": 43,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 3
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 61,
+     "answer": 61,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 65,
+     "answer": 65,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 34,
+     "answer": 34,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "units",
+       "n": 4
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 37,
+     "answer": 37,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 2
+      }
+     ]
+    },
+    {
+     "kind": "mixed",
+     "n": 48,
+     "answer": 48,
+     "parts": [
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "ten"
+      },
+      {
+       "type": "five"
+      },
+      {
+       "type": "units",
+       "n": 3
+      }
+     ]
+    },
+    {
+     "kind": "grid",
+     "n": 78,
+     "answer": 78,
+     "parts": null
+    },
+    {
+     "kind": "grid",
+     "n": 99,
+     "answer": 99,
      "parts": null
     }
    ]

@@ -8,7 +8,7 @@ def releaseSigningConfigured = [
     releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
 ].every { value -> value != null && !value.trim().isEmpty() }
 def releaseVersionCode = (project.findProperty('androidVersionCode') ?: '1').toString().toInteger()
-def releaseVersionName = (project.findProperty('androidVersionName') ?: '1.0.0').toString()
+def releaseVersionName = (project.findProperty('androidVersionName') ?: '1.0.2').toString()
 
 android {
     namespace = "it.maestrolivio.colpodocchio"

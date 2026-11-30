@@ -1,12 +1,12 @@
 // Il colpo d’occhio — PWA. No framework, no build step: the app reads the same
-// catalog that drives the three videos, plus the clips cut from their masters.
+// catalog that drives the four lessons, plus the clips cut from their masters.
 // The interface is built for fingers first: big targets, short texts, feedback
 // that can be felt (vibration) as well as seen.
 import { drawArt, drawMediatorArt } from './art.js';
 
-const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A' };
-const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D' };
-const VISIBLE = { v1: 2000, v2: 1700, v3: 1400 };
+const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A', v4: '#8B5CF6' };
+const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D', v4: '#6D28D9' };
+const VISIBLE = { v1: 2000, v2: 1700, v3: 1400, v4: 1400 };
 const BEST_KEY = 'cdd-best-streak';
 
 const main = document.getElementById('main');
@@ -184,7 +184,7 @@ function heroBlock() {
     <section class="hero">
       <span class="eyebrow">Subitizing e fatti matematici</span>
       <h1>Quante sono?<br>Rispondi con il colpo d’occhio.</h1>
-      <p class="lead">Tre lezioni e due giochi. Si guarda la struttura — cinquine, decine,
+      <p class="lead">Quattro lezioni e due giochi. Si guarda la struttura — cinquine, decine,
         tappe al dieci — e la quantità si legge senza contare.</p>
       <div class="row">
         <a class="btn primary" href="#/corso/v1" style="${vars('v1')}">&#9654;&#xFE0E; Inizia da 0–20</a>
@@ -217,7 +217,7 @@ function home() {
   main.innerHTML = `
     ${heroBlock()}
     <h2 style="margin:6px 0 12px">Scegli la tua lezione</h2>
-    <section class="grid courses" aria-label="Le tre lezioni">
+    <section class="grid courses" aria-label="Le quattro lezioni">
       ${db.courses.map(courseCard).join('')}
     </section>
     <section class="card" style="margin-top:16px">
@@ -710,7 +710,7 @@ function info() {
     <div class="grid info-grid" style="margin-top:12px">
       <section class="card">
         <h2>Il metodo</h2>
-        <p>Tre lezioni da dieci minuti: 0–20 in Classe Prima, 0–50 e 0–100 in Classe Seconda.
+        <p>Quattro lezioni da dieci minuti: 0–20 in Classe Prima; 0–50, 0–100 e il calcolo flessibile in Classe Seconda.
           Ogni lezione ha sei moduli: una situazione concreta, un mediatore fisico, i mediatori
           analogici (collane, cubetti, griglie) e i fatti matematici.</p>
         <p>Il divieto è uno solo: contare le perline una per una. Si leggono le strutture:
