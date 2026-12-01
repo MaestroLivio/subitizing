@@ -245,6 +245,22 @@ p { margin: 0 0 12px; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .chapter[aria-current="true"] { background: var(--btn, var(--accent, var(--coral))); color: var(--on-accent, #fff); border-color: transparent; }
+.transcript { margin-top: 12px; }
+.transcript summary, .visual-description summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.transcript section { border-top: 1px solid var(--line); padding: 12px 0; }
+.transcript h3 { margin: 0 0 6px; font-size: 16px; }
+.transcript ol { margin: 0; padding-left: 26px; }
+.transcript-seek { width: 100%; min-height: 44px; text-align: left; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; padding: 7px; cursor: pointer; }
+.transcript-seek:hover { background: var(--tint, #f3f4f6); }
+.transcript-seek time { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 6px; }
+.timing-settings { display: grid; gap: 8px; }
+.timing-settings label { font-weight: 700; }
+.timing-settings select { min-height: 48px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; }
+.timing-settings .credit { margin: 0; }
+.visual-description { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.82); padding: 0 10px; }
+.visual-description p { margin: 0 0 8px; font-size: 14px; }
+.timing-status { flex: 0 0 auto; margin: 0; }
+.exercise-library { margin-top: 24px; }
 .modules { display: grid; gap: 12px; margin-top: 18px; }
 .module {
   display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start;
@@ -432,7 +448,7 @@ body.exercise-mode .top { flex: 0 0 auto; }
 body.exercise-mode main {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+   overflow: auto;
   display: flex;
   padding: 4px 12px calc(var(--tabbar) + var(--safe-b) + 8px);
 }
@@ -440,7 +456,8 @@ body.exercise-mode .foot { display: none; }
 .exercise-screen {
   width: 100%;
   min-height: 0;
-  height: 100%;
+   height: auto;
+   min-height: 100%;
   display: flex;
   flex-direction: column;
   gap: clamp(4px, 1dvh, 10px);
@@ -451,11 +468,12 @@ body.exercise-mode .foot { display: none; }
 .exercise-head h1 { margin: 0; font-size: clamp(22px, 5vw, 34px); }
 .exercise-head .tag { margin-left: auto; }
 .stage {
-  flex: 1 1 0;
+   flex: 1 0 auto;
   min-height: 0;
   padding: clamp(8px, 1.8vw, 14px);
   gap: clamp(4px, .8dvh, 10px);
-  overflow: hidden;
+   overflow-y: auto;
+   overscroll-behavior: contain;
 }
 .gamebar { flex: 0 0 auto; min-height: 20px; }
 .stage > .bar { flex: 0 0 8px; height: 8px; }
@@ -498,7 +516,8 @@ body.exercise-mode .foot { display: none; }
   flex-direction: column;
   gap: clamp(6px, 1.2dvh, 12px);
   padding: clamp(10px, 2.2vw, 20px);
-  overflow: hidden;
+   overflow-y: auto;
+   overscroll-behavior: contain;
 }
 .riddle-progress { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
 .riddle-progress > span { white-space: nowrap; font-size: 13px; color: var(--soft); }

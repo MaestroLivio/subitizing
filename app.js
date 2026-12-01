@@ -8,6 +8,7 @@ const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A', v4: '#8B5CF6' };
 const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D', v4: '#6D28D9' };
 const VISIBLE = { v1: 2000, v2: 1700, v3: 1400, v4: 1400 };
 const BEST_KEY = 'cdd-best-streak';
+const TIMING_KEY = 'cdd-practice-timing';
 
 const main = document.getElementById('main');
 const toastEl = document.getElementById('toast');
@@ -91,6 +92,77 @@ function scoreAdd(video, ok) {
   all[video] = s;
   store('cdd-scores', all);
   return s;
+}
+
+function practiceTiming() {
+  const value = store(TIMING_KEY);
+  return ['standard', 'extended', 'untimed'].includes(value) ? value : 'standard';
+}
+
+function practiceSkill(video, spec) {
+  if (video === 'v4') return 'Calcolo flessibile';
+  if (spec.kind === 'mixed' || spec.kind === 'grid') return 'Decine e unità';
+  if (spec.kind === 'necklace') return 'Gruppi e complementi';
+  return 'Riconoscimento strutturale';
+}
+
+function dueReviewQueue(video, items) {
+  const all = store('cdd-review-v1') || {};
+  const now = Date.now();
+  return Object.entries(all)
+    .filter(([key, item]) => key.startsWith(`${video}:`) && item.dueAt <= now)
+    .map(([key]) => Number(key.slice(video.length + 1)))
+    .filter((index) => Number.isInteger(index) && items[index]);
+}
+
+function skillSummary(video) {
+  const skills = (store('cdd-skill-stats-v1') || {})[video] || {};
+  const entries = Object.entries(skills);
+  if (!entries.length) return 'Le abilità allenate appariranno qui dopo i primi lampi.';
+  return entries.map(([name, value]) => {
+    const percent = value.attempts ? Math.round((value.correct / value.attempts) * 100) : 0;
+    return `${name}: ${percent}% (${value.correct}/${value.attempts})`;
+  }).join(' · ');
+}
+
+function recordPracticeResult(video, index, skill, firstTryCorrect) {
+  const review = store('cdd-review-v1') || {};
+  const key = `${video}:${index}`;
+  const item = review[key] || { attempts: 0, correct: 0, streak: 0 };
+  item.attempts += 1;
+  item.skill = skill;
+  if (firstTryCorrect) {
+    item.correct += 1;
+    item.streak += 1;
+    item.intervalDays = [1, 3, 7, 14][Math.min(item.streak - 1, 3)];
+  } else {
+    item.streak = 0;
+    item.intervalDays = 0.25;
+  }
+  item.dueAt = Date.now() + item.intervalDays * 86400000;
+  review[key] = item;
+  store('cdd-review-v1', review);
+
+  const stats = store('cdd-skill-stats-v1') || {};
+  const skills = stats[video] || {};
+  const result = skills[skill] || { attempts: 0, correct: 0 };
+  result.attempts += 1;
+  if (firstTryCorrect) result.correct += 1;
+  skills[skill] = result;
+  stats[video] = skills;
+  store('cdd-skill-stats-v1', stats);
+}
+
+function structuralDescription(spec) {
+  const n = spec.answer;
+  switch (spec.kind) {
+    case 'eggs': return `Cartone con ${spec.rows === 1 ? 'una fila' : 'due file'} da cinque posti; ${n} posti sono occupati.`;
+    case 'choc': return 'Dieci quadratini disposti in due file complete da cinque.';
+    case 'necklace': return `Collana divisa in blocchi da ${spec.groupSize}; il blocco spostato contiene ${n} perline.`;
+    case 'mixed': return `Rappresentazione per decine, cinquina e unità: ${explain(spec)}`;
+    case 'grid': return `Griglia organizzata in righe da dieci: ${explain(spec)}`;
+    default: return `Rappresentazione strutturata: ${explain(spec)}`;
+  }
 }
 
 function bestStreak(n) {
@@ -192,8 +264,8 @@ function heroBlock() {
       </div>
       <div class="hero-mascot">
         <span class="eye" aria-hidden="true"><i></i></span>
-        <p><strong>Consiglio:</strong> due secondi per guardare, poi si risponde.
-          Sbagliare serve: la struttura arriva subito dopo.</p>
+        <p><strong>Consiglio:</strong> scegli il tempo che ti aiuta a concentrarti.
+          Sbagliare serve: puoi chiedere un suggerimento e vedere la struttura.</p>
       </div>
     </section>`;
 }
@@ -204,7 +276,7 @@ function courseCard(c) {
       <span class="badge">${esc(c.range)}</span>
       <h2>${esc(c.title)}</h2>
       <p>${esc(c.subtitle)}</p>
-      <p class="meta">${fmt(c.duration)} di video · ${c.modules.length} moduli · ${c.practice.length} lampi</p>
+      <p class="meta">${fmt(c.duration)} · ${c.modules.length} moduli · ${c.practice.length} lampi</p>
       <div class="actions">
         <a class="btn primary" href="#/gioca/${c.id}">★ Gioca</a>
         <a class="btn" href="#/corso/${c.id}">▶ Guarda</a>
@@ -220,6 +292,21 @@ function home() {
     <section class="grid courses" aria-label="Le quattro lezioni">
       ${db.courses.map(courseCard).join('')}
     </section>
+    <section class="exercise-library" aria-labelledby="exercise-library-title">
+      <h2 id="exercise-library-title">Video eserciziari</h2>
+      <p class="lead">Scegli un video di esercizi per classe e intervallo. Il video parte solo quando premi play.</p>
+      <section class="grid courses">
+        ${(db.exerciseVideos || []).map((x) => `
+          <article class="card course">
+            <span class="badge">${esc(x.range)}</span>
+            <h3>${esc(x.classLabel)}</h3>
+            <p><strong>${esc(x.title)}</strong></p>
+            <p>${esc(x.subtitle)}</p>
+            <p class="meta">10 minuti · 6 moduli · 24 esercizi · streaming</p>
+            <div class="actions"><a class="btn" href="#/eserciziario/${esc(x.id)}">Apri l’eserciziario</a></div>
+          </article>`).join('')}
+      </section>
+    </section>
     <section class="card" style="margin-top:16px">
       <h2>Come si usa</h2>
       <p class="lead" style="font-size:16px">Ogni lezione è un video di dieci minuti in sei moduli: puoi saltare
@@ -229,6 +316,38 @@ function home() {
     </section>`;
 }
 
+function eserciziario(id) {
+  const x = (db.exerciseVideos || []).find((item) => item.id === id);
+  if (!x) return home();
+  const modules = x.modules.map((m) => `
+    <article class="module">
+      <div class="num">${m.n}</div>
+      <div>
+        <h3>${esc(m.title)}</h3>
+        <small>${fmt(m.start)}–${fmt(m.start + m.dur)} · ${m.exerciseCount} esercizi</small>
+        <ul class="beats">${m.beats.map((b) => `<li><button data-seek="${b.start}"><time>${fmt(b.start)}</time>${esc(b.text)}</button></li>`).join('')}</ul>
+      </div>
+      <div class="actions"><button class="btn small" data-seek="${m.start}">Vai al modulo</button></div>
+    </article>`).join('');
+  main.innerHTML = `
+    <p><a class="crumb" href="#/">← Tutti i contenuti</a></p>
+    <h1>${esc(x.title)}</h1>
+    <p class="lead">${esc(x.classLabel)} · quantità ${esc(x.range)} · circa dieci minuti.</p>
+    <p class="note">Il video richiede internet e non viene scaricato automaticamente. Per risparmiare dati, usa una rete Wi-Fi.</p>
+    <section class="card">${playerCard(x)}</section>
+    <h2 style="margin:22px 0 10px">I sei moduli</h2>
+    <div class="modules">${modules}</div>`;
+  const video = document.getElementById('vid');
+  const seek = (time) => {
+    video.currentTime = Math.max(0, time);
+    video.play().catch(() => {});
+  };
+  main.querySelectorAll('[data-seek], .transcript-seek').forEach((button) =>
+    button.addEventListener('click', () => seek(Number(button.dataset.seek ?? button.dataset.start))));
+  main.querySelectorAll('.chapter').forEach((button) =>
+    button.addEventListener('click', () => seek(Number(button.dataset.start))));
+}
+
 function playerCard(c) {
   const chapters = c.modules.map((m, i) => `
     <button class="chapter" data-start="${m.start}" data-module="${m.n}" aria-current="${i === 0}">
@@ -236,7 +355,15 @@ function playerCard(c) {
     </button>`).join('');
   return `
     <div class="player"><video id="vid" controls playsinline preload="metadata" src="${esc(c.file)}">
+      <track kind="captions" src="captions/${esc(c.id)}.it.vtt" srclang="it" label="Italiano · bozza" default>
       Il tuo browser non legge il video. <a href="${esc(c.file)}">Scarica il file</a>.</video></div>
+    <p class="credit">Sottotitoli italiani generati dai testi della voce; parole e tempi sono da revisionare. Puoi attivarli o disattivarli nei controlli del video.</p>
+    <details class="transcript">
+      <summary>Leggi la trascrizione e vai a un passaggio</summary>
+      ${c.modules.map((m) => `<section><h3>Modulo ${m.n} · ${esc(m.title)}</h3>
+        <ol>${m.beats.map((b) => `<li><button type="button" class="transcript-seek" data-start="${b.start}"><time>${fmt(b.start)}</time> ${esc(b.text)}</button></li>`).join('')}</ol>
+      </section>`).join('')}
+    </details>
     <div class="chapters" role="group" aria-label="Moduli del video">${chapters}</div>`;
 }
 
@@ -244,6 +371,15 @@ function corso(id) {
   const c = course(id);
   if (!c) return home();
   const clips = clipsFor(id);
+  const courseIndex = db.courses.findIndex((item) => item.id === id);
+  const nextCourse = db.courses[courseIndex + 1];
+  const nextDescription = id === 'v1'
+    ? 'Se riconosci gruppi da cinque e completi il dieci, puoi passare al livello fino a cinquanta.'
+    : id === 'v2'
+      ? 'Se leggi decine e unità insieme, puoi passare al livello fino a cento.'
+      : id === 'v3'
+        ? 'Se vuoi provare strategie diverse per addizioni e sottrazioni, continua con il calcolo flessibile.'
+        : '';
   const modules = c.modules.map((m) => {
     const clip = clips.find((k) => k.module === m.n);
     return `
@@ -276,9 +412,11 @@ function corso(id) {
       <aside class="card" style="${vars(id)}">
         <h2>In questa lezione</h2>
         <p class="lead" style="font-size:16px">${esc(c.subtitle)}</p>
+        <p>Livello: ${esc(c.classLabel)} · quantità ${esc(c.range)}.</p>
         <div class="actions">
           <a class="btn primary wide" href="#/gioca/${id}">★ Allena il lampo</a>
           <a class="btn wide" href="#/indovinelli/${id}">Indovinelli</a>
+          ${nextCourse ? `<p class="credit">${nextDescription}</p><a class="btn ghost wide" href="#/corso/${nextCourse.id}">Prossimo: ${esc(nextCourse.range)}</a>` : '<p class="credit">Hai raggiunto l’ultimo livello disponibile.</p>'}
         </div>
       </aside>
     </div>
@@ -291,7 +429,8 @@ function corso(id) {
     vid.currentTime = Math.max(0, t);
     vid.play().catch(() => {});
   };
-  main.querySelectorAll('[data-seek]').forEach((b) => b.addEventListener('click', () => seek(Number(b.dataset.seek))));
+  main.querySelectorAll('[data-seek], .transcript-seek').forEach((b) =>
+    b.addEventListener('click', () => seek(Number(b.dataset.seek ?? b.dataset.start))));
 
   main.querySelectorAll('[data-clip]').forEach((b) => b.addEventListener('click', () => {
     const clip = clips.find((k) => k.id === b.dataset.clip);
@@ -382,7 +521,7 @@ function drawRiddleVisuals(visual) {
   host.innerHTML = entries.map(([key, spec, label]) => `
     <figure class="riddle-artifact">
       <figcaption>${label}</figcaption>
-      <canvas data-mediator="${key}" aria-label="${label}: ${esc(spec?.kind || 'artefatto')}"></canvas>
+      <canvas data-mediator="${key}" aria-hidden="true"></canvas>
     </figure>`).join('');
   for (const [key, spec] of entries) {
     const canvas = host.querySelector(`[data-mediator="${key}"]`);
@@ -407,31 +546,53 @@ function shuffleChoices(answer, max) {
 }
 
 function picker() {
+  const timing = practiceTiming();
+  const dueByCourse = Object.fromEntries(db.courses.map((c) => [c.id, dueReviewQueue(c.id, c.practice).length]));
   main.innerHTML = `
     <span class="eyebrow">Allena il lampo</span>
     <h1>Scegli il tuo livello</h1>
-    <p class="lead">La quantità resta visibile per due secondi, poi rispondi.
-      Se sbagli, la struttura ti mostra perché.</p>
+    <p class="lead">Scegli un livello e il tempo che preferisci. Puoi cambiare scelta quando vuoi.</p>
+    <section class="card timing-settings" aria-labelledby="timing-title">
+      <h2 id="timing-title">Tempo per guardare</h2>
+      <label for="timing">Modalità</label>
+      <select id="timing">
+        <option value="standard" ${timing === 'standard' ? 'selected' : ''}>Standard: tempo breve</option>
+        <option value="extended" ${timing === 'extended' ? 'selected' : ''}>Tempo esteso: il doppio</option>
+        <option value="untimed" ${timing === 'untimed' ? 'selected' : ''}>Senza timer: decido io quando rispondere</option>
+      </select>
+      <p class="credit">La scelta vale per i lampi e resta salvata solo su questo dispositivo.</p>
+    </section>
     <section class="grid courses" style="margin-top:16px">
       ${db.courses.map((c) => `
         <article class="card course" style="${vars(c.id)}">
           <span class="badge">${esc(c.range)}</span>
           <h2>${esc(c.classLabel)}</h2>
-          <p>${c.practice.length} lampi · ${c.riddles.length} indovinelli</p>
+            <p>${c.practice.length} lampi · ${c.riddles.length} indovinelli</p>
+            <p class="meta">${esc(skillSummary(c.id))}</p>
           <div class="actions">
             <a class="btn primary" href="#/gioca/${c.id}">Gioca</a>
             <a class="btn" href="#/indovinelli/${c.id}">Indovinelli</a>
+            ${dueByCourse[c.id] ? `<a class="btn ghost" href="#/ripasso/${c.id}">Ripassa ${dueByCourse[c.id]} ${dueByCourse[c.id] === 1 ? 'lampo' : 'lampi'}</a>` : ''}
           </div>
         </article>`).join('')}
     </section>`;
+  document.getElementById('timing').addEventListener('change', (event) => {
+    store(TIMING_KEY, event.target.value);
+    toast('Tempo aggiornato.');
+  });
 }
 
-function gioca(id) {
+function gioca(id, reviewOnly = false) {
   if (!id) return picker();
   const c = course(id);
   if (!c) return picker();
   const sc = (store('cdd-scores') || {})[id] || { ok: 0, tot: 0 };
-  const visible = VISIBLE[id] || 2000;
+  const timing = practiceTiming();
+  const visible = (VISIBLE[id] || 2000) * (timing === 'extended' ? 2 : 1);
+  const reviewIndices = reviewOnly ? dueReviewQueue(id, c.practice) : [];
+  const list = reviewOnly && reviewIndices.length
+    ? reviewIndices.map((index) => ({ ...c.practice[index], sourceIndex: index }))
+    : c.practice.map((item, index) => ({ ...item, sourceIndex: index }));
 
   main.innerHTML = `
     <section class="exercise-screen">
@@ -449,15 +610,22 @@ function gioca(id) {
         <span class="spacer"></span>
         <span id="score">${sc.ok} / ${sc.tot} giochi</span>
       </div>
-      <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+      <p class="credit timing-status">${timing === 'untimed' ? 'Senza timer: guarda con calma, poi scegli «Ho guardato».' : timing === 'extended' ? 'Tempo esteso: il doppio del tempo standard.' : 'Modalità standard.'}</p>
+      <div class="bar" role="progressbar" aria-label="Avanzamento dei lampi" aria-valuemin="1" aria-valuemax="${list.length}" aria-valuenow="1"><i id="progress"></i></div>
       <div class="canvas-wrap" id="wrap">
-        <canvas id="art" width="560" height="414" aria-label="Quantità da riconoscere"></canvas>
+        <canvas id="art" width="560" height="414" aria-hidden="true"></canvas>
         <div class="peek hidden" id="peek">
           <span class="q">Quanti sono?</span>
           <span class="s">Rispondi con il colpo d’occhio</span>
         </div>
       </div>
-      <div class="choices" id="choices"></div>
+      <details class="visual-description">
+        <summary>Leggi una descrizione accessibile della struttura</summary>
+        <p id="visual-description-text"></p>
+      </details>
+      <button class="btn small" id="ready" hidden>Ho guardato: mostra le risposte</button>
+      <div class="choices" id="choices" role="group" aria-label="Scegli una risposta"></div>
+      <button class="btn ghost small" id="hint" hidden>Mostra un suggerimento</button>
       <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
       <div class="game-controls">
         <button class="btn primary wide" id="next" disabled>Prossimo lampo →</button>
@@ -466,7 +634,7 @@ function gioca(id) {
     </section>
     </section>`;
 
-  const list = c.practice;
+  if (reviewOnly && !reviewIndices.length) toast('Non ci sono lampi da ripassare. Avvio una pratica completa.');
   const max = Number(c.range.split('→')[1].trim());
   let i = 0, answered = false, wrongCount = 0, streak = 0, timer = null;
 
@@ -475,6 +643,9 @@ function gioca(id) {
   const choicesEl = document.getElementById('choices');
   const feedback = document.getElementById('feedback');
   const nextBtn = document.getElementById('next');
+  const readyBtn = document.getElementById('ready');
+  const hintBtn = document.getElementById('hint');
+  const descriptionText = document.getElementById('visual-description-text');
   const roundNo = document.getElementById('roundno');
   const scoreEl = document.getElementById('score');
   const streakEl = document.getElementById('streak');
@@ -493,11 +664,13 @@ function gioca(id) {
     drawNow(spec, true);
     const s = scoreAdd(id, ok);
     scoreEl.textContent = `${s.ok} / ${s.tot} giochi`;
+    hintBtn.hidden = true;
     nextBtn.disabled = false;
     nextBtn.focus({ preventScroll: true });
   };
 
   const ask = (spec) => {
+    readyBtn.hidden = true;
     peek.classList.remove('hidden');
     const opts = shuffleChoices(spec.answer, max);
     choicesEl.innerHTML = opts.map((n) => `<button class="choice" data-n="${n}">${n}</button>`).join('');
@@ -512,6 +685,7 @@ function gioca(id) {
         const record = bestStreak(streak);
         feedback.className = 'feedback good';
         feedback.innerHTML = `<strong>Esatto, sono ${spec.answer}!</strong> ${esc(explain(spec))}`;
+        recordPracticeResult(id, spec.sourceIndex, practiceSkill(id, spec), wrongCount === 0);
         buzz([18, 40, 22]);
         celebrateAt(wrap);
         if (streak > 1 && streak === record) toast(`Nuovo record: ${streak} di fila!`);
@@ -525,6 +699,7 @@ function gioca(id) {
           const right = choicesEl.querySelector(`.choice[data-n="${spec.answer}"]`);
           right?.classList.add('correct');
           revealAnswer(spec, false);
+          recordPracticeResult(id, spec.sourceIndex, practiceSkill(id, spec), false);
           streak = 0;
           paintStreak();
           feedback.className = 'feedback bad';
@@ -532,6 +707,7 @@ function gioca(id) {
         } else {
           feedback.className = 'feedback bad';
           feedback.textContent = 'Non ancora: guarda di nuovo la struttura e riprova.';
+          hintBtn.hidden = false;
           choicesEl.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
         }
       }
@@ -547,16 +723,28 @@ function gioca(id) {
     feedback.className = 'feedback';
     roundNo.textContent = `Lampo ${i + 1} / ${list.length}`;
     progressEl.style.width = `${(i / list.length) * 100}%`;
+    progressEl.parentElement.setAttribute('aria-valuenow', String(i + 1));
     choicesEl.innerHTML = '';
     peek.classList.add('hidden');
     drawNow(spec, false);
+    descriptionText.textContent = structuralDescription(spec);
+    readyBtn.hidden = timing !== 'untimed';
+    hintBtn.hidden = true;
     clearTimeout(timer);
-    timer = setTimeout(() => ask(spec), visible);
+    if (timing !== 'untimed') timer = setTimeout(() => ask(spec), visible);
   };
 
   stopRound = () => clearTimeout(timer);
 
   document.getElementById('again').addEventListener('click', startRound);
+  readyBtn.addEventListener('click', () => ask(list[i]));
+  hintBtn.addEventListener('click', () => {
+    const spec = list[i];
+    feedback.className = 'feedback';
+    feedback.textContent = spec.hint || 'Raggruppa gli elementi secondo la struttura mostrata.';
+    hintBtn.hidden = true;
+    choicesEl.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
+  });
   nextBtn.addEventListener('click', () => {
     i += 1;
     if (i >= list.length) {
@@ -592,11 +780,16 @@ function indovinelli(id) {
         </div>
       </div>
       <article class="card riddle-card" id="riddle-card">
-        <div class="riddle-progress"><span id="riddle-index"></span><div class="bar" aria-hidden="true"><i id="riddle-progress"></i></div></div>
+        <div class="riddle-progress"><span id="riddle-index"></span><div class="bar" role="progressbar" aria-label="Avanzamento degli indovinelli" aria-valuemin="1" aria-valuemax="${c.riddles.length}" aria-valuenow="1"><i id="riddle-progress"></i></div></div>
         <h2 class="eyebrow" id="riddle-label"></h2>
         <p class="riddle" id="riddle-question"></p>
         <div class="riddle-artifacts" id="riddle-artifacts" aria-label="Artefatti dell’indovinello"></div>
-        <div class="choices" id="riddle-choices"></div>
+        <details class="visual-description">
+          <summary>Leggi la descrizione accessibile dei mediatori</summary>
+          <p id="riddle-visual-description"></p>
+        </details>
+        <div class="choices" id="riddle-choices" role="group" aria-label="Scegli una risposta"></div>
+        <button class="btn ghost small" id="riddle-hint" hidden>Mostra un suggerimento</button>
         <p class="feedback" id="riddle-feedback" role="status" aria-live="polite"></p>
         <div class="riddle-controls">
           <button class="btn ghost small" id="riddle-prev">← Indietro</button>
@@ -607,6 +800,7 @@ function indovinelli(id) {
 
   let i = 0;
   let done = false;
+  let wrongCount = 0;
   const label = document.getElementById('riddle-label');
   const question = document.getElementById('riddle-question');
   const choices = document.getElementById('riddle-choices');
@@ -616,18 +810,24 @@ function indovinelli(id) {
   const prev = document.getElementById('riddle-prev');
   const next = document.getElementById('riddle-next');
   const card = document.getElementById('riddle-card');
+  const visualDescription = document.getElementById('riddle-visual-description');
+  const hintButton = document.getElementById('riddle-hint');
   const resizeRiddle = () => drawRiddleVisuals(c.riddles[i]?.visual);
 
   const show = (focusChoice = false) => {
     const r = c.riddles[i];
     done = false;
+    wrongCount = 0;
     label.textContent = r.index;
     question.textContent = r.question;
     drawRiddleVisuals(r.visual);
+    visualDescription.textContent = `Oggetto: ${r.visual?.physical?.kind || 'mediatore fisico'}. Struttura: ${r.visual?.analog?.kind || 'mediatore analogico'}. ${r.structure}`;
     index.textContent = `Indovinello ${i + 1} / ${c.riddles.length}`;
     progress.style.width = `${((i + 1) / c.riddles.length) * 100}%`;
+    progress.parentElement.setAttribute('aria-valuenow', String(i + 1));
     feedback.className = 'feedback';
     feedback.textContent = '';
+    hintButton.hidden = true;
     choices.innerHTML = r.choices.map((n) =>
       `<button class="choice" data-n="${n}">${n}</button>`).join('');
     prev.disabled = i === 0;
@@ -639,6 +839,7 @@ function indovinelli(id) {
       if (n === r.answer) {
         done = true;
         b.classList.add('correct');
+        hintButton.hidden = true;
         feedback.className = 'feedback good';
         feedback.innerHTML = `<strong>Esatto: ${r.answer}.</strong> ${esc(r.structure)}`;
         scoreAdd(id, true);
@@ -647,18 +848,35 @@ function indovinelli(id) {
         next.disabled = false;
         next.focus({ preventScroll: true });
       } else {
+        wrongCount += 1;
         b.classList.add('wrong');
         b.disabled = true;
-        feedback.className = 'feedback bad';
-        feedback.textContent = 'Riprova: pensa ai blocchi, non alle unità.';
+        if (wrongCount >= 2) {
+          done = true;
+          hintButton.hidden = true;
+          choices.querySelector(`.choice[data-n="${r.answer}"]`)?.classList.add('correct');
+          feedback.className = 'feedback bad';
+          feedback.textContent = `La risposta è ${r.answer}. ${r.structure}`;
+          next.disabled = false;
+          next.focus({ preventScroll: true });
+        } else {
+          feedback.className = 'feedback bad';
+          feedback.textContent = 'Non ancora. Puoi usare un suggerimento e riprovare.';
+          hintButton.hidden = false;
+        }
         buzz(30);
-        choices.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
+        if (!done) choices.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
       }
     }));
     if (focusChoice) choices.querySelector('.choice')?.focus({ preventScroll: true });
   };
 
   prev.addEventListener('click', () => { if (i > 0) { i--; show(true); } });
+  hintButton.addEventListener('click', () => {
+    feedback.textContent = c.riddles[i].hint || 'Raggruppa le quantità con una struttura, senza contarle una per una.';
+    hintButton.hidden = true;
+    choices.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
+  });
   next.addEventListener('click', () => {
     if (!done) return;
     if (i < c.riddles.length - 1) { i++; show(true); }
@@ -694,7 +912,9 @@ function clips() {
     <section class="grid clips" style="margin-top:14px">
       ${list.map((k) => `
         <article class="card clip">
-          <video controls playsinline preload="none" src="${esc(k.file)}"></video>
+          <video controls playsinline preload="none" src="${esc(k.file)}">
+            ${k.captions ? `<track kind="captions" src="${esc(k.captions)}" srclang="it" label="Italiano · bozza" default>` : ''}
+          </video>
           <h2>${esc(k.title)}</h2>
           <p>${esc(k.caption || '')}</p>
           <p class="credit">${fmt(k.dur)} · ${esc(k.course || '')}</p>
@@ -718,15 +938,19 @@ function info() {
       </section>
       <section class="card">
         <h2>I giochi</h2>
-        <p><strong>Allena il lampo</strong>: la quantità resta visibile per due secondi (meno, nei video
-          per la seconda), poi si risponde. La struttura compare solo dopo la risposta.</p>
+        <p><strong>Allena il lampo</strong>: scegli il tempo standard, il doppio o nessun timer.
+          Se sbagli, puoi chiedere un suggerimento. Una descrizione accessibile dei disegni è disponibile su richiesta.</p>
         <p><strong>Indovinelli</strong>: le stesse domande della sfida finale dei video.</p>
+        <p>I punteggi e il ripasso per abilità restano nel browser di questo dispositivo. Il ripasso è facoltativo.</p>
       </section>
       <section class="card">
         <h2>Offline e installazione</h2>
-        <p>L’app funziona senza rete: lezioni, giochi e clip restano nella memoria del dispositivo.
-          Dal menu del browser scegli «Installa app» (o «Aggiungi alla schermata Home»).</p>
-        <p class="credit">I video completi arrivano in streaming: la prima volta serve la connessione, poi il browser li tiene in cache.</p>
+        <p><strong>Nel sito:</strong> pagine e giochi possono funzionare offline dopo il primo caricamento.
+          Le lezioni, gli eserciziari e le clip richiedono internet; non si scaricano da soli.</p>
+        <p><strong>Nelle app desktop e Android:</strong> il pacchetto include le quattro lezioni e le clip.
+          Gli eserciziari video restano online.</p>
+        <p class="credit">Per installare il sito, scegli «Installa app» o «Aggiungi alla schermata Home».
+          Il browser può conservare file temporanei, ma non garantiamo che restino disponibili offline.</p>
       </section>
       <section class="card">
         <h2>App per computer</h2>
@@ -753,14 +977,16 @@ const ROUTES = [
   [/^\/?$/, home],
   [/^\/corso\/(v\d)$/, corso],
   [/^\/gioca\/?(v\d)?$/, gioca],
+  [/^\/ripasso\/(v\d)$/, (id) => gioca(id, true)],
   [/^\/indovinelli\/(v\d)$/, indovinelli],
+  [/^\/eserciziario\/(x[1-4])$/, eserciziario],
   [/^\/clip\/?$/, clips],
   [/^\/info\/?$/, info],
 ];
 
 function markTab(path) {
   const tab = path.startsWith('/corso') ? 'home'
-    : path.startsWith('/gioca') || path.startsWith('/indovinelli') ? 'gioca'
+    : path.startsWith('/gioca') || path.startsWith('/ripasso') || path.startsWith('/indovinelli') ? 'gioca'
     : path.startsWith('/clip') ? 'clip'
     : path.startsWith('/info') ? 'info'
     : 'home';
@@ -772,7 +998,7 @@ function markTab(path) {
 function render() {
   if (stopRound) { stopRound(); stopRound = null; }
   const path = (location.hash || '#/').replace(/^#/, '');
-  const exerciseScreen = /^\/(?:gioca\/v\d|indovinelli\/v\d)\/?$/.test(path);
+  const exerciseScreen = /^\/(?:gioca\/v\d|ripasso\/v\d|indovinelli\/v\d)\/?$/.test(path);
   document.body.classList.toggle('exercise-mode', exerciseScreen);
   markTab(path);
   for (const [re, fn] of ROUTES) {
@@ -807,12 +1033,7 @@ async function boot() {
   onScroll();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js')
-      .then((reg) => navigator.serviceWorker.ready.then(() => {
-        const urls = (db.clips || []).map((k) => k.file);
-        if (urls.length) reg.active?.postMessage({ type: 'PRECACHE', urls });
-      }))
-      .catch(() => {});
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {

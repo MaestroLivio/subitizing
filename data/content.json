@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T19:47:25.306Z",
+ "generated_at": "2026-12-01T07:43:04.613Z",
  "courses": [
   {
    "id": "v1",
@@ -424,6 +424,7 @@
        "label": "sei pieni, quattro posti vuoti"
       }
      },
+     "hint": "Raggruppa i posti pieni e quelli vuoti nei frame da dieci.",
      "at": 531.85,
      "choices": [
       3,
@@ -449,6 +450,7 @@
        "units": 7
       }
      },
+     "hint": "Leggi prima le decine sull’asta D e poi le unità sull’asta U.",
      "at": 543.28,
      "choices": [
       16,
@@ -477,6 +479,7 @@
        "s": 0.95
       }
      },
+     "hint": "Raggruppa i posti pieni e quelli vuoti nei frame da dieci.",
      "at": 553.93,
      "choices": [
       16,
@@ -506,6 +509,7 @@
        "s": 0.95
       }
      },
+     "hint": "Raggruppa i posti pieni e quelli vuoti nei frame da dieci.",
      "at": 565.56,
      "choices": [
       12,
@@ -534,6 +538,7 @@
        ]
       }
      },
+     "hint": "Usa il totale e la parte conosciuta per trovare il complemento.",
      "at": 576.7,
      "choices": [
       6,
@@ -549,33 +554,38 @@
      "n": 3,
      "layout": "dice",
      "answer": 3,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa i punti con una struttura familiare, senza contarli uno a uno."
     },
     {
      "kind": "eggs",
      "rows": 1,
      "n": 4,
      "answer": 4,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi i posti pieni per cinquine e unità; i posti vuoti non si aggiungono."
     },
     {
      "kind": "choc",
      "answer": 10,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa le due file complete: cinque quadratini per fila."
     },
     {
      "kind": "dots",
      "n": 5,
      "layout": "frame",
      "answer": 5,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa i punti con una struttura familiare, senza contarli uno a uno."
     },
     {
      "kind": "eggs",
      "rows": 2,
      "n": 7,
      "answer": 7,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi i posti pieni per cinquine e unità; i posti vuoti non si aggiungono."
     },
     {
      "kind": "necklace",
@@ -584,14 +594,16 @@
      "slid": 10,
      "reached": 10,
      "answer": 10,
-     "parts": null
+     "parts": null,
+     "hint": "Distingui il blocco spostato dalle perline rimaste sul filo; leggi gruppi da 5."
     },
     {
      "kind": "dots",
      "n": 6,
      "layout": "frame",
      "answer": 6,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa i punti con una struttura familiare, senza contarli uno a uno."
     },
     {
      "kind": "necklace",
@@ -600,21 +612,24 @@
      "slid": 13,
      "reached": 13,
      "answer": 13,
-     "parts": null
+     "parts": null,
+     "hint": "Distingui il blocco spostato dalle perline rimaste sul filo; leggi gruppi da 5."
     },
     {
      "kind": "eggs",
      "rows": 2,
      "n": 9,
      "answer": 9,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi i posti pieni per cinquine e unità; i posti vuoti non si aggiungono."
     },
     {
      "kind": "dots",
      "n": 4,
      "layout": "dice",
      "answer": 4,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa i punti con una struttura familiare, senza contarli uno a uno."
     }
    ]
   },
@@ -1102,6 +1117,7 @@
        "units": 8
       }
      },
+     "hint": "Leggi prima le decine sull’asta D e poi le unità sull’asta U.",
      "at": 526.92,
      "choices": [
       37,
@@ -1129,6 +1145,7 @@
        "rows": 5
       }
      },
+     "hint": "Completa le righe da dieci e poi considera la parte che manca.",
      "at": 539.23,
      "choices": [
       25,
@@ -1154,6 +1171,7 @@
        "rows": 4
       }
      },
+     "hint": "Completa le righe da dieci e poi considera la parte che manca.",
      "at": 552.69,
      "choices": [
       37,
@@ -1179,6 +1197,7 @@
        "rows": 5
       }
      },
+     "hint": "Completa le righe da dieci e poi considera la parte che manca.",
      "at": 564.93,
      "choices": [
       28,
@@ -1207,6 +1226,7 @@
        ]
       }
      },
+     "hint": "Usa il totale e la parte conosciuta per trovare il complemento.",
      "at": 577.13,
      "choices": [
       16,
@@ -1235,14 +1255,16 @@
        "type": "units",
        "n": 1
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "dots",
      "n": 34,
      "layout": "grid",
      "answer": 34,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa i punti con una struttura familiare, senza contarli uno a uno."
     },
     {
      "kind": "mixed",
@@ -1261,7 +1283,8 @@
       {
        "type": "five"
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "necklace",
@@ -1270,7 +1293,8 @@
      "slid": 40,
      "reached": 40,
      "answer": 40,
-     "parts": null
+     "parts": null,
+     "hint": "Distingui il blocco spostato dalle perline rimaste sul filo; leggi gruppi da 10."
     },
     {
      "kind": "mixed",
@@ -1293,14 +1317,16 @@
        "type": "units",
        "n": 2
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "dots",
      "n": 48,
      "layout": "grid",
      "answer": 48,
-     "parts": null
+     "parts": null,
+     "hint": "Raggruppa i punti con una struttura familiare, senza contarli uno a uno."
     },
     {
      "kind": "mixed",
@@ -1320,7 +1346,8 @@
        "type": "units",
        "n": 4
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "necklace",
@@ -1329,7 +1356,8 @@
      "slid": 45,
      "reached": 45,
      "answer": 45,
-     "parts": null
+     "parts": null,
+     "hint": "Distingui il blocco spostato dalle perline rimaste sul filo; leggi gruppi da 10."
     },
     {
      "kind": "mixed",
@@ -1355,13 +1383,15 @@
        "type": "units",
        "n": 2
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "grid",
      "n": 37,
      "answer": 37,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
     }
    ]
   },
@@ -1551,7 +1581,7 @@
       },
       {
        "id": "v3m5-near",
-       "text": "Quattro meno ventinove? Tolgo trenta: sessantaquattro. Restituisco uno: sessantacinque.",
+       "text": "Novantaquattro meno ventinove? Tolgo trenta: sessantaquattro. Restituisco uno: sessantacinque.",
        "start": 479,
        "dur": 24
       },
@@ -1934,6 +1964,7 @@
        "filled": 89
       }
      },
+     "hint": "Completa le righe da dieci e poi considera la parte che manca.",
      "at": 531.97,
      "choices": [
       10,
@@ -1962,6 +1993,7 @@
        "units": 5
       }
      },
+     "hint": "Leggi prima le decine sull’asta D e poi le unità sull’asta U.",
      "at": 544.61,
      "choices": [
       84,
@@ -1987,6 +2019,7 @@
        "units": 3
       }
      },
+     "hint": "Leggi prima le decine sull’asta D e poi le unità sull’asta U.",
      "at": 556.56,
      "choices": [
       52,
@@ -2011,6 +2044,7 @@
        "filled": 75
       }
      },
+     "hint": "Completa le righe da dieci e poi considera la parte che manca.",
      "at": 568.25,
      "choices": [
       24,
@@ -2037,6 +2071,7 @@
        "units": 7
       }
      },
+     "hint": "Leggi prima le decine sull’asta D e poi le unità sull’asta U.",
      "at": 578.02,
      "choices": [
       66,
@@ -2074,13 +2109,15 @@
        "type": "units",
        "n": 4
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "grid",
      "n": 83,
      "answer": 83,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
     },
     {
      "kind": "mixed",
@@ -2112,7 +2149,8 @@
        "type": "units",
        "n": 2
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2150,13 +2188,15 @@
        "type": "units",
        "n": 1
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "grid",
      "n": 78,
      "answer": 78,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
     },
     {
      "kind": "mixed",
@@ -2185,7 +2225,8 @@
        "type": "units",
        "n": 3
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2226,13 +2267,15 @@
        "type": "units",
        "n": 1
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "grid",
      "n": 64,
      "answer": 64,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
     },
     {
      "kind": "mixed",
@@ -2270,13 +2313,15 @@
        "type": "units",
        "n": 4
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "grid",
      "n": 50,
      "answer": 50,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
     }
    ]
   },
@@ -2539,7 +2584,8 @@
        "type": "units",
        "n": 2
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2559,7 +2605,8 @@
        "type": "units",
        "n": 3
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2582,7 +2629,8 @@
        "type": "units",
        "n": 3
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2611,7 +2659,8 @@
        "type": "units",
        "n": 1
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2639,7 +2688,8 @@
       {
        "type": "five"
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2659,7 +2709,8 @@
        "type": "units",
        "n": 4
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2682,7 +2733,8 @@
        "type": "units",
        "n": 2
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "mixed",
@@ -2708,19 +2760,1634 @@
        "type": "units",
        "n": 3
       }
-     ]
+     ],
+     "hint": "Leggi prima le decine, poi l’eventuale cinquina e le unità rimaste."
     },
     {
      "kind": "grid",
      "n": 78,
      "answer": 78,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
     },
     {
      "kind": "grid",
      "n": 99,
      "answer": 99,
-     "parts": null
+     "parts": null,
+     "hint": "Leggi le righe piene come decine, poi le caselle della riga incompleta."
+    }
+   ]
+  }
+ ],
+ "exerciseVideos": [
+  {
+   "id": "x1",
+   "file": "media/x1.mp4",
+   "title": "Esercizi del colpo d’occhio",
+   "subtitle": "Ventiquattro esercizi con mediatori fisici e analogici · Classe Prima",
+   "range": "0 → 20",
+   "classLabel": "CLASSE PRIMA · ESERCIZI 0–20",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "Il cinque e il dieci",
+     "start": 0,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x1m1-intro",
+       "text": "Primo modulo: quattro esercizi sul cinque e sul dieci. In ognuno trovi un mediatore fisico a sinistra e la sua struttura a destra. Prima pensa tu, poi leggiamo insieme.",
+       "start": 0,
+       "dur": 10.77
+      },
+      {
+       "id": "x1m1-e1q",
+       "text": "Guarda il casco di banane. Quante sono? Non contarle una per una: cerca il cinque.",
+       "start": 10.77,
+       "dur": 13.02
+      },
+      {
+       "id": "x1m1-e1a",
+       "text": "Cinque. Il casco è un cinque intero: cinque banane attaccate allo stesso picciolo. A destra il dieci frame mostra cinque posti pieni e cinque vuoti.",
+       "start": 23.79,
+       "dur": 10.06
+      },
+      {
+       "id": "x1m1-e2q",
+       "text": "Nel cartone ci sono quattro uova. Quante ne mancano perché il cinque sia completo?",
+       "start": 33.85,
+       "dur": 13.02
+      },
+      {
+       "id": "x1m1-e2a",
+       "text": "Una. Quattro più uno fa cinque: il posto vuoto è la risposta.",
+       "start": 46.88,
+       "dur": 9.02
+      },
+      {
+       "id": "x1m1-e3q",
+       "text": "Nel cartone ci sono due righe da cinque uova. Quante uova in tutto? Non contarle una per una: leggi i due gruppi.",
+       "start": 55.9,
+       "dur": 13.02
+      },
+      {
+       "id": "x1m1-e3a",
+       "text": "Dieci. Due gruppi da cinque: cinque più cinque fa dieci, e i due frame sono pieni.",
+       "start": 68.93,
+       "dur": 9.02
+      },
+      {
+       "id": "x1m1-e4q",
+       "text": "Nel portamonete ci sono due monete da due euro e una da uno. Quanti euro in tutto?",
+       "start": 77.95,
+       "dur": 13.02
+      },
+      {
+       "id": "x1m1-e4a",
+       "text": "Cinque euro. Due più due più uno fa cinque, e il frame del cinque mostra la stessa quantità.",
+       "start": 90.98,
+       "dur": 9.02
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Addizioni senza contare",
+     "start": 100,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x1m2-intro",
+       "text": "Secondo modulo: addizioni entro il venti. Ogni volta unisci due gruppi che sono già strutturati, così non serve contare uno per uno.",
+       "start": 100,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m2-e1q",
+       "text": "Sette cubetti arancioni e due blu. Quanti cubetti in tutto? Guarda il frame e completa l’uguaglianza.",
+       "start": 109.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m2-e1a",
+       "text": "Nove. Sette più due fa nove: il frame mostra nove pieni e un posto vuoto, quindi siamo a uno dal dieci.",
+       "start": 122.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m2-e2q",
+       "text": "Nel portafoglio c’è una banconota da dieci euro e cinque monete da uno. Quanti euro in tutto?",
+       "start": 132,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m2-e2a",
+       "text": "Quindici euro. Dieci più cinque: l’abaco segna una decina e cinque unità, e si legge in un attimo.",
+       "start": 145.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m2-e3q",
+       "text": "Due cartoni pieni, uno sopra l’altro. Quante uova?",
+       "start": 154.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m2-e3a",
+       "text": "Venti. Dieci più dieci: due dieci fanno un venti, e i due frame sono completamente pieni.",
+       "start": 168,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m2-e4q",
+       "text": "Una confezione da dieci caramelle e due caramelle fuori dalla confezione. Quante caramelle in tutto?",
+       "start": 177.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m2-e4a",
+       "text": "Dodici. Parto da dieci e faccio due passi sulla linea: dieci, undici, dodici.",
+       "start": 190.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "Sottrazioni senza perdere il conto",
+     "start": 200,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x1m3-intro",
+       "text": "Terzo modulo: sottrazioni entro il venti. Qui non si conta all’indietro: si toglie da un gruppo che ha già la sua struttura.",
+       "start": 200,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m3-e1q",
+       "text": "La tavoletta ha dieci quadratini in due file da cinque. Se ne sono rotti tre. Quanti restano interi?",
+       "start": 209.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m3-e1a",
+       "text": "Sette. Dieci meno tre: il frame mostra sette pieni e tre vuoti, senza contare nulla.",
+       "start": 222.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m3-e2q",
+       "text": "Nel casco ci sono cinque banane: ne stacco due. Quante restano attaccate?",
+       "start": 232,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m3-e2a",
+       "text": "Tre. Cinque meno due fa tre, e nel casco restano tre banane sullo stesso picciolo.",
+       "start": 245.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m3-e3q",
+       "text": "Ho quattordici cubetti: una barra da dieci e quattro sciolti. Tolgo la barra intera. Quanti cubetti restano?",
+       "start": 254.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m3-e3a",
+       "text": "Quattro. La barra se ne va tutta insieme: restano solo i quattro sciolti, e l’abaco lo mostra subito.",
+       "start": 268,
+       "dur": 9.33
+      },
+      {
+       "id": "x1m3-e4q",
+       "text": "Nel salvadanaio c’è una banconota da dieci euro e tre monete da uno: tredici euro. Spendo le tre monete. Quanti euro restano?",
+       "start": 277.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x1m3-e4a",
+       "text": "Dieci. La banconota resta intera, le monete sono finite: tredici meno tre fa dieci.",
+       "start": 290.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "La tappa al dieci",
+     "start": 300,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x1m4-intro",
+       "text": "Quarto modulo: la tappa al dieci. La regola è sempre la stessa: prendo dall’altro gruppo quanto manca per arrivare a dieci, poi aggiungo il resto.",
+       "start": 300,
+       "dur": 10.25
+      },
+      {
+       "id": "x1m4-e1q",
+       "text": "Otto cubetti arancioni e cinque blu. Quanti in tutto? Passa per il dieci, non contare.",
+       "start": 310.24,
+       "dur": 13.22
+      },
+      {
+       "id": "x1m4-e1a",
+       "text": "Tredici. A otto mancano due per arrivare a dieci: li prendo dai cinque. Restano tre. Dieci più tre fa tredici.",
+       "start": 323.46,
+       "dur": 9.22
+      },
+      {
+       "id": "x1m4-e2q",
+       "text": "Ho otto euro in monete da due, e cinque monete da uno. Quanti euro in tutto?",
+       "start": 332.68,
+       "dur": 13.22
+      },
+      {
+       "id": "x1m4-e2a",
+       "text": "Tredici euro. A otto mancano due per fare dieci: li prendo dalle cinque monete. Ne restano tre, quindi dieci più tre.",
+       "start": 345.9,
+       "dur": 9.22
+      },
+      {
+       "id": "x1m4-e3q",
+       "text": "Nove più quattro. Sulla linea dei numeri faccio due salti: quanti passi per arrivare a dieci, e quanti dopo?",
+       "start": 355.12,
+       "dur": 13.22
+      },
+      {
+       "id": "x1m4-e3a",
+       "text": "Tredici. Un passo per arrivare a dieci, poi tre passi: dieci, undici, dodici, tredici.",
+       "start": 368.34,
+       "dur": 9.22
+      },
+      {
+       "id": "x1m4-e4q",
+       "text": "Ho sedici caramelle: una scatola piena da dieci e le altre sciolte. Quante caramelle sono sciolte?",
+       "start": 377.56,
+       "dur": 13.22
+      },
+      {
+       "id": "x1m4-e4a",
+       "text": "Sei. Sedici meno dieci fa sei: il totale si scompone in dieci e sei, come mostra lo schema parti e tutto.",
+       "start": 390.78,
+       "dur": 9.22
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "La bottega",
+     "start": 400,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x1m5-intro",
+       "text": "Quinto modulo: la bottega. Qui i soldi sono il mediatore fisico, e la struttura la trovi sempre accanto: dieci frame, abaco, linea dei numeri.",
+       "start": 400,
+       "dur": 9.85
+      },
+      {
+       "id": "x1m5-e1q",
+       "text": "In cassa c’è una banconota da cinque euro. Quante monete da un euro servono per cambiarla?",
+       "start": 409.85,
+       "dur": 13.27
+      },
+      {
+       "id": "x1m5-e1a",
+       "text": "Cinque. Una banconota da cinque vale come cinque monete da uno: cinque posti pieni nel frame.",
+       "start": 423.12,
+       "dur": 9.27
+      },
+      {
+       "id": "x1m5-e2q",
+       "text": "Nella cassa ci sono due banconote da dieci euro e quattro monete da due. Quanti euro in tutto?",
+       "start": 432.39,
+       "dur": 13.27
+      },
+      {
+       "id": "x1m5-e2a",
+       "text": "Ventotto. Le due banconote fanno venti, le quattro monete fanno otto: venti più otto, un solo salto sulla linea.",
+       "start": 445.66,
+       "dur": 9.27
+      },
+      {
+       "id": "x1m5-e3q",
+       "text": "La merenda costa sette euro. Paghi con una banconota da dieci. Quanto resto ti devono dare?",
+       "start": 454.93,
+       "dur": 13.27
+      },
+      {
+       "id": "x1m5-e3a",
+       "text": "Tre euro. Dal dieci tolgo sette: restano tre monete da uno.",
+       "start": 468.19,
+       "dur": 9.27
+      },
+      {
+       "id": "x1m5-e4q",
+       "text": "Nel portafoglio c’è una banconota da cinque e due monete da uno. Quanti euro?",
+       "start": 477.46,
+       "dur": 13.27
+      },
+      {
+       "id": "x1m5-e4a",
+       "text": "Sette. Cinque più due, e il frame ne mostra sette: tre posti restano vuoti.",
+       "start": 490.73,
+       "dur": 9.27
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "La sfida finale",
+     "start": 500,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x1m6-intro",
+       "text": "Ultimo modulo: quattro esercizi misti. Cambiano i mediatori, non cambia il metodo: struttura a sinistra, struttura a destra.",
+       "start": 500,
+       "dur": 8.11
+      },
+      {
+       "id": "x1m6-e1q",
+       "text": "Sei cubetti arancioni e sei blu: due gruppi uguali. Quanti in tutto?",
+       "start": 508.12,
+       "dur": 10.77
+      },
+      {
+       "id": "x1m6-e1a",
+       "text": "Dodici. Il doppio di sei fa dodici: dieci pieni e due nel secondo frame.",
+       "start": 518.88,
+       "dur": 7.82
+      },
+      {
+       "id": "x1m6-e2q",
+       "text": "Una banconota da venti euro. Quante monete da dieci euro la cambiano?",
+       "start": 526.7,
+       "dur": 10.89
+      },
+      {
+       "id": "x1m6-e2a",
+       "text": "Due. Venti è due volte dieci: due decine sull’abaco, nessuna unità.",
+       "start": 537.59,
+       "dur": 7.81
+      },
+      {
+       "id": "x1m6-e3q",
+       "text": "Nel cartone ci sono tre uova. Trascina il gruppo che manca per riempirlo da cinque. Quante uova mancano?",
+       "start": 545.4,
+       "dur": 11.41
+      },
+      {
+       "id": "x1m6-e3a",
+       "text": "Due. Tre più due fa cinque: il gruppo di due uova riempie i due posti vuoti.",
+       "start": 556.8,
+       "dur": 7.91
+      },
+      {
+       "id": "x1m6-e4q",
+       "text": "La tavoletta ha dieci quadratini: ne mangio sette. Quanti quadratini restano?",
+       "start": 564.72,
+       "dur": 10.93
+      },
+      {
+       "id": "x1m6-e4a",
+       "text": "Tre. Dieci meno sette fa tre: nel frame restano tre palline e sette posti vuoti.",
+       "start": 575.65,
+       "dur": 7.92
+      },
+      {
+       "id": "x1m6-outro",
+       "text": "Bravissimo! Ventiquattro esercizi, sempre con un mediatore fisico e uno analogico. Hai usato uova, banane, cubetti, cioccolato, monete e banconote: ogni quantità aveva la sua struttura. Ci vediamo nel video degli esercizi fino a cinquanta.",
+       "start": 583.57,
+       "dur": 16.43
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "x2",
+   "file": "media/x2.mp4",
+   "title": "Esercizi del colpo d’occhio",
+   "subtitle": "Ventiquattro esercizi con mediatori fisici e analogici · Classe Seconda",
+   "range": "0 → 50",
+   "classLabel": "CLASSE SECONDA · ESERCIZI 0–50",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "Decine e cinquine",
+     "start": 0,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x2m1-intro",
+       "text": "Primo modulo del livello cinquanta. Quattro esercizi per leggere i numeri grandi come gruppi di dieci e di cinque, mai come una fila da contare.",
+       "start": 0,
+       "dur": 9.87
+      },
+      {
+       "id": "x2m1-e1q",
+       "text": "Due mazzetti da dieci figurine e tre figurine sciolte. Quante figurine in tutto? Leggi i gruppi: due decine e tre unità.",
+       "start": 9.87,
+       "dur": 13.27
+      },
+      {
+       "id": "x2m1-e1a",
+       "text": "Ventitré. Due decine e tre unità: l’abaco ha due palline sulle decine e tre sulle unità.",
+       "start": 23.13,
+       "dur": 9.27
+      },
+      {
+       "id": "x2m1-e2q",
+       "text": "Nel portafoglio ci sono tre banconote: venti, dieci e cinque euro. Quanti euro in tutto?",
+       "start": 32.4,
+       "dur": 13.27
+      },
+      {
+       "id": "x2m1-e2a",
+       "text": "Trentacinque. Venti più dieci fanno trenta, più cinque fa trentacinque: tre decine e mezza decina.",
+       "start": 45.67,
+       "dur": 9.27
+      },
+      {
+       "id": "x2m1-e3q",
+       "text": "Tre barre da dieci cubetti e quattro cubetti sciolti. Quanti cubetti in tutto?",
+       "start": 54.93,
+       "dur": 13.27
+      },
+      {
+       "id": "x2m1-e3a",
+       "text": "Trentaquattro. Le barre si leggono come decine: trenta più quattro, e nessuno ha contato i cubetti uno a uno.",
+       "start": 68.2,
+       "dur": 9.27
+      },
+      {
+       "id": "x2m1-e4q",
+       "text": "Hai trenta cubetti. Quante decine devi trascinare per arrivare a cinquanta?",
+       "start": 77.47,
+       "dur": 13.27
+      },
+      {
+       "id": "x2m1-e4a",
+       "text": "Venti, cioè due decine. Trenta più venti fa cinquanta: tutte e cinque le righe della griglia sono piene.",
+       "start": 90.73,
+       "dur": 9.27
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Addizioni entro il 50",
+     "start": 100,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x2m2-intro",
+       "text": "Secondo modulo: addizioni entro il cinquanta. Le decine restano ferme e si lavora solo su quello che avanza.",
+       "start": 100,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m2-e1q",
+       "text": "Ventiquattro cubetti arancioni e otto blu. Quanti cubetti in tutto? Passa per la tappa.",
+       "start": 109.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m2-e1a",
+       "text": "Trentadue. A ventiquattro mancano sei per arrivare a trenta: li prendo dagli otto. Restano due, quindi trentadue.",
+       "start": 122.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m2-e2q",
+       "text": "Due banconote da dieci euro e cinque monete da due. Quanti euro in tutto?",
+       "start": 132,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m2-e2a",
+       "text": "Trenta. Le banconote fanno venti, le cinque monete da due fanno dieci: venti più dieci, tre decine esatte.",
+       "start": 145.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m2-e3q",
+       "text": "Ventotto cubetti più sei. Quanti in tutto? Guarda l’abaco e completa l’uguaglianza.",
+       "start": 154.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m2-e3a",
+       "text": "Trentaquattro. Ventotto più sei fa trentaquattro: tre decine e quattro unità sull’abaco.",
+       "start": 168,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m2-e4q",
+       "text": "Diciassette cubetti viola e nove blu. Quanti in tutto?",
+       "start": 177.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m2-e4a",
+       "text": "Ventisei. A diciassette mancano tre per arrivare a venti: li prendo dai nove, e restano sei. Venti più sei.",
+       "start": 190.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "Sottrazioni entro il 50",
+     "start": 200,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x2m3-intro",
+       "text": "Terzo modulo: sottrazioni entro il cinquanta. Prima si tolgono le decine intere, poi si guarda cosa resta.",
+       "start": 200,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m3-e1q",
+       "text": "Ho quarantadue cubetti: quattro barre da dieci e due sciolti. Tolgo una barra intera. Quanti restano?",
+       "start": 209.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m3-e1a",
+       "text": "Trentadue. Una barra se ne va tutta insieme: da quattro decine a tre decine, e le due unità non si toccano.",
+       "start": 222.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m3-e2q",
+       "text": "Un libro costa trenta euro e paghi con una banconota da cinquanta. Quanto resto?",
+       "start": 232,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m3-e2a",
+       "text": "Venti euro. Cinquanta meno trenta fa venti: due decine di resto, e sull’abaco restano solo quelle.",
+       "start": 245.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m3-e3q",
+       "text": "Ho quarantacinque figurine e ne regalo cinque. Quante me ne restano?",
+       "start": 254.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m3-e3a",
+       "text": "Quaranta. Tolgo la mezza decina: quarantacinque meno cinque fa quaranta, quattro decine piene.",
+       "start": 268,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m3-e4q",
+       "text": "La collana ha cinquanta perline. Ne sposto dodici sul vassoio. Quante perline restano ferme sulla collana?",
+       "start": 277.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m3-e4a",
+       "text": "Trentotto. Tolgo dieci e poi due: da cinquanta a quaranta, poi a trentotto.",
+       "start": 290.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "La tappa alla decina",
+     "start": 300,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x2m4-intro",
+       "text": "Quarto modulo: la tappa alla decina. Non si arriva al dieci, si arriva al numero tondo successivo: trenta, quaranta, cinquanta.",
+       "start": 300,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m4-e1q",
+       "text": "Ventotto cubetti arancioni e sette blu. Quanti in tutto? Arriva prima a trenta.",
+       "start": 309.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m4-e1a",
+       "text": "Trentacinque. Due passi per arrivare a trenta, poi cinque: trentacinque. Tre decine e una mezza decina.",
+       "start": 322.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m4-e2q",
+       "text": "Nel portafoglio c’è una banconota da venti euro e diciannove monete da uno. Quanti euro in tutto?",
+       "start": 332,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m4-e2a",
+       "text": "Trentanove. Venti più diciannove: tre decine e nove unità, a un passo dal quaranta.",
+       "start": 345.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m4-e3q",
+       "text": "Trentasei più nove. Sulla linea dei numeri: quanti passi fino a quaranta, e quanti dopo?",
+       "start": 354.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m4-e3a",
+       "text": "Quarantacinque. Quattro passi fino a quaranta, poi cinque passi.",
+       "start": 368,
+       "dur": 9.33
+      },
+      {
+       "id": "x2m4-e4q",
+       "text": "Ho trentotto figurine: dodici sono in un mazzetto. Quante sono sciolte?",
+       "start": 377.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x2m4-e4a",
+       "text": "Ventisei. Trentotto meno dodici: tolgo dieci e arrivo a ventotto, poi tolgo due e arrivo a ventisei.",
+       "start": 390.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "La bottega",
+     "start": 400,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x2m5-intro",
+       "text": "Quinto modulo: la bottega del cinquanta. Qui il mediatore fisico sono le banconote e le monete vere, e accanto hai sempre abaco o linea dei numeri.",
+       "start": 400,
+       "dur": 9.79
+      },
+      {
+       "id": "x2m5-e1q",
+       "text": "La spesa costa diciassette euro e paghi con una banconota da venti. Quanto resto ti danno?",
+       "start": 409.79,
+       "dur": 13.28
+      },
+      {
+       "id": "x2m5-e1a",
+       "text": "Tre euro. Da diciassette a venti mancano tre: il resto è la differenza, non un’altra somma.",
+       "start": 423.06,
+       "dur": 9.28
+      },
+      {
+       "id": "x2m5-e2q",
+       "text": "In cassa ci sono tre banconote da dieci e sei monete da due. Quanti euro?",
+       "start": 432.34,
+       "dur": 13.28
+      },
+      {
+       "id": "x2m5-e2a",
+       "text": "Quarantadue. Trenta dalle banconote, dodici dalle monete: quaranta più due, quattro decine e due unità.",
+       "start": 445.62,
+       "dur": 9.28
+      },
+      {
+       "id": "x2m5-e3q",
+       "text": "Paghi con cinquanta euro una spesa da venticinque. Quanto resto?",
+       "start": 454.89,
+       "dur": 13.28
+      },
+      {
+       "id": "x2m5-e3a",
+       "text": "Venticinque euro. Cinquanta meno venticinque fa venticinque: due decine e mezza decina.",
+       "start": 468.17,
+       "dur": 9.28
+      },
+      {
+       "id": "x2m5-e4q",
+       "text": "Una banconota da cinque euro e sette monete da due. Quanti euro in tutto?",
+       "start": 477.45,
+       "dur": 13.28
+      },
+      {
+       "id": "x2m5-e4a",
+       "text": "Diciannove. Sette monete da due fanno quattordici, più cinque fa diciannove: un euro sotto il venti.",
+       "start": 490.72,
+       "dur": 9.28
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "La sfida finale",
+     "start": 500,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x2m6-intro",
+       "text": "Ultimo modulo del cinquanta: quattro esercizi misti, sempre con due letture della stessa quantità.",
+       "start": 500,
+       "dur": 7.72
+      },
+      {
+       "id": "x2m6-e1q",
+       "text": "La collana ha cinquanta perline: ne sposto trentatré. Quante restano ferme?",
+       "start": 507.72,
+       "dur": 11.53
+      },
+      {
+       "id": "x2m6-e1a",
+       "text": "Diciassette. Tolgo trenta e arrivo a venti, poi tolgo tre e arrivo a diciassette.",
+       "start": 519.25,
+       "dur": 8.39
+      },
+      {
+       "id": "x2m6-e2q",
+       "text": "Quattro banconote da dieci euro. Quanti euro in tutto?",
+       "start": 527.64,
+       "dur": 11.37
+      },
+      {
+       "id": "x2m6-e2a",
+       "text": "Quaranta. Quattro decine: nessuna unità, nessun conto da fare.",
+       "start": 539.01,
+       "dur": 8.09
+      },
+      {
+       "id": "x2m6-e3q",
+       "text": "Diciannove cubetti arancioni e altri diciannove viola: quanti in tutto?",
+       "start": 547.09,
+       "dur": 11.42
+      },
+      {
+       "id": "x2m6-e3a",
+       "text": "Trentotto. Diciannove è uno sotto venti: il doppio fa quaranta meno due, trentotto.",
+       "start": 558.51,
+       "dur": 8.41
+      },
+      {
+       "id": "x2m6-e4q",
+       "text": "Cinque mazzetti da dieci figurine. Quante figurine in tutto?",
+       "start": 566.92,
+       "dur": 11.42
+      },
+      {
+       "id": "x2m6-e4a",
+       "text": "Cinquanta. Cinque decine: metà di cento, e l’abaco lo mostra con cinque palline sulla stecca delle decine.",
+       "start": 578.34,
+       "dur": 8.64
+      },
+      {
+       "id": "x2m6-outro",
+       "text": "Bravissimo! Ventiquattro esercizi anche qui: figurine, banconote, barre, collane. Hai sempre letto le decine e le unità, e ogni volta hai avuto accanto un mediatore fisico e uno analogico. Ora tocca al cento.",
+       "start": 586.98,
+       "dur": 13.02
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "x3",
+   "file": "media/x3.mp4",
+   "title": "Esercizi del colpo d’occhio",
+   "subtitle": "Ventiquattro esercizi con mediatori fisici e analogici · Classe Seconda",
+   "range": "0 → 100",
+   "classLabel": "CLASSE SECONDA · ESERCIZI 0–100",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "Il valore di posizione",
+     "start": 0,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x3m1-intro",
+       "text": "Primo modulo del livello cento. Quattro esercizi sul valore di posizione: ogni numero si legge in due posti, decine e unità, e i mediatori lo mostrano senza contare.",
+       "start": 0,
+       "dur": 10.52
+      },
+      {
+       "id": "x3m1-e1q",
+       "text": "Sette barre da dieci cubetti e quattro cubetti sciolti. Quanti cubetti in tutto?",
+       "start": 10.52,
+       "dur": 13.19
+      },
+      {
+       "id": "x3m1-e1a",
+       "text": "Settantaquattro. Sette decine e quattro unità: l’abaco lo dice con sette palline a sinistra e quattro a destra.",
+       "start": 23.7,
+       "dur": 9.19
+      },
+      {
+       "id": "x3m1-e2q",
+       "text": "Nel portafoglio ci sono una banconota da cinquanta, una da venti e tre monete da due. Quanti euro in tutto?",
+       "start": 32.89,
+       "dur": 13.19
+      },
+      {
+       "id": "x3m1-e2a",
+       "text": "Settantasei. Cinquanta più venti fa settanta, più sei fa settantasei: sette decine e sei unità.",
+       "start": 46.07,
+       "dur": 9.19
+      },
+      {
+       "id": "x3m1-e3q",
+       "text": "Sei mazzetti da dieci figurine e tre figurine sciolte. Quante figurine in tutto?",
+       "start": 55.26,
+       "dur": 13.19
+      },
+      {
+       "id": "x3m1-e3a",
+       "text": "Sessantatré. Sei decine e tre unità: la cifra delle decine è sei, quella delle unità è tre.",
+       "start": 68.44,
+       "dur": 9.19
+      },
+      {
+       "id": "x3m1-e4q",
+       "text": "Nove cartoni pieni da dieci uova. Quante uova in tutto? Un cartone è una decina: leggi i gruppi.",
+       "start": 77.63,
+       "dur": 13.19
+      },
+      {
+       "id": "x3m1-e4a",
+       "text": "Novanta. Nove decine e zero unità: sull’abaco la stecca delle unità resta vuota.",
+       "start": 90.81,
+       "dur": 9.19
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Addizioni entro il 100",
+     "start": 100,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x3m2-intro",
+       "text": "Secondo modulo: addizioni entro il cento. Le decine si sommano tra loro, le unità passano per la tappa al dieci.",
+       "start": 100,
+       "dur": 9.27
+      },
+      {
+       "id": "x3m2-e1q",
+       "text": "Quarantotto cubetti arancioni e ventisette blu. Quanti in tutto? Prima le decine, poi la tappa.",
+       "start": 109.27,
+       "dur": 13.27
+      },
+      {
+       "id": "x3m2-e1a",
+       "text": "Settantacinque. Quaranta più venti fa sessanta. Otto più sette: a otto mancano due, restano cinque. Sessanta più dieci più cinque: settantacinque.",
+       "start": 122.53,
+       "dur": 9.87
+      },
+      {
+       "id": "x3m2-e2q",
+       "text": "Due banconote da venti euro e cinque monete da due. Quanti euro in tutto?",
+       "start": 132.4,
+       "dur": 13.27
+      },
+      {
+       "id": "x3m2-e2a",
+       "text": "Cinquanta. Quaranta dalle banconote, dieci dalle monete: cinque decine esatte, zero unità.",
+       "start": 145.67,
+       "dur": 9.27
+      },
+      {
+       "id": "x3m2-e3q",
+       "text": "Sessantotto figurine più nove. Sulla linea: quanti passi fino a settanta, e quanti dopo?",
+       "start": 154.94,
+       "dur": 13.27
+      },
+      {
+       "id": "x3m2-e3a",
+       "text": "Settantasette. Due passi fino a settanta, poi sette passi.",
+       "start": 168.2,
+       "dur": 9.27
+      },
+      {
+       "id": "x3m2-e4q",
+       "text": "Cinquantasette cubetti viola e sedici gialli. Quanti in tutto?",
+       "start": 177.47,
+       "dur": 13.27
+      },
+      {
+       "id": "x3m2-e4a",
+       "text": "Settantatré. Cinquanta più dieci fa sessanta. Sette più sei fa tredici: sessanta più dieci più tre.",
+       "start": 190.73,
+       "dur": 9.27
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "Sottrazioni entro il 100",
+     "start": 200,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x3m3-intro",
+       "text": "Terzo modulo: sottrazioni entro il cento. Si tolgono prima le decine intere, poi le unità: due mosse, mai un conteggio all’indietro.",
+       "start": 200,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m3-e1q",
+       "text": "Ho ottantatré cubetti e tolgo tre barre da dieci. Quanti cubetti restano?",
+       "start": 209.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m3-e1a",
+       "text": "Cinquantatré. Da otto decine a cinque decine: le tre unità non si toccano.",
+       "start": 222.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m3-e2q",
+       "text": "La spesa costa sessantaquattro euro e paghi con una banconota da cento. Quanto resto?",
+       "start": 232,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m3-e2a",
+       "text": "Trentasei. Da sessantaquattro a cento: sei per arrivare a settanta, poi trenta. Trentasei euro.",
+       "start": 245.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m3-e3q",
+       "text": "Ho settantadue figurine e ne regalo venticinque. Quante me ne restano?",
+       "start": 254.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m3-e3a",
+       "text": "Quarantasette. Tolgo venti e arrivo a cinquantadue, poi tolgo due e arrivo a cinquanta, poi tre: quarantasette.",
+       "start": 268,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m3-e4q",
+       "text": "La collana ha cento perline: ne sposto cinquantaquattro sul vassoio. Quante restano ferme?",
+       "start": 277.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m3-e4a",
+       "text": "Quarantasei. Cento meno cinquanta fa cinquanta, meno quattro fa quarantasei.",
+       "start": 290.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Gli amici del cento",
+     "start": 300,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x3m4-intro",
+       "text": "Quarto modulo: gli amici del cento. La griglia del cento mostra le righe piene e quelle vuote: il complementare si legge, non si calcola.",
+       "start": 300,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m4-e1q",
+       "text": "Nel portafoglio ho settantaquattro euro: due banconote e quattro monete. Quanto mi manca per arrivare a cento?",
+       "start": 309.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m4-e1a",
+       "text": "Ventisei. Nella griglia ci sono settantaquattro celle piene: quelle vuote sono ventisei, cioè sei per completare la riga e due righe intere.",
+       "start": 322.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m4-e2q",
+       "text": "Ho ottanta cubetti. Quante decine devo trascinare per arrivare a cento?",
+       "start": 332,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m4-e2a",
+       "text": "Venti, cioè due decine. Ottanta più venti fa cento: la griglia si riempie tutta.",
+       "start": 345.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m4-e3q",
+       "text": "Ho trentacinque figurine. Quante me ne mancano per arrivare a cento?",
+       "start": 354.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m4-e3a",
+       "text": "Sessantacinque. Trentacinque più sessantacinque fa cento: cinque per arrivare a quaranta, poi sei decine.",
+       "start": 368,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m4-e4q",
+       "text": "Sulla collana da cento ho spostato quarantasette perline. Quante restano ferme?",
+       "start": 377.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m4-e4a",
+       "text": "Cinquantatré. Quarantasette più cinquantatré fa cento: tre per arrivare a cinquanta, poi cinquantatré.",
+       "start": 390.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "La bottega",
+     "start": 400,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x3m5-intro",
+       "text": "Quinto modulo: la bottega del cento. Banconote e monete sono il mediatore fisico; accanto hai l’abaco o la linea dei numeri per leggere il resto.",
+       "start": 400,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m5-e1q",
+       "text": "La spesa costa trentasette euro e paghi con cinquanta. Quanto resto? Leggi le parti e completa l’uguaglianza.",
+       "start": 409.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m5-e1a",
+       "text": "Tredici euro. Da trentasette a quaranta mancano tre, poi dieci: tredici.",
+       "start": 422.67,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m5-e2q",
+       "text": "La spesa costa cinquantotto euro e paghi con una banconota da cento. Quanto resto?",
+       "start": 432,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m5-e2a",
+       "text": "Quarantadue. Da cinquantotto a sessanta mancano due, poi quaranta: quarantadue euro.",
+       "start": 445.33,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m5-e3q",
+       "text": "Hai una banconota da cinquanta, una da venti e quattro monete da due. Quanti euro in tutto?",
+       "start": 454.67,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m5-e3a",
+       "text": "Settantotto. Cinquanta più venti fa settanta, più otto fa settantotto: sette decine e otto unità.",
+       "start": 468,
+       "dur": 9.33
+      },
+      {
+       "id": "x3m5-e4q",
+       "text": "Hai tre banconote da dieci euro: trenta euro. Quante monete da due servono per cambiarle tutte?",
+       "start": 477.33,
+       "dur": 13.33
+      },
+      {
+       "id": "x3m5-e4a",
+       "text": "Quindici. Ogni banconota vuole cinque monete da due: tre per cinque fa quindici. Dieci e cinque sull’abaco.",
+       "start": 490.67,
+       "dur": 9.33
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "La sfida finale",
+     "start": 500,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x3m6-intro",
+       "text": "Ultimo modulo del cento: quattro esercizi misti. Un riporto, una banconota, un doppio e una simmetria.",
+       "start": 500,
+       "dur": 7.5
+      },
+      {
+       "id": "x3m6-e1q",
+       "text": "Novantotto cubetti più due. Quanti in tutto?",
+       "start": 507.5,
+       "dur": 10.25
+      },
+      {
+       "id": "x3m6-e1a",
+       "text": "Cento. I due completano esattamente la decina mancante: la griglia è tutta piena, dieci righe da dieci.",
+       "start": 517.75,
+       "dur": 8.39
+      },
+      {
+       "id": "x3m6-e2q",
+       "text": "Due banconote da cinquanta euro. Quanti euro in tutto?",
+       "start": 526.15,
+       "dur": 10.48
+      },
+      {
+       "id": "x3m6-e2a",
+       "text": "Cento. Cinquanta più cinquanta: il cento è due volte cinquanta, e vale quanto dieci banconote da dieci.",
+       "start": 536.62,
+       "dur": 8.45
+      },
+      {
+       "id": "x3m6-e3q",
+       "text": "Quarantasette cubetti arancioni e trentotto blu. Quanti in tutto?",
+       "start": 545.07,
+       "dur": 10.7
+      },
+      {
+       "id": "x3m6-e3a",
+       "text": "Ottantacinque. Quaranta più trenta fa settanta. Sette più otto fa quindici: settanta più dieci più cinque.",
+       "start": 555.77,
+       "dur": 8.51
+      },
+      {
+       "id": "x3m6-e4q",
+       "text": "Sei cubetti a sinistra dell’asse. Lo specchio li ripete uguali a destra: quanti cubetti in tutto?",
+       "start": 564.29,
+       "dur": 11.13
+      },
+      {
+       "id": "x3m6-e4a",
+       "text": "Dodici. La simmetria raddoppia: sei più sei fa dodici, e ogni cubetto ha il suo gemello oltre l’asse.",
+       "start": 575.42,
+       "dur": 8.38
+      },
+      {
+       "id": "x3m6-outro",
+       "text": "Bravissimo! Hai completato anche il livello cento: ventiquattro esercizi con barre, figurine, uova, collane, banconote e monete. In ogni esercizio due letture della stessa quantità: il mediatore fisico e quello analogico. Il colpo d’occhio ora è un metodo.",
+       "start": 583.8,
+       "dur": 16.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "x4",
+   "file": "media/x4.mp4",
+   "title": "Esercizi di calcolo flessibile",
+   "subtitle": "Ventiquattro esercizi · torri, linea numerica e compensazione · Classe Seconda",
+   "range": "0 → 100",
+   "classLabel": "CLASSE SECONDA · ESERCIZI DI CALCOLO FLESSIBILE",
+   "duration": 600,
+   "modules": [
+    {
+     "n": 1,
+     "title": "Torri e unità",
+     "start": 0,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x4m1-intro",
+       "text": "Modulo 1: torri e unità. Prima osserva la quantità e pensa alla strategia; la risposta arriva in un cue separato.",
+       "start": 0,
+       "dur": 9.27
+      },
+      {
+       "id": "x4m1-e1q",
+       "text": "Nove torri da dieci: quale numero rappresentano? Hai qualche secondo per pensarci.",
+       "start": 9.27,
+       "dur": 10.88
+      },
+      {
+       "id": "x4m1-e1a",
+       "text": "Sono nove decine: novanta.",
+       "start": 20.16,
+       "dur": 9.36
+      },
+      {
+       "id": "x4m1-e2q",
+       "text": "Nove torri e nove cubetti sciolti: che numero costruisci? Hai qualche secondo per pensarci.",
+       "start": 29.52,
+       "dur": 11.04
+      },
+      {
+       "id": "x4m1-e2a",
+       "text": "Novantanove: novanta più nove.",
+       "start": 40.56,
+       "dur": 9.29
+      },
+      {
+       "id": "x4m1-e3q",
+       "text": "Trascina una torre da dieci e aggiungi tre unità: quale numero costruisci? Hai qualche secondo per pensarci.",
+       "start": 49.85,
+       "dur": 11.38
+      },
+      {
+       "id": "x4m1-e3a",
+       "text": "Tredici: una decina e tre unità.",
+       "start": 61.23,
+       "dur": 9.32
+      },
+      {
+       "id": "x4m1-e4q",
+       "text": "Due torri da dieci: quante unità in tutto? Hai qualche secondo per pensarci.",
+       "start": 70.55,
+       "dur": 10.76
+      },
+      {
+       "id": "x4m1-e4a",
+       "text": "Venti unità, cioè due decine.",
+       "start": 81.31,
+       "dur": 9.39
+      },
+      {
+       "id": "x4m1-close",
+       "text": "Hai usato una struttura per leggere il risultato, non il conteggio uno a uno. Pronto per il modulo successivo.",
+       "start": 90.7,
+       "dur": 9.3
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Somme per decine e unità",
+     "start": 100,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x4m2-intro",
+       "text": "Modulo 2: somme per decine e unità. Prima osserva la quantità e pensa alla strategia; la risposta arriva in un cue separato.",
+       "start": 100,
+       "dur": 9.32
+      },
+      {
+       "id": "x4m2-e1q",
+       "text": "Tredici più venti: somma le torri e lascia i tre cubetti. Hai qualche secondo per pensarci.",
+       "start": 109.32,
+       "dur": 11.11
+      },
+      {
+       "id": "x4m2-e1a",
+       "text": "Una torre più due sono tre torri, più tre unità: trentatré.",
+       "start": 120.43,
+       "dur": 9.65
+      },
+      {
+       "id": "x4m2-e2q",
+       "text": "Venticinque più dodici: quante decine e unità? Hai qualche secondo per pensarci.",
+       "start": 130.08,
+       "dur": 10.83
+      },
+      {
+       "id": "x4m2-e2a",
+       "text": "Tre decine e sette unità: trentasette.",
+       "start": 140.91,
+       "dur": 9.34
+      },
+      {
+       "id": "x4m2-e3q",
+       "text": "Trentadue più tredici: unisci decine e unità. Hai qualche secondo per pensarci.",
+       "start": 150.26,
+       "dur": 10.86
+      },
+      {
+       "id": "x4m2-e3a",
+       "text": "Tre più una decina fa quattro decine; due più tre fa cinque.",
+       "start": 161.11,
+       "dur": 9.63
+      },
+      {
+       "id": "x4m2-e4q",
+       "text": "Quarantuno più venti: quanto fa? Hai qualche secondo per pensarci.",
+       "start": 170.75,
+       "dur": 10.59
+      },
+      {
+       "id": "x4m2-e4a",
+       "text": "Aggiungo due decine: sessantuno.",
+       "start": 181.34,
+       "dur": 9.37
+      },
+      {
+       "id": "x4m2-close",
+       "text": "Hai usato una struttura per leggere il risultato, non il conteggio uno a uno. Pronto per il modulo successivo.",
+       "start": 190.71,
+       "dur": 9.29
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "Tappa alla decina",
+     "start": 200,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x4m3-intro",
+       "text": "Modulo 3: tappa alla decina. Prima osserva la quantità e pensa alla strategia; la risposta arriva in un cue separato.",
+       "start": 200,
+       "dur": 9.34
+      },
+      {
+       "id": "x4m3-e1q",
+       "text": "Diciannove più otto: quanto manca a 19 per arrivare a 20? Hai qualche secondo per pensarci.",
+       "start": 209.34,
+       "dur": 11.12
+      },
+      {
+       "id": "x4m3-e1a",
+       "text": "Manca uno: spezzo otto in uno e sette. Venti più sette fa ventisette.",
+       "start": 220.46,
+       "dur": 9.65
+      },
+      {
+       "id": "x4m3-e2q",
+       "text": "Ventotto più quattro: completa prima la decina. Hai qualche secondo per pensarci.",
+       "start": 230.11,
+       "dur": 10.65
+      },
+      {
+       "id": "x4m3-e2a",
+       "text": "A ventotto manca due; restano due. Trenta più due: trentadue.",
+       "start": 240.75,
+       "dur": 9.58
+      },
+      {
+       "id": "x4m3-e3q",
+       "text": "Trentanove più quattro: fai la tappa al quaranta. Hai qualche secondo per pensarci.",
+       "start": 250.33,
+       "dur": 10.8
+      },
+      {
+       "id": "x4m3-e3a",
+       "text": "Aggiungo uno e poi i tre rimasti: quarantatré.",
+       "start": 261.13,
+       "dur": 9.4
+      },
+      {
+       "id": "x4m3-e4q",
+       "text": "Quarantotto più tre: scomponi il tre per arrivare a 50. Hai qualche secondo per pensarci.",
+       "start": 270.52,
+       "dur": 11.04
+      },
+      {
+       "id": "x4m3-e4a",
+       "text": "Due per la tappa, uno resta: cinquantuno.",
+       "start": 281.57,
+       "dur": 9.22
+      },
+      {
+       "id": "x4m3-close",
+       "text": "Hai usato una struttura per leggere il risultato, non il conteggio uno a uno. Pronto per il modulo successivo.",
+       "start": 290.78,
+       "dur": 9.22
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Compensazione",
+     "start": 300,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x4m4-intro",
+       "text": "Modulo 4: compensazione. Prima osserva la quantità e pensa alla strategia; la risposta arriva in un cue separato.",
+       "start": 300,
+       "dur": 9.41
+      },
+      {
+       "id": "x4m4-e1q",
+       "text": "Diciannove più otto: sposta un’unità per rendere tondo il primo addendo. Hai qualche secondo per pensarci.",
+       "start": 309.41,
+       "dur": 11.39
+      },
+      {
+       "id": "x4m4-e1a",
+       "text": "Venti più sette: ventisette.",
+       "start": 320.79,
+       "dur": 9.23
+      },
+      {
+       "id": "x4m4-e2q",
+       "text": "Cinque più ventidue: quanto fa? Hai qualche secondo per pensarci.",
+       "start": 330.02,
+       "dur": 10.53
+      },
+      {
+       "id": "x4m4-e2a",
+       "text": "Cinque e ventidue formano ventisette.",
+       "start": 340.55,
+       "dur": 9.4
+      },
+      {
+       "id": "x4m4-e3q",
+       "text": "Venticinque più due: verifica il totale 27. Hai qualche secondo per pensarci.",
+       "start": 349.95,
+       "dur": 11.03
+      },
+      {
+       "id": "x4m4-e3a",
+       "text": "Sì: venticinque più due fa ventisette.",
+       "start": 360.98,
+       "dur": 9.38
+      },
+      {
+       "id": "x4m4-e4q",
+       "text": "Trentanove più nove: sposta un’unità dal nove al 39. Hai qualche secondo per pensarci.",
+       "start": 370.36,
+       "dur": 11.1
+      },
+      {
+       "id": "x4m4-e4a",
+       "text": "Quaranta più otto: quarantotto.",
+       "start": 381.45,
+       "dur": 9.26
+      },
+      {
+       "id": "x4m4-close",
+       "text": "Hai usato una struttura per leggere il risultato, non il conteggio uno a uno. Pronto per il modulo successivo.",
+       "start": 390.72,
+       "dur": 9.28
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Sottrazioni docili",
+     "start": 400,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x4m5-intro",
+       "text": "Modulo 5: sottrazioni docili. Prima osserva la quantità e pensa alla strategia; la risposta arriva in un cue separato.",
+       "start": 400,
+       "dur": 9.32
+      },
+      {
+       "id": "x4m5-e1q",
+       "text": "Trentacinque meno diciassette: raggiungi prima la decina. Hai qualche secondo per pensarci.",
+       "start": 409.32,
+       "dur": 10.93
+      },
+      {
+       "id": "x4m5-e1a",
+       "text": "Meno dieci a 25, meno cinque a 20, meno due: diciotto.",
+       "start": 420.25,
+       "dur": 9.54
+      },
+      {
+       "id": "x4m5-e2q",
+       "text": "Quarantasette meno ventinove: usa il numero tondo vicino. Hai qualche secondo per pensarci.",
+       "start": 429.8,
+       "dur": 10.79
+      },
+      {
+       "id": "x4m5-e2a",
+       "text": "Tolgo trenta e restituisco uno: diciotto.",
+       "start": 440.59,
+       "dur": 9.21
+      },
+      {
+       "id": "x4m5-e3q",
+       "text": "Sessantadue meno ventinove: quanto fa con il numero docile? Hai qualche secondo per pensarci.",
+       "start": 449.8,
+       "dur": 10.94
+      },
+      {
+       "id": "x4m5-e3a",
+       "text": "Sessantadue meno trenta fa trentadue; restituisco uno: trentatré.",
+       "start": 460.74,
+       "dur": 9.6
+      },
+      {
+       "id": "x4m5-e4q",
+       "text": "Settantasei meno trentanove: togli quaranta e correggi. Hai qualche secondo per pensarci.",
+       "start": 470.34,
+       "dur": 10.88
+      },
+      {
+       "id": "x4m5-e4a",
+       "text": "Settantasei meno quaranta fa trentasei; più uno fa trentasette.",
+       "start": 481.22,
+       "dur": 9.61
+      },
+      {
+       "id": "x4m5-close",
+       "text": "Hai usato una struttura per leggere il risultato, non il conteggio uno a uno. Pronto per il modulo successivo.",
+       "start": 490.83,
+       "dur": 9.17
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "Salti flessibili e biscotti",
+     "start": 500,
+     "dur": 100,
+     "exerciseCount": 4,
+     "beats": [
+      {
+       "id": "x4m6-intro",
+       "text": "Modulo 6: salti flessibili e biscotti. Prima osserva la quantità e pensa alla strategia; la risposta arriva in un cue separato.",
+       "start": 500,
+       "dur": 9.47
+      },
+      {
+       "id": "x4m6-e1q",
+       "text": "Quarantatré più diciotto come più venti meno due? Hai qualche secondo per pensarci.",
+       "start": 509.47,
+       "dur": 10.65
+      },
+      {
+       "id": "x4m6-e1a",
+       "text": "Arrivo a sessantatré, torno indietro di due: sessantuno.",
+       "start": 520.12,
+       "dur": 9.46
+      },
+      {
+       "id": "x4m6-e2q",
+       "text": "Ventotto più trentasette: salta +30, +2 e +5. Hai qualche secondo per pensarci.",
+       "start": 529.58,
+       "dur": 10.89
+      },
+      {
+       "id": "x4m6-e2a",
+       "text": "Cinquantotto, sessanta, sessantacinque.",
+       "start": 540.47,
+       "dur": 9.26
+      },
+      {
+       "id": "x4m6-e3q",
+       "text": "Settantasei meno trentanove come meno quaranta più uno? Hai qualche secondo per pensarci.",
+       "start": 549.73,
+       "dur": 10.92
+      },
+      {
+       "id": "x4m6-e3a",
+       "text": "Settantasei meno quaranta è trentasei; più uno è trentasette.",
+       "start": 560.65,
+       "dur": 9.51
+      },
+      {
+       "id": "x4m6-e4q",
+       "text": "Da 87 togli 53: prima cinque decine, poi tre unità. Hai qualche secondo per pensarci.",
+       "start": 570.16,
+       "dur": 11.11
+      },
+      {
+       "id": "x4m6-e4a",
+       "text": "Ottantasette meno cinquanta è trentasette; meno tre è trentaquattro.",
+       "start": 581.27,
+       "dur": 9.68
+      },
+      {
+       "id": "x4m6-close",
+       "text": "Hai usato una struttura per leggere il risultato, non il conteggio uno a uno. Pronto per il modulo successivo.",
+       "start": 590.95,
+       "dur": 9.05
+      }
+     ]
     }
    ]
   }
@@ -2746,7 +4413,8 @@
    "caption": "Due blocchi da cinque fanno dieci, più tre: tredici. Le perline spostate stanno sul vassoio.",
    "file": "clips/v1-collana-20.mp4",
    "start": 241.8,
-   "dur": 30.4
+   "dur": 30.4,
+   "captions": "captions/clips/v1-collana-20.it.vtt"
   },
   {
    "id": "v1-tappa-10",
@@ -2757,7 +4425,8 @@
    "caption": "Quanto manca a otto per arrivare a dieci? Due, che prendo dai cinque blu. Restano tre.",
    "file": "clips/v1-tappa-10.mp4",
    "start": 326.45,
-   "dur": 39.48
+   "dur": 39.48,
+   "captions": "captions/clips/v1-tappa-10.it.vtt"
   },
   {
    "id": "v2-collana-50",
@@ -2768,7 +4437,8 @@
    "caption": "Quattro decine, una cinquina, tre perline: quarantotto.",
    "file": "clips/v2-collana-50.mp4",
    "start": 45,
-   "dur": 25.5
+   "dur": 25.5,
+   "captions": "captions/clips/v2-collana-50.it.vtt"
   },
   {
    "id": "v2-tappa-10",
@@ -2779,7 +4449,8 @@
    "caption": "Tre decine, poi sette chiama tre blu: quaranta, più tre.",
    "file": "clips/v2-tappa-10.mp4",
    "start": 311.62,
-   "dur": 41.36
+   "dur": 41.36,
+   "captions": "captions/clips/v2-tappa-10.it.vtt"
   },
   {
    "id": "v3-piazza-100",
@@ -2790,7 +4461,8 @@
    "caption": "Dieci righe da dieci, la linea dopo la quinta colonna separa le cinquine.",
    "file": "clips/v3-piazza-100.mp4",
    "start": 13.2,
-   "dur": 26.2
+   "dur": 26.2,
+   "captions": "captions/clips/v3-piazza-100.it.vtt"
   },
   {
    "id": "v3-amici-100",
@@ -2801,7 +4473,8 @@
    "caption": "Completo la riga (sei), poi conto le righe vuote (tre): trentasei.",
    "file": "clips/v3-amici-100.mp4",
    "start": 230.5,
-   "dur": 34.5
+   "dur": 34.5,
+   "captions": "captions/clips/v3-amici-100.it.vtt"
   },
   {
    "id": "v3-tappa-10",
@@ -2812,7 +4485,8 @@
    "caption": "Quattro più tre barre fanno settanta, otto chiama due: ottanta più tre.",
    "file": "clips/v3-tappa-10.mp4",
    "start": 331.44,
-   "dur": 40.49
+   "dur": 40.49,
+   "captions": "captions/clips/v3-tappa-10.it.vtt"
   }
  ],
  "audio": "Colonna sonora: brani strumentali di Kevin MacLeod (incompetech.com), licenza CC BY 4.0."

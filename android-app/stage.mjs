@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -7,7 +7,7 @@ const source = path.resolve(here, '..');
 const web = path.join(here, 'web');
 const entries = [
   'index.html', 'styles.css', 'app.js', 'art.js', 'sw.js',
-  'manifest.webmanifest', 'data', 'icons', 'clips', 'media',
+  'manifest.webmanifest', 'data', 'captions', 'icons', 'clips',
 ];
 
 await rm(web, { recursive: true, force: true });
@@ -15,4 +15,14 @@ await mkdir(web, { recursive: true });
 for (const entry of entries) {
   await cp(path.join(source, entry), path.join(web, entry), { recursive: true });
 }
+await mkdir(path.join(web, 'media'), { recursive: true });
+for (const id of ['v1', 'v2', 'v3', 'v4']) {
+  await cp(path.join(source, 'media', `${id}.mp4`), path.join(web, 'media', `${id}.mp4`));
+}
+const catalogPath = path.join(web, 'data', 'content.json');
+const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+for (const video of catalog.exerciseVideos || []) {
+  video.file = `https://maestrolivio.github.io/subitizing/media/${video.id}.mp4`;
+}
+await writeFile(catalogPath, JSON.stringify(catalog, null, 1));
 console.log(`Staged offline Android web app in ${web}`);
