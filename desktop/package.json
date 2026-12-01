@@ -1,6 +1,6 @@
 {
   "name": "il-colpo-docchio-desktop",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Il colpo d’occhio — Subitizing 0–100",
   "main": "main.cjs",
   "author": "MaestroLivio",
@@ -47,12 +47,14 @@
     ],
     "mac": {
       "category": "public.app-category.education",
+      "identity": "-",
+      "entitlements": "entitlements.mac.plist",
+      "entitlementsInherit": "entitlements.mac.plist",
       "target": [
         { "target": "dmg", "arch": ["arm64"] },
         { "target": "zip", "arch": ["arm64"] }
       ],
-      "artifactName": "Colpo-dOcchio-macOS-ARM64-${version}.${ext}",
-      "identity": null
+      "artifactName": "Colpo-dOcchio-macOS-ARM64-${version}.${ext}"
     },
     "dmg": {
       "sign": false

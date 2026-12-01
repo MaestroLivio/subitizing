@@ -960,7 +960,9 @@ function info() {
           <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-macOS-ARM64.dmg">macOS · Apple Silicon</a>
           <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-Windows-x64-Setup.exe">Windows · x64</a>
         </div>
-        <p class="credit">Installer non firmati: il sistema può mostrare un avviso di sicurezza alla prima apertura.</p>
+        <p class="credit">macOS: app per Apple Silicon, firmata ad hoc ma non verificata da Apple.
+          Se viene bloccata, autorizzala in Impostazioni di Sistema → Privacy e Sicurezza → Apri comunque.
+          Windows: l’installer non è firmato e SmartScreen può mostrare un avviso.</p>
       </section>
       <section class="card">
         <h2>Crediti</h2>

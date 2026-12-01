@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -25,4 +25,17 @@ for (const video of catalog.exerciseVideos || []) {
   video.file = `https://maestrolivio.github.io/subitizing/media/${video.id}.mp4`;
 }
 await writeFile(catalogPath, JSON.stringify(catalog, null, 1));
+
+async function removeAppleDouble(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.name.startsWith('._')) {
+      await rm(entryPath, { recursive: true, force: true });
+    } else if (entry.isDirectory()) {
+      await removeAppleDouble(entryPath);
+    }
+  }
+}
+
+await removeAppleDouble(web);
 console.log(`Staged desktop web app in ${web}`);
