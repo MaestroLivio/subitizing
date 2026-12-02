@@ -46,6 +46,7 @@
       }
     ],
     "mac": {
+      "icon": "build/app.icns",
       "category": "public.app-category.education",
       "identity": "-",
       "entitlements": "entitlements.mac.plist",
@@ -60,6 +61,7 @@
       "sign": false
     },
     "win": {
+      "icon": "build/app.ico",
       "target": [
         { "target": "nsis", "arch": ["x64"] }
       ],

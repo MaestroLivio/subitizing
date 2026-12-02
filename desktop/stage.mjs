@@ -7,7 +7,9 @@ const web = path.resolve(here, 'web');
 const source = path.resolve(here, '..');
 const entries = [
   'index.html', 'styles.css', 'app.js', 'art.js', 'sw.js',
-  'manifest.webmanifest', 'data', 'captions', 'icons', 'clips',
+  'paths.js', 'path-activities.js', 'path-play.js', 'path-figures.js',
+  'riddle-inputs.js', 'manifest.webmanifest', 'data', 'captions', 'icons',
+  'clips', 'assets',
 ];
 
 await rm(web, { recursive: true, force: true });

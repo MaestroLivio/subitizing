@@ -4,6 +4,10 @@ The desktop app wraps the static PWA in Electron and serves its bundled files
 from a loopback-only HTTP server. This keeps relative assets, video range
 requests, and the service worker on a secure localhost origin.
 
+The desktop installers use the app's custom "eye and five beads" artwork
+(`build/app.icns` on macOS and `build/app.ico` on Windows), generated from the
+shared PWA icon rather than Electron's default icon.
+
 ## Build locally
 
 ```sh

@@ -3,6 +3,9 @@
 // The interface is built for fingers first: big targets, short texts, feedback
 // that can be felt (vibration) as well as seen.
 import { drawArt, drawMediatorArt } from './art.js';
+import { listPaths, renderPath, resumePath, clipCardHtml, bindClipCard } from './paths.js';
+import { clipQuestions } from './path-activities.js';
+import { riddleInputs } from './riddle-inputs.js';
 
 const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A', v4: '#8B5CF6' };
 const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D', v4: '#6D28D9' };
@@ -253,20 +256,9 @@ function celebrateAt(el) {
 
 function heroBlock() {
   return `
-    <section class="hero">
-      <span class="eyebrow">Subitizing e fatti matematici</span>
-      <h1>Quante sono?<br>Rispondi con il colpo d’occhio.</h1>
-      <p class="lead">Quattro lezioni e due giochi. Si guarda la struttura — cinquine, decine,
-        tappe al dieci — e la quantità si legge senza contare.</p>
-      <div class="row">
-        <a class="btn primary" href="#/corso/v1" style="${vars('v1')}">&#9654;&#xFE0E; Inizia da 0–20</a>
-        <a class="btn ghost" href="#/gioca">Gioca subito</a>
-      </div>
-      <div class="hero-mascot">
-        <span class="eye" aria-hidden="true"><i></i></span>
-        <p><strong>Consiglio:</strong> scegli il tempo che ti aiuta a concentrarti.
-          Sbagliare serve: puoi chiedere un suggerimento e vedere la struttura.</p>
-      </div>
+    <section class="home-intro">
+      <h1>Riconosci le quantità a colpo d’occhio</h1>
+      <p class="lead">Guarda un esempio, prova con i pezzi o con i salti, poi rispondi.</p>
     </section>`;
 }
 
@@ -280,7 +272,7 @@ function courseCard(c) {
       <div class="actions">
         <a class="btn primary" href="#/gioca/${c.id}">★ Gioca</a>
         <a class="btn" href="#/corso/${c.id}">▶ Guarda</a>
-        <a class="btn ghost small" href="#/indovinelli/${c.id}">Indovinelli</a>
+        ${c.riddles.length ? `<a class="btn ghost small" href="#/indovinelli/${c.id}">Indovinelli</a>` : ''}
       </div>
     </article>`;
 }
@@ -288,13 +280,24 @@ function courseCard(c) {
 function home() {
   main.innerHTML = `
     ${heroBlock()}
-    <h2 style="margin:6px 0 12px">Scegli la tua lezione</h2>
+    <h2 style="margin:6px 0 12px">Scegli un percorso</h2>
+    <section class="grid courses topic-paths" aria-label="Percorsi didattici">
+      ${listPaths().map((p) => {
+        const resume = resumePath(p.id);
+        return `<article class="card course" style="--accent:${p.color};--btn:${p.color};--on-accent:#fff;--tint:${p.color}18">
+        <span class="badge">${esc(p.range)}</span><h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p>
+        <div class="actions"><a class="btn primary wide" href="#/percorso/${p.id}${resume ? `/${resume}` : ''}">${resume ? `Riprendi dal passo ${resume + 1}` : 'Inizia il percorso'}</a></div>
+      </article>`;
+      }).join('')}
+    </section>
+    <details class="review-library"><summary>Video completi per il ripasso (facoltativi)</summary>
+    <h2 style="margin:14px 0 12px">Lezioni video</h2>
     <section class="grid courses" aria-label="Le quattro lezioni">
       ${db.courses.map(courseCard).join('')}
     </section>
     <section class="exercise-library" aria-labelledby="exercise-library-title">
-      <h2 id="exercise-library-title">Video eserciziari</h2>
-      <p class="lead">Scegli un video di esercizi per classe e intervallo. Il video parte solo quando premi play.</p>
+      <h2 id="exercise-library-title">Video lunghi di esercizi (ripasso)</h2>
+      <p class="lead">I percorsi guidati sono il modo consigliato per esercitarsi; questi video restano disponibili come ripasso.</p>
       <section class="grid courses">
         ${(db.exerciseVideos || []).map((x) => `
           <article class="card course">
@@ -306,14 +309,12 @@ function home() {
             <div class="actions"><a class="btn" href="#/eserciziario/${esc(x.id)}">Apri l’eserciziario</a></div>
           </article>`).join('')}
       </section>
-    </section>
-    <section class="card" style="margin-top:16px">
-      <h2>Come si usa</h2>
-      <p class="lead" style="font-size:16px">Ogni lezione è un video di dieci minuti in sei moduli: puoi saltare
-        a un modulo, riascoltare una frase o aprire la clip di quel passaggio. Poi si gioca: un lampo
-        brevissimo, la domanda, la struttura che spiega la risposta.</p>
-      <p class="credit">Clip e giochi sono ritagliati dagli stessi video: quello che si vede è quello che si studia.</p>
-    </section>`;
+    </section></details>
+    <p class="credit">I video lunghi restano disponibili solo come ripasso: per imparare e allenarti, segui i percorsi.</p>`;
+}
+
+function percorso(id, step = 0, optionalId) {
+  if (!renderPath(main, id, db.clips || [], step, optionalId)) home();
 }
 
 function eserciziario(id) {
@@ -331,13 +332,14 @@ function eserciziario(id) {
     </article>`).join('');
   main.innerHTML = `
     <p><a class="crumb" href="#/">← Tutti i contenuti</a></p>
-    <h1>${esc(x.title)}</h1>
+    <h1>${x.id === 'x4' ? esc(x.title) : `Esercizi fino a ${esc(x.range.split('→').at(-1).trim())}`}</h1>
     <p class="lead">${esc(x.classLabel)} · quantità ${esc(x.range)} · circa dieci minuti.</p>
     <p class="note">Il video richiede internet e non viene scaricato automaticamente. Per risparmiare dati, usa una rete Wi-Fi.</p>
     <section class="card">${playerCard(x)}</section>
     <h2 style="margin:22px 0 10px">I sei moduli</h2>
     <div class="modules">${modules}</div>`;
   const video = document.getElementById('vid');
+  bindVideoError(video);
   const seek = (time) => {
     video.currentTime = Math.max(0, time);
     video.play().catch(() => {});
@@ -354,17 +356,33 @@ function playerCard(c) {
       M${m.n} · ${esc(m.title)}
     </button>`).join('');
   return `
+    <details class="chapter-picker"><summary>Scegli un capitolo</summary>
+      <div class="chapters" role="group" aria-label="Moduli del video">${chapters}</div>
+    </details>
     <div class="player"><video id="vid" controls playsinline preload="metadata" src="${esc(c.file)}">
-      <track kind="captions" src="captions/${esc(c.id)}.it.vtt" srclang="it" label="Italiano · bozza" default>
+      <track kind="captions" src="captions/${esc(c.id)}.it.vtt" srclang="it" label="Italiano">
       Il tuo browser non legge il video. <a href="${esc(c.file)}">Scarica il file</a>.</video></div>
     <p class="credit">Sottotitoli italiani generati dai testi della voce; parole e tempi sono da revisionare. Puoi attivarli o disattivarli nei controlli del video.</p>
+    <div class="video-error note" role="status" hidden></div>
     <details class="transcript">
-      <summary>Leggi la trascrizione e vai a un passaggio</summary>
+      <summary>Leggi la trascrizione (contiene le soluzioni)</summary>
       ${c.modules.map((m) => `<section><h3>Modulo ${m.n} · ${esc(m.title)}</h3>
         <ol>${m.beats.map((b) => `<li><button type="button" class="transcript-seek" data-start="${b.start}"><time>${fmt(b.start)}</time> ${esc(b.text)}</button></li>`).join('')}</ol>
       </section>`).join('')}
-    </details>
-    <div class="chapters" role="group" aria-label="Moduli del video">${chapters}</div>`;
+    </details>`;
+}
+
+function bindVideoError(video) {
+  const message = main.querySelector('.video-error');
+  video.addEventListener('error', () => {
+    message.hidden = false;
+    message.innerHTML = 'Il video non si apre. Puoi leggere la trascrizione. <button type="button" class="btn small">Riprova</button>';
+    message.querySelector('button').addEventListener('click', () => {
+      message.hidden = true;
+      video.load();
+      video.play().catch(() => {});
+    });
+  });
 }
 
 function corso(id) {
@@ -394,7 +412,7 @@ function corso(id) {
         </div>
         <div class="actions">
           <button class="btn small" data-seek="${m.start}">Vai al modulo</button>
-          ${clip ? `<button class="btn small ghost" data-clip="${clip.id}">Clip</button>` : ''}
+          ${clip ? `<a class="btn small ghost" href="#/clip/${clip.id}">Apri la clip</a>` : ''}
         </div>
       </article>`;
   }).join('');
@@ -406,16 +424,14 @@ function corso(id) {
       <span class="tag">${esc(c.classLabel)}</span>
     </div>
     <div class="grid split" style="align-items:start">
-      <section class="card" style="${vars(id)}">${playerCard(c)}
-        <div id="clipbox" class="hidden" style="margin-top:14px"></div>
-      </section>
+      <section class="card" style="${vars(id)}">${playerCard(c)}</section>
       <aside class="card" style="${vars(id)}">
         <h2>In questa lezione</h2>
         <p class="lead" style="font-size:16px">${esc(c.subtitle)}</p>
         <p>Livello: ${esc(c.classLabel)} · quantità ${esc(c.range)}.</p>
         <div class="actions">
           <a class="btn primary wide" href="#/gioca/${id}">★ Allena il lampo</a>
-          <a class="btn wide" href="#/indovinelli/${id}">Indovinelli</a>
+          ${c.riddles.length ? `<a class="btn wide" href="#/indovinelli/${id}">Indovinelli</a>` : ''}
           ${nextCourse ? `<p class="credit">${nextDescription}</p><a class="btn ghost wide" href="#/corso/${nextCourse.id}">Prossimo: ${esc(nextCourse.range)}</a>` : '<p class="credit">Hai raggiunto l’ultimo livello disponibile.</p>'}
         </div>
       </aside>
@@ -424,6 +440,7 @@ function corso(id) {
     <div class="modules">${modules}</div>`;
 
   const vid = document.getElementById('vid');
+  bindVideoError(vid);
   const seek = (t) => {
     if (!vid) return;
     vid.currentTime = Math.max(0, t);
@@ -431,16 +448,6 @@ function corso(id) {
   };
   main.querySelectorAll('[data-seek], .transcript-seek').forEach((b) =>
     b.addEventListener('click', () => seek(Number(b.dataset.seek ?? b.dataset.start))));
-
-  main.querySelectorAll('[data-clip]').forEach((b) => b.addEventListener('click', () => {
-    const clip = clips.find((k) => k.id === b.dataset.clip);
-    const box = document.getElementById('clipbox');
-    box.classList.remove('hidden');
-    box.innerHTML = `<h3>${esc(clip.title)}</h3>
-      <video controls playsinline preload="metadata" src="${esc(clip.file)}" style="width:100%;border-radius:16px;background:#000"></video>
-      <p class="credit">${esc(clip.caption || '')}</p>`;
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }));
 
   const syncChips = () => {
     const t = vid.currentTime;
@@ -450,10 +457,6 @@ function corso(id) {
       const end = next ? Number(next.dataset.start) : c.duration + 1;
       const on = t >= start && t < end;
       ch.setAttribute('aria-current', String(on));
-      if (on && !ch.dataset.seen) {
-        ch.dataset.seen = '1';
-        ch.scrollIntoView({ block: 'nearest', inline: 'center' });
-      }
     });
   };
   vid.addEventListener('timeupdate', syncChips);
@@ -551,8 +554,9 @@ function picker() {
   main.innerHTML = `
     <span class="eyebrow">Allena il lampo</span>
     <h1>Scegli il tuo livello</h1>
-    <p class="lead">Scegli un livello e il tempo che preferisci. Puoi cambiare scelta quando vuoi.</p>
-    <section class="card timing-settings" aria-labelledby="timing-title">
+    <p class="lead">Scegli una fascia di numeri. Puoi anche cambiare il tempo per guardare.</p>
+    <details class="card timing-settings">
+      <summary>Modifica il tempo dei lampi</summary>
       <h2 id="timing-title">Tempo per guardare</h2>
       <label for="timing">Modalità</label>
       <select id="timing">
@@ -561,7 +565,7 @@ function picker() {
         <option value="untimed" ${timing === 'untimed' ? 'selected' : ''}>Senza timer: decido io quando rispondere</option>
       </select>
       <p class="credit">La scelta vale per i lampi e resta salvata solo su questo dispositivo.</p>
-    </section>
+    </details>
     <section class="grid courses" style="margin-top:16px">
       ${db.courses.map((c) => `
         <article class="card course" style="${vars(c.id)}">
@@ -571,7 +575,7 @@ function picker() {
             <p class="meta">${esc(skillSummary(c.id))}</p>
           <div class="actions">
             <a class="btn primary" href="#/gioca/${c.id}">Gioca</a>
-            <a class="btn" href="#/indovinelli/${c.id}">Indovinelli</a>
+            ${c.riddles.length ? `<a class="btn" href="#/indovinelli/${c.id}">Indovinelli</a>` : ''}
             ${dueByCourse[c.id] ? `<a class="btn ghost" href="#/ripasso/${c.id}">Ripassa ${dueByCourse[c.id]} ${dueByCourse[c.id] === 1 ? 'lampo' : 'lampi'}</a>` : ''}
           </div>
         </article>`).join('')}
@@ -590,6 +594,12 @@ function gioca(id, reviewOnly = false) {
   const timing = practiceTiming();
   const visible = (VISIBLE[id] || 2000) * (timing === 'extended' ? 2 : 1);
   const reviewIndices = reviewOnly ? dueReviewQueue(id, c.practice) : [];
+  if (reviewOnly && !reviewIndices.length) {
+    main.innerHTML = `<section class="card"><h1>Nessun lampo da ripassare</h1>
+      <p>Puoi fare una partita o scegliere un altro livello.</p>
+      <div class="actions"><a class="btn primary" href="#/gioca/${id}">Fai una partita</a><a class="btn ghost" href="#/gioca">Torna ai giochi</a></div></section>`;
+    return;
+  }
   const list = reviewOnly && reviewIndices.length
     ? reviewIndices.map((index) => ({ ...c.practice[index], sourceIndex: index }))
     : c.practice.map((item, index) => ({ ...item, sourceIndex: index }));
@@ -608,7 +618,7 @@ function gioca(id, reviewOnly = false) {
         <strong id="roundno">Lampo 1</strong>
         <span id="streak" class="pill" hidden></span>
         <span class="spacer"></span>
-        <span id="score">${sc.ok} / ${sc.tot} giochi</span>
+        <span id="score">${sc.ok} risposte giuste su ${sc.tot}</span>
       </div>
       <p class="credit timing-status">${timing === 'untimed' ? 'Senza timer: guarda con calma, poi scegli «Ho guardato».' : timing === 'extended' ? 'Tempo esteso: il doppio del tempo standard.' : 'Modalità standard.'}</p>
       <div class="bar" role="progressbar" aria-label="Avanzamento dei lampi" aria-valuemin="1" aria-valuemax="${list.length}" aria-valuenow="1"><i id="progress"></i></div>
@@ -634,7 +644,6 @@ function gioca(id, reviewOnly = false) {
     </section>
     </section>`;
 
-  if (reviewOnly && !reviewIndices.length) toast('Non ci sono lampi da ripassare. Avvio una pratica completa.');
   const max = Number(c.range.split('→')[1].trim());
   let i = 0, answered = false, wrongCount = 0, streak = 0, timer = null;
 
@@ -663,7 +672,7 @@ function gioca(id, reviewOnly = false) {
     peek.classList.add('hidden');
     drawNow(spec, true);
     const s = scoreAdd(id, ok);
-    scoreEl.textContent = `${s.ok} / ${s.tot} giochi`;
+    scoreEl.textContent = `${s.ok} risposte giuste su ${s.tot}`;
     hintBtn.hidden = true;
     nextBtn.disabled = false;
     nextBtn.focus({ preventScroll: true });
@@ -767,9 +776,31 @@ function gioca(id, reviewOnly = false) {
 
 /* ----------------------------- riddles ---------------------------------- */
 
+const mediatorNames = {
+  eggs: 'cartone con le uova', eggq: 'uova divise in file da cinque',
+  stickers: 'figurine', cubes: 'cubetti divisi in gruppi', necklace: 'collana a gruppi',
+  grid: 'griglia del cento', tenframe: 'dieci frame', abacus: 'abaco a due aste',
+  partwhole: 'schema parti-tutto',
+};
+
+function describeRiddle(visual, givenOnly = true) {
+  if (!visual) return '';
+  const parts = [];
+  if (visual.physical) parts.push(`A sinistra: ${mediatorNames[visual.physical.kind] || 'oggetti'}.`);
+  if (visual.analog) parts.push(`A destra: ${mediatorNames[visual.analog.kind] || 'struttura'}.`);
+  if (givenOnly) parts.push('Il disegno mostra i dati della domanda.');
+  return parts.join(' ');
+}
+
 function indovinelli(id) {
   const c = course(id);
   if (!c) return home();
+  if (!c.riddles.length) {
+    main.innerHTML = `<section class="card"><h1>Nessun indovinello per questo livello</h1>
+      <p>Puoi allenarti con i salti nel percorso di calcolo flessibile.</p>
+      <div class="actions"><a class="btn primary" href="#/percorso/calcolo">Apri il percorso di calcolo</a><a class="btn ghost" href="#/gioca">Torna ai giochi</a></div></section>`;
+    return;
+  }
   main.innerHTML = `
     <section class="exercise-screen riddle-screen" style="${vars(id)}">
       <div class="exercise-head">
@@ -785,7 +816,7 @@ function indovinelli(id) {
         <p class="riddle" id="riddle-question"></p>
         <div class="riddle-artifacts" id="riddle-artifacts" aria-label="Artefatti dell’indovinello"></div>
         <details class="visual-description">
-          <summary>Leggi la descrizione accessibile dei mediatori</summary>
+          <summary>Leggi i dati del disegno</summary>
           <p id="riddle-visual-description"></p>
         </details>
         <div class="choices" id="riddle-choices" role="group" aria-label="Scegli una risposta"></div>
@@ -812,7 +843,11 @@ function indovinelli(id) {
   const card = document.getElementById('riddle-card');
   const visualDescription = document.getElementById('riddle-visual-description');
   const hintButton = document.getElementById('riddle-hint');
-  const resizeRiddle = () => drawRiddleVisuals(c.riddles[i]?.visual);
+  const visual = () => done ? c.riddles[i].visual : riddleInputs[id]?.[i];
+  const resizeRiddle = () => {
+    drawRiddleVisuals(visual());
+    visualDescription.textContent = describeRiddle(visual(), !done);
+  };
 
   const show = (focusChoice = false) => {
     const r = c.riddles[i];
@@ -820,8 +855,7 @@ function indovinelli(id) {
     wrongCount = 0;
     label.textContent = r.index;
     question.textContent = r.question;
-    drawRiddleVisuals(r.visual);
-    visualDescription.textContent = `Oggetto: ${r.visual?.physical?.kind || 'mediatore fisico'}. Struttura: ${r.visual?.analog?.kind || 'mediatore analogico'}. ${r.structure}`;
+    resizeRiddle();
     index.textContent = `Indovinello ${i + 1} / ${c.riddles.length}`;
     progress.style.width = `${((i + 1) / c.riddles.length) * 100}%`;
     progress.parentElement.setAttribute('aria-valuenow', String(i + 1));
@@ -838,6 +872,7 @@ function indovinelli(id) {
       const n = Number(b.dataset.n);
       if (n === r.answer) {
         done = true;
+        resizeRiddle();
         b.classList.add('correct');
         hintButton.hidden = true;
         feedback.className = 'feedback good';
@@ -853,6 +888,7 @@ function indovinelli(id) {
         b.disabled = true;
         if (wrongCount >= 2) {
           done = true;
+          resizeRiddle();
           hintButton.hidden = true;
           choices.querySelector(`.choice[data-n="${r.answer}"]`)?.classList.add('correct');
           feedback.className = 'feedback bad';
@@ -873,7 +909,7 @@ function indovinelli(id) {
 
   prev.addEventListener('click', () => { if (i > 0) { i--; show(true); } });
   hintButton.addEventListener('click', () => {
-    feedback.textContent = c.riddles[i].hint || 'Raggruppa le quantità con una struttura, senza contarle una per una.';
+    feedback.textContent = 'Cerca un gruppo intero da cinque o dieci, poi guarda le parti che restano.';
     hintButton.hidden = true;
     choices.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
   });
@@ -902,23 +938,33 @@ function indovinelli(id) {
 
 /* ------------------------------- clips ---------------------------------- */
 
-function clips() {
+function clips(id) {
   const list = db.clips || [];
+  const index = list.findIndex((item) => item.id === id);
+  const clip = list[index];
+  if (clip) {
+    const section = clip.video.startsWith('x') ? 'eserciziario' : 'corso';
+    const card = clipCardHtml(clip, clip.id);
+    main.innerHTML = `<p><a class="crumb" href="#/clip">← Tutte le clip</a></p>
+      <article class="card"><h1>${esc(clipQuestions[clip.id]?.title || clip.title)}</h1>${card.html}
+      <div class="actions"><a class="btn ghost" href="#/${section}/${esc(clip.video)}">${section === 'corso' ? 'Apri la lezione' : 'Apri l’eserciziario'}</a></div></article>
+      <nav class="journey-nav" aria-label="Clip dell’archivio">
+        ${list[index - 1] ? `<a class="btn ghost journey-arrow" href="#/clip/${esc(list[index - 1].id)}">← Indietro</a>` : ''}
+        ${list[index + 1] ? `<a class="btn primary journey-next" href="#/clip/${esc(list[index + 1].id)}">Avanti →</a>` : ''}
+      </nav>`;
+    bindClipCard(main.querySelector('article'), card.seconds, {}, () => {});
+    return;
+  }
   main.innerHTML = `
-    <span class="eyebrow">Dai video alle clip</span>
-    <h1>I passaggi chiave</h1>
-    <p class="lead">Ogni clip è un pezzo dei video, ritagliato dove il passaggio viene spiegato.
-      Utile per riprendere un punto preciso, o per mostrarlo alla lavagna.</p>
+    <h1>Clip: scegli un esercizio</h1>
+    <p class="lead">Guarda i dati, prenditi il tempo per pensare, poi segui la spiegazione.</p>
     <section class="grid clips" style="margin-top:14px">
       ${list.map((k) => `
         <article class="card clip">
-          <video controls playsinline preload="none" src="${esc(k.file)}">
-            ${k.captions ? `<track kind="captions" src="${esc(k.captions)}" srclang="it" label="Italiano · bozza" default>` : ''}
-          </video>
-          <h2>${esc(k.title)}</h2>
-          <p>${esc(k.caption || '')}</p>
+          <h2>${esc(clipQuestions[k.id]?.title || k.title)}</h2>
+          <p>${esc(clipQuestions[k.id]?.question || 'Guarda la clip e segui la spiegazione.')}</p>
           <p class="credit">${fmt(k.dur)} · ${esc(k.course || '')}</p>
-          <div class="actions"><a class="btn small" href="#/corso/${esc(k.video)}">Apri la lezione</a></div>
+          <div class="actions"><a class="btn small" href="#/clip/${esc(k.id)}">Guarda la clip</a></div>
         </article>`).join('') || '<p class="note">Le clip non sono ancora state generate.</p>'}
     </section>`;
 }
@@ -926,7 +972,9 @@ function clips() {
 function info() {
   main.innerHTML = `
     <span class="eyebrow">Info</span>
-    <h1>Come è fatta questa app</h1>
+    <h1>Da dove comincio?</h1>
+    <p class="lead">Scegli un argomento, allenati con un gioco o torna a un video per ripassare.</p>
+    <div class="actions"><a class="btn primary" href="#/">Percorsi</a><a class="btn ghost" href="#/gioca">Giochi</a><a class="btn ghost" href="#/clip">Clip per il ripasso</a></div>
     <div class="grid info-grid" style="margin-top:12px">
       <section class="card">
         <h2>Il metodo</h2>
@@ -968,7 +1016,8 @@ function info() {
         <h2>Crediti</h2>
         <p>Musica: brani strumentali di <a href="https://incompetech.com">Kevin MacLeod</a> (incompetech.com),
           licenza Creative Commons BY 4.0. Le tracce sono montate con dissolvenze e abbassate sotto la voce.</p>
-        <p class="credit">Voci: sintesi italiana. Grafica: disegnata a codice, nessuna immagine di terzi.</p>
+        <p class="credit">Voci: sintesi italiana. Grafica disegnata a codice, con riproduzioni ufficiali degli euro della BCE.
+        <a href="assets/euro/ATTRIBUTION.md">Fonti delle immagini</a>.</p>
       </section>
     </div>`;
 }
@@ -977,12 +1026,13 @@ function info() {
 
 const ROUTES = [
   [/^\/?$/, home],
+  [/^\/percorso\/([a-z0-9-]+)(?:\/(?:(\d+)|extra\/([a-z0-9]+)))?$/, percorso],
   [/^\/corso\/(v\d)$/, corso],
   [/^\/gioca\/?(v\d)?$/, gioca],
   [/^\/ripasso\/(v\d)$/, (id) => gioca(id, true)],
   [/^\/indovinelli\/(v\d)$/, indovinelli],
   [/^\/eserciziario\/(x[1-4])$/, eserciziario],
-  [/^\/clip\/?$/, clips],
+  [/^\/clip(?:\/([a-z0-9-]+))?\/?$/, clips],
   [/^\/info\/?$/, info],
 ];
 
@@ -999,6 +1049,7 @@ function markTab(path) {
 
 function render() {
   if (stopRound) { stopRound(); stopRound = null; }
+  toastEl.classList.remove('show');
   const path = (location.hash || '#/').replace(/^#/, '');
   const exerciseScreen = /^\/(?:gioca\/v\d|ripasso\/v\d|indovinelli\/v\d)\/?$/.test(path);
   document.body.classList.toggle('exercise-mode', exerciseScreen);
@@ -1006,8 +1057,8 @@ function render() {
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
     if (m) {
-      fn(m[1]);
-      main.focus({ preventScroll: true });
+      fn(...m.slice(1));
+      (main.querySelector('#journey-step-title') || main).focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }

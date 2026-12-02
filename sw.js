@@ -1,13 +1,20 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v11';
+const CACHE = 'colpo-occhio-v18';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './art.js',
-  './data/content.json', './manifest.webmanifest',
+  './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
+  './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
+  './riddle-inputs.js',
+  './assets/euro/ATTRIBUTION.md',
+  './assets/euro/coin-1euro-italy.jpg', './assets/euro/coin-2euro-italy.jpg',
+  './assets/euro/note-5euro-specimen.jpg', './assets/euro/note-10euro-specimen.jpg',
+  './assets/euro/note-20euro-specimen.jpg', './assets/euro/note-50euro-specimen.jpg',
+  './assets/euro/note-100euro-specimen.jpg',
   './captions/v1.it.vtt', './captions/v2.it.vtt',
   './captions/v3.it.vtt', './captions/v4.it.vtt',
   './captions/x1.it.vtt', './captions/x2.it.vtt',
   './captions/x3.it.vtt', './captions/x4.it.vtt',
+  './captions/clips/v1-choc.it.vtt',
   './captions/clips/v1-collana-20.it.vtt',
   './captions/clips/v1-tappa-10.it.vtt',
   './captions/clips/v2-collana-50.it.vtt',
@@ -15,6 +22,13 @@ const SHELL = [
   './captions/clips/v3-piazza-100.it.vtt',
   './captions/clips/v3-amici-100.it.vtt',
   './captions/clips/v3-tappa-10.it.vtt',
+  './captions/clips/x1-money-value.it.vtt',
+  './captions/clips/x1-money-count.it.vtt',
+  './captions/clips/x1-money-exchange.it.vtt',
+  './captions/clips/x2-money-rest.it.vtt',
+  './captions/clips/v4-compensation.it.vtt',
+  './captions/clips/v4-subtraction.it.vtt',
+  './captions/clips/v4-flexible.it.vtt',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
 
