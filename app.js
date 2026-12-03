@@ -1008,6 +1008,11 @@ function info() {
           <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-macOS-ARM64.dmg">macOS · Apple Silicon</a>
           <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-Windows-x64-Setup.exe">Windows · x64</a>
         </div>
+        <p class="note"><strong>In sviluppo iniziale.</strong> Queste app non sono un
+          prodotto finito: scaricale e usale a tuo rischio. Sono fornite così come sono,
+          senza garanzie, e tra una versione e l’altra possono cambiare o smettere di
+          funzionare. I progressi restano nei dati locali dell’app: se la disinstalli,
+          si perdono.</p>
         <p class="credit">macOS: app per Apple Silicon, firmata ad hoc ma non verificata da Apple.
           Se viene bloccata, autorizzala in Impostazioni di Sistema → Privacy e Sicurezza → Apri comunque.
           Windows: l’installer non è firmato e SmartScreen può mostrare un avviso.</p>
