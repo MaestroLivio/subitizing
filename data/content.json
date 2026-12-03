@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T23:14:01.888Z",
+ "generated_at": "2026-12-03T16:36:09.809Z",
  "courses": [
   {
    "id": "v1",
@@ -2029,7 +2029,7 @@
     {
      "module": 6,
      "index": "INDOVINELLO 1",
-     "question": "Sopra tutto pieno, sotto 30 + 5 + 4: quanto manca a 100?",
+     "question": "La cinquantina sopra è piena; sotto ci sono 30 + 5 + 4. Quanto manca a 100?",
      "answer": 11,
      "structure": "89 + 11 = 100",
      "visual": {
@@ -2055,7 +2055,7 @@
      "module": 6,
      "index": "INDOVINELLO 2",
      "question": "47 arancioni + 38 blu: quante barre da 10 e quanti sfusi?",
-     "answer": 85,
+     "answer": "8 barre e 5 sfusi",
      "structure": "40 + 30 + 7 + 3 + 5 = 85",
      "visual": {
       "physical": {
@@ -2074,10 +2074,10 @@
      "hint": "Leggi prima le decine sull’asta D e poi le unità sull’asta U.",
      "at": 544.61,
      "choices": [
-      84,
-      85,
-      86,
-      87
+      "7 barre e 5 sfusi",
+      "8 barre e 4 sfusi",
+      "8 barre e 5 sfusi",
+      "9 barre e 5 sfusi"
      ]
     },
     {

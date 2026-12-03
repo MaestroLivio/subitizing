@@ -8,9 +8,9 @@ const paths = [
     intro: 'Riconosci gruppi da cinque senza contare gli oggetti uno alla volta.',
     route: ['v1-choc', 'a1', 'v1-collana-20', 'l2'], extra: ['a2', 'l1', 'l14', 'l22', 'l23'],
     quiz: [
-      ['Un cartone ha due file piene da cinque. Quante uova?', 10, '5 + 5 = 10.'],
-      ['Cinque palline e altre quattro: quante?', 9, '5 + 4 = 9.'],
-      ['Una cinquina e tre unità: quanto valgono insieme?', 8, '5 + 3 = 8.'],
+      ['Un cartone ha due file piene da cinque. Quante uova?', 10, '5 + 5 = 10.', '', [8, 10, 12, 15]],
+      ['Cinque palline e altre quattro: quante?', 9, '5 + 4 = 9.', '', [7, 8, 9, 10]],
+      ['Una cinquina e tre unità: quanto valgono insieme?', 8, '5 + 3 = 8.', '', [6, 7, 8, 9]],
     ],
   },
   {
@@ -18,10 +18,10 @@ const paths = [
     intro: 'Leggi una quantità come decine intere e unità; usa gruppi da dieci.',
     route: ['v3-piazza-100', 'a3', 'v2-collana-50', 'v3-amici-100', 'l6'], extra: ['a6', 'a7', 'l3', 'l3distance', 'l4', 'l5', 'l15', 'l21'],
     quiz: [
-      ['Cinque cartoni pieni da dieci e altre sei uova: quante in tutto?', 56, '50 + 6 = 56.'],
-      ['Cinque salti da 20 partendo da zero: dove arrivi?', 100, '20 + 20 + 20 + 20 + 20 = 100.'],
-      ['A 100 mancano 2: quale numero hai?', 98, '100 − 2 = 98.'],
-      ['Quattro cartoni da 10, con tre posti vuoti nell’ultimo: quante uova?', 37, 'Quattro decine sono 40; togli 3 e ottieni 37.'],
+      ['Cinque cartoni pieni da dieci e altre sei uova: quante in tutto?', 56, '50 + 6 = 56.', '', [50, 55, 56, 60]],
+      ['Cinque salti da 20 partendo da zero: dove arrivi?', 100, '20 + 20 + 20 + 20 + 20 = 100.', '', [40, 60, 80, 100]],
+      ['A 100 mancano 2: quale numero hai?', 98, '100 − 2 = 98.', '', [88, 96, 98, 100]],
+      ['Quattro cartoni da 10, con tre posti vuoti nell’ultimo: quante uova?', 37, 'Quattro decine sono 40; togli 3 e ottieni 37.', '', [30, 34, 37, 40]],
     ],
   },
   {
@@ -29,9 +29,9 @@ const paths = [
     intro: 'Completa la decina con una parte del secondo gruppo, poi aggiungi quello che resta.',
     route: ['v1-tappa-10', 'a4', 'v2-tappa-10', 'v3-tappa-10', 'l7'], extra: ['l8'],
     quiz: [
-      ['8 + 5: quanto manca a 8 per arrivare a 10?', 2, 'Sposti 2 dal 5; ne restano 3.'],
-      ['8 + 5 = 10 + …', 3, '8 + 2 = 10, poi 10 + 3 = 13.'],
-      ['27 + 16: qual è la prima decina che puoi raggiungere?', 30, '27 + 3 = 30; restano 13 da aggiungere.'],
+      ['8 + 5: quanto manca a 8 per arrivare a 10?', 2, 'Sposti 2 dal 5; ne restano 3.', '', [1, 2, 3, 5]],
+      ['8 + 5 = 10 + …', 3, '8 + 2 = 10, poi 10 + 3 = 13.', '', [2, 3, 5, 7]],
+      ['27 + 16: qual è la prima decina che puoi raggiungere?', 30, '27 + 3 = 30; restano 13 da aggiungere.', '', [20, 30, 40, 50]],
     ],
   },
   {
@@ -40,9 +40,9 @@ const paths = [
     route: ['v4-compensation', 'a5', 'l9', 'v4-subtraction', 'l11', 'v4-flexible', 'l13'],
     extra: ['l12', 'l17', 'l18', 'l19', 'l20', 'l24', 'l9distance'],
     quiz: [
-      ['19 + 8: se trasformi 19 in 20, quanto resta da aggiungere?', 7, 'Sposti 1 dall’8 al 19: 20 + 7 = 27.'],
-      ['47 − 29: hai tolto 30. Quanto devi aggiungere per correggere?', 1, 'Hai tolto uno di troppo, quindi restituisci 1.'],
-      ['43 + 18: fai +20 e poi −2. Dove arrivi?', 61, '43 + 20 − 2 = 61.'],
+      ['19 + 8: se trasformi 19 in 20, quanto resta da aggiungere?', 7, 'Sposti 1 dall’8 al 19: 20 + 7 = 27.', '', [6, 7, 8, 9]],
+      ['47 − 29: hai tolto 30. Quanto devi aggiungere per correggere?', 1, 'Hai tolto uno di troppo, quindi restituisci 1.', '', [1, 2, 9, 30]],
+      ['43 + 18: fai +20 e poi −2. Dove arrivi?', 61, '43 + 20 − 2 = 61.', '', [59, 60, 61, 63]],
     ],
   },
   {
@@ -51,11 +51,11 @@ const paths = [
     route: ['x1-money-value', 'x1-money-count', 'a8', 'l10', 'x1-money-exchange', 'x2-money-rest', 'l16'],
     extra: ['a9', 'a10', 'l18cents'],
     quiz: [
-      ['10 € + 5 € + 2 € + 1 € fanno…', 18, 'Prima sommi le banconote, poi le monete: 10 + 5 + 2 + 1 = 18 €.', ' €'],
-      ['Hai 60 €, la macchinina costa 15 €. Quanto resta?', 45, 'Verifica: 15 + 45 = 60 €.', ' €'],
-      ['Paghi 50 € per un gioco da 20 €. Il resto è…', 30, 'Da 20 a 50 mancano 30 €.', ' €'],
-      ['Quante banconote da 5 € servono per fare 20 €?', 4, 'Sono quattro banconote: 5 + 5 + 5 + 5 = 20 €.', ' banconote'],
-      ['50 € − 18 € fanno…', 32, 'Verifica: 32 + 18 = 50 €.', ' €'],
+      ['10 € + 5 € + 2 € + 1 € fanno…', 18, 'Prima sommi le banconote, poi le monete: 10 + 5 + 2 + 1 = 18 €.', ' €', [16, 17, 18, 20]],
+      ['Hai 60 €, la macchinina costa 15 €. Quanto resta?', 45, 'Verifica: 15 + 45 = 60 €.', ' €', [35, 40, 45, 50]],
+      ['Paghi 50 € per un gioco da 20 €. Il resto è…', 30, 'Da 20 a 50 mancano 30 €.', ' €', [20, 25, 30, 35]],
+      ['Quante banconote da 5 € servono per fare 20 €?', 4, 'Sono quattro banconote: 5 + 5 + 5 + 5 = 20 €.', ' banconote', [2, 3, 4, 5]],
+      ['50 € − 18 € fanno…', 32, 'Verifica: 32 + 18 = 50 €.', ' €', [28, 30, 32, 38]],
     ],
     summary: [
       ['Componi', 'Somma il valore dei tagli. Quattro pezzi da 2 € valgono 8 €, anche se i pezzi sono quattro.'],
@@ -108,15 +108,36 @@ export function clipCardHtml(clip, key) {
   };
 }
 
-function quizScreen([prompt, answer, explanation, unit = ''], i) {
-  const values = [...new Set([answer, Math.max(0, answer - 2), answer + 2, answer + 5])].sort((a, b) => a - b);
+function quizScreen([prompt, answer, explanation, unit = '', choices], i) {
+  // The wrong options are written per question: a fixed answer ±2 pattern made
+  // the right one predictable and produced impossible values (e.g. 103/100).
+  const values = [...new Set(choices && choices.length ? choices : [answer])];
+  if (!values.includes(answer)) values.push(answer);
+  const order = seededOrder(values, prompt);
   return {
     key: `quiz-${i}`, type: 'quiz', title: 'Prova tu', explanation, answer, unit,
     html: `<p class="quiz-question">${esc(prompt)}</p>
       <div class="quiz-options" role="group" aria-label="Scegli una risposta">
-        ${values.map((n) => `<button type="button" class="choice journey-answer" data-value="${n}">${n}${esc(unit)}</button>`).join('')}
+        ${order.map((n) => `<button type="button" class="choice journey-answer" data-value="${n}">${n}${esc(unit)}</button>`).join('')}
       </div><p class="quiz-feedback" role="status" tabindex="-1"></p>`,
   };
+}
+
+// Deterministic Fisher–Yates: the same question always shows the same order,
+// but the correct answer is not always in the same place.
+function seededOrder(list, key) {
+  let seed = 2166136261;
+  for (const ch of String(key)) seed = Math.imul(seed ^ ch.codePointAt(0), 16777619) >>> 0;
+  const rand = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const out = [...list];
+  for (let j = out.length - 1; j > 0; j--) {
+    const k = Math.floor(rand() * (j + 1));
+    [out[j], out[k]] = [out[k], out[j]];
+  }
+  return out;
 }
 
 function bindQuiz(root, step, state, save) {
@@ -140,6 +161,7 @@ function bindQuiz(root, step, state, save) {
       state.wrong = [...(state.wrong || []), n];
       state.done = state.wrong.length >= 2;
     }
+    if (state.done) state.solved = true;
     draw();
     feedback.focus({ preventScroll: true });
   }));
@@ -224,7 +246,7 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
   });
   const review = p.review.startsWith('x') ? 'eserciziario' : 'corso';
   const count = steps.filter((step) => ['line', 'object', 'quiz'].includes(step.type)).length;
-  const completed = steps.filter((step) => progress[step.key]?.done).length;
+  const completed = steps.filter((step) => progress[step.key]?.done || progress[step.key]?.solved).length;
   steps.push({
     type: 'complete', title: 'Fine del percorso',
     html: `<p>Attività verificate: ${completed} su ${count}. Puoi tornare su un passo o guardare il video per ripassare.</p>
@@ -257,6 +279,20 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
     try { localStorage.setItem(storageKey(id), JSON.stringify(progress)); } catch {}
   };
   const state = step.key ? progress[step.key] ||= {} : {};
+  // Feedback and constructed answers belong to an attempt. Keep the progress
+  // marker, but reopen each activity in its original, unanswered state.
+  if (['quiz', 'line', 'object'].includes(step.type)) {
+    if (state.done) state.solved = true;
+    state.done = false;
+    state.wrong = [];
+    state.message = '';
+    if (step.type === 'line') state.hops = [];
+    if (step.type === 'object') {
+      state.pieces = [];
+      state.first = null;
+      state.exchanged = false;
+    }
+  }
   const root = main.querySelector('.journey-screen');
   if (step.type === 'line') playLine(root, step.spec, state, save);
   if (step.type === 'object') playObjects(root, step.spec, state, save);

@@ -62,7 +62,7 @@ export function playObjects(root, spec, state, save) {
         ? `<div class="block-pair">${given.map((group) => `<div>${fixed(group)}</div>`).join('')}</div>`
         : given.length ? `<div class="play-composition">${fixed(given)}</div>` : '';
       if (state.first) {
-        initialModel.innerHTML += `<div><strong>Prima composizione · 18 €</strong><div class="play-composition">${fixed(state.first)}</div></div>`;
+        initialModel.innerHTML += `<div><strong>Prima composizione · ${spec.target} €</strong><div class="play-composition">${fixed(state.first)}</div></div>`;
       }
       if (spec.frame) {
         const grid = frame(total(), spec.frame, spec.material === 'chocolate');
@@ -76,7 +76,9 @@ export function playObjects(root, spec, state, save) {
       : `Sul vassoio: ${quantity(total())}.`;
     feedback.textContent = state.message || '';
     paletteButtons.forEach((button) => {
-      button.disabled = Boolean(state.done || state.first && Number(button.dataset.value) === 10);
+      const value = Number(button.dataset.value);
+      const overTarget = spec.money && spec.target != null && total() + value > spec.target;
+      button.disabled = Boolean(state.done || overTarget || state.first && value === 10);
     });
     const exchange = root.querySelector('[data-action="exchange"]');
     if (exchange) exchange.disabled = total() !== spec.target || Boolean(state.exchanged);
@@ -90,6 +92,8 @@ export function playObjects(root, spec, state, save) {
     const after = spec.groups ? spec.groups[0] + sum(picked) + n : spec.limit ? sum(initial) + n : total() + n;
     if (spec.groups && sum(picked) + n > spec.groups[1] || after > (spec.frame || 100)) {
       state.message = 'Il blocco non entra. Prova con un blocco più piccolo.';
+    } else if (spec.money && spec.target != null && after > spec.target) {
+      state.message = 'Supereresti l’importo: scegli un taglio più piccolo.';
     } else {
       state.pieces = spec.limit ? [n] : [...picked, n];
       state.exchanged = false;
@@ -114,6 +118,7 @@ export function playObjects(root, spec, state, save) {
       state.message = 'Hai scelto gli stessi tagli. Trova un secondo modo di pagare.';
     } else {
       state.done = true;
+      state.solved = true;
       state.message = spec.answer;
     }
   };
@@ -251,6 +256,7 @@ export function playLine(root, spec, state, save) {
       feedbackFor('Questi salti sono uguali ai precedenti. Prova a cambiare percorso.');
     } else {
       state.done = true;
+      state.solved = true;
       feedbackFor(spec.answer);
     }
   };

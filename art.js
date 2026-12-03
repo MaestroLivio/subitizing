@@ -175,7 +175,7 @@ function necklace(ctx, cx, cy, S, count, groupSize, slid, reached) {
     g.addColorStop(1, col);
     ctx.fillStyle = g; ctx.fill();
     ctx.lineWidth = 0.035 * S; ctx.strokeStyle = onRail ? 'rgba(217,162,39,0.85)' : 'rgba(27,42,65,0.22)'; ctx.stroke();
-    if (reached === i + 1) {
+    if (REACH_LABEL && reached === i + 1) {
       ctx.beginPath(); ctx.arc(bx, by, r + 0.1 * S, 0, Math.PI * 2);
       ctx.lineWidth = 0.07 * S; ctx.strokeStyle = PAL.coral; ctx.stroke();
       label(ctx, String(i + 1), bx, by + r + 0.5 * S, 0.42 * S, PAL.coral);
@@ -258,9 +258,13 @@ function grid(ctx, cx, cy, S, n) {
 }
 
 let FRAMES = true;
+let REACH_LABEL = true;
 
 export function drawArt(ctx, spec, w, h, opts = {}) {
   FRAMES = opts.frames !== false;
+  // The practice game must not write the answer on the necklace: the numeric
+  // label on the last moved bead is only shown after the answer is revealed.
+  REACH_LABEL = opts.labels !== false;
   const cx = w / 2, cy = h / 2;
   const S = Math.min(w, h) / 9;
   ctx.clearRect(0, 0, w, h);

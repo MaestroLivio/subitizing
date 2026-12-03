@@ -511,7 +511,7 @@ function drawNow(spec, reveal) {
   cv.height = Math.round(h * dpr);
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawArt(ctx, spec, w, h, { frames: reveal });
+  drawArt(ctx, spec, w, h, { frames: reveal, labels: reveal });
 }
 
 function drawRiddleVisuals(visual) {
@@ -630,7 +630,7 @@ function gioca(id, reviewOnly = false) {
         </div>
       </div>
       <details class="visual-description">
-        <summary>Leggi una descrizione accessibile della struttura</summary>
+        <summary>Descrizione accessibile della struttura (può anticipare la risposta)</summary>
         <p id="visual-description-text"></p>
       </details>
       <button class="btn small" id="ready" hidden>Ho guardato: mostra le risposte</button>
@@ -863,14 +863,14 @@ function indovinelli(id) {
     feedback.textContent = '';
     hintButton.hidden = true;
     choices.innerHTML = r.choices.map((n) =>
-      `<button class="choice" data-n="${n}">${n}</button>`).join('');
+      `<button class="choice" data-n="${esc(n)}">${esc(n)}</button>`).join('');
     prev.disabled = i === 0;
     next.disabled = true;
     next.textContent = i === c.riddles.length - 1 ? 'Fine' : 'Avanti →';
     choices.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (done) return;
-      const n = Number(b.dataset.n);
-      if (n === r.answer) {
+      const n = b.dataset.n;
+      if (n === String(r.answer)) {
         done = true;
         resizeRiddle();
         b.classList.add('correct');
@@ -890,7 +890,7 @@ function indovinelli(id) {
           done = true;
           resizeRiddle();
           hintButton.hidden = true;
-          choices.querySelector(`.choice[data-n="${r.answer}"]`)?.classList.add('correct');
+          [...choices.querySelectorAll('.choice')].find((b) => b.dataset.n === String(r.answer))?.classList.add('correct');
           feedback.className = 'feedback bad';
           feedback.textContent = `La risposta è ${r.answer}. ${r.structure}`;
           next.disabled = false;
