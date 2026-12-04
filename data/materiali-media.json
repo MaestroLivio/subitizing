@@ -1,0 +1,366 @@
+{
+  "videos": [
+    {
+      "id": "verifica",
+      "title": "Pronti per la verifica?",
+      "description": "Ripassa con un esempio animato e un indovinello per ogni tipo di quesito.",
+      "file": "media/approfondimenti/verifica.mp4",
+      "captions": "captions/materiali/verifica.it.vtt",
+      "duration": 600,
+      "chapters": [
+        {
+          "title": "Prima della verifica",
+          "at": 0
+        },
+        {
+          "title": "Riconosci le cinquine",
+          "at": 12.266667
+        },
+        {
+          "title": "Leggi decine e unità",
+          "at": 40.6
+        },
+        {
+          "title": "Somma senza cambio",
+          "at": 69.266667
+        },
+        {
+          "title": "Forma una nuova decina",
+          "at": 98.133333
+        },
+        {
+          "title": "Fermati alla decina",
+          "at": 128.866667
+        },
+        {
+          "title": "Scopri quanto manca",
+          "at": 159.933333
+        },
+        {
+          "title": "Completa il cento",
+          "at": 190.733333
+        },
+        {
+          "title": "Sottrai e correggi",
+          "at": 225.8
+        },
+        {
+          "title": "Aggiungi e correggi",
+          "at": 256.933333
+        },
+        {
+          "title": "Trova il resto colorando",
+          "at": 285.933333
+        },
+        {
+          "title": "Trova il resto sulla linea",
+          "at": 318.2
+        },
+        {
+          "title": "Misura e confronta",
+          "at": 352.533333
+        },
+        {
+          "title": "Leggi i due piatti",
+          "at": 390.266667
+        },
+        {
+          "title": "Trova due limiti",
+          "at": 421.133333
+        },
+        {
+          "title": "Leggi i pesetti in equilibrio",
+          "at": 453.866667
+        },
+        {
+          "title": "Scegli i pesetti",
+          "at": 485.466667
+        },
+        {
+          "title": "Cerca per tentativi",
+          "at": 518.2
+        },
+        {
+          "title": "Completa il telaio",
+          "at": 558.466667
+        },
+        {
+          "title": "Prima di consegnare",
+          "at": 587.066667
+        }
+      ]
+    },
+    {
+      "id": "tappa",
+      "title": "Perché fare tappa alla decina?",
+      "description": "Aggiungi, togli e cerca una differenza passando per una decina.",
+      "file": "media/approfondimenti/tappa.mp4",
+      "captions": "captions/materiali/tappa.it.vtt",
+      "duration": 1200,
+      "chapters": [
+        {
+          "title": "Perché fermarsi? Due problemi, una stessa idea",
+          "at": 0
+        },
+        {
+          "title": "Il dieci è un riferimento che si vede",
+          "at": 80
+        },
+        {
+          "title": "Addizione entro 20: riempire il vassoio",
+          "at": 180
+        },
+        {
+          "title": "Addizione entro 100: organizzare le figurine",
+          "at": 320
+        },
+        {
+          "title": "Indovinello: prepara i posti",
+          "at": 460
+        },
+        {
+          "title": "Sottrazione entro 20: quello che resta",
+          "at": 540
+        },
+        {
+          "title": "Sottrazione entro 100: quante schede restano?",
+          "at": 680
+        },
+        {
+          "title": "Una differenza si può anche cercare in avanti",
+          "at": 820
+        },
+        {
+          "title": "Due indovinelli: quale direzione scegli?",
+          "at": 930
+        },
+        {
+          "title": "Quando conviene fare tappa?",
+          "at": 1050
+        },
+        {
+          "title": "Promemoria per lavorare in autonomia",
+          "at": 1140
+        }
+      ]
+    },
+    {
+      "id": "bilancia",
+      "title": "Che cosa ci dice la bilancia a due piatti?",
+      "description": "Confronta le masse e trova la misura in grammi, una prova alla volta.",
+      "file": "media/approfondimenti/bilancia.mp4",
+      "captions": "captions/materiali/bilancia.it.vtt",
+      "duration": 1200,
+      "chapters": [
+        {
+          "title": "Quale oggetto pesa di più?",
+          "at": 0
+        },
+        {
+          "title": "Confrontare e misurare: che differenza c’è?",
+          "at": 80
+        },
+        {
+          "title": "Prepara e leggi la bilancia",
+          "at": 190
+        },
+        {
+          "title": "Indovinello: metti in ordine gli oggetti",
+          "at": 300
+        },
+        {
+          "title": "Perché usiamo i grammi?",
+          "at": 390
+        },
+        {
+          "title": "Leggi e componi i pesetti",
+          "at": 490
+        },
+        {
+          "title": "Primi tentativi: trova due limiti",
+          "at": 610
+        },
+        {
+          "title": "Restringi ancora e cerca l’equilibrio",
+          "at": 760
+        },
+        {
+          "title": "Indovinello: quale prova faresti adesso?",
+          "at": 910
+        },
+        {
+          "title": "Indovinello: leggi la misura all’equilibrio",
+          "at": 1010
+        },
+        {
+          "title": "La procedura per pesare in autonomia",
+          "at": 1120
+        }
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "id": "gruppi",
+      "title": "Riconosci le cinquine",
+      "description": "Quale somma descrive i gruppi?",
+      "type": "gruppi",
+      "file": "clips/preparazione/gruppi.mp4",
+      "captions": "captions/materiali/clip-gruppi.it.vtt",
+      "duration": 28.333333
+    },
+    {
+      "id": "decine",
+      "title": "Leggi decine e unità",
+      "description": "Decine? Unità? Numero?",
+      "type": "decine",
+      "file": "clips/preparazione/decine.mp4",
+      "captions": "captions/materiali/clip-decine.it.vtt",
+      "duration": 28.666667
+    },
+    {
+      "id": "somma",
+      "title": "Somma senza cambio",
+      "description": "21 + 16 = ?",
+      "type": "somma",
+      "file": "clips/preparazione/somma.mp4",
+      "captions": "captions/materiali/clip-somma.it.vtt",
+      "duration": 28.866667
+    },
+    {
+      "id": "cambio",
+      "title": "Forma una nuova decina",
+      "description": "46 + 27 = ?",
+      "type": "cambio",
+      "file": "clips/preparazione/cambio.mp4",
+      "captions": "captions/materiali/clip-cambio.it.vtt",
+      "duration": 30.733333
+    },
+    {
+      "id": "tappa",
+      "title": "Fermati alla decina",
+      "description": "68 + 7: che cosa sposti?",
+      "type": "tappa",
+      "file": "clips/preparazione/tappa.mp4",
+      "captions": "captions/materiali/clip-tappa.it.vtt",
+      "duration": 31.066667
+    },
+    {
+      "id": "complemento",
+      "title": "Scopri quanto manca",
+      "description": "Da 43 a 60: quanto manca?",
+      "type": "complemento",
+      "file": "clips/preparazione/complemento.mp4",
+      "captions": "captions/materiali/clip-complemento.it.vtt",
+      "duration": 30.8
+    },
+    {
+      "id": "cento",
+      "title": "Completa il cento",
+      "description": "52 + □ = 100",
+      "type": "cento",
+      "file": "clips/preparazione/cento.mp4",
+      "captions": "captions/materiali/clip-cento.it.vtt",
+      "duration": 35.066667
+    },
+    {
+      "id": "sub",
+      "title": "Sottrai e correggi",
+      "description": "84 − 39 = ?",
+      "type": "sub",
+      "file": "clips/preparazione/sub.mp4",
+      "captions": "captions/materiali/clip-sub.it.vtt",
+      "duration": 31.133333
+    },
+    {
+      "id": "add",
+      "title": "Aggiungi e correggi",
+      "description": "45 + 19 = ?",
+      "type": "add",
+      "file": "clips/preparazione/add.mp4",
+      "captions": "captions/materiali/clip-add.it.vtt",
+      "duration": 29
+    },
+    {
+      "id": "money-grid",
+      "title": "Trova il resto colorando",
+      "description": "Pago 20 € · prezzo 12 €",
+      "type": "money_grid",
+      "file": "clips/preparazione/money-grid.mp4",
+      "captions": "captions/materiali/clip-money-grid.it.vtt",
+      "duration": 32.266667
+    },
+    {
+      "id": "money",
+      "title": "Trova il resto sulla linea",
+      "description": "Prezzo 14 € · pagamento 50 €",
+      "type": "money",
+      "file": "clips/preparazione/money.mp4",
+      "captions": "captions/materiali/clip-money.it.vtt",
+      "duration": 34.333333
+    },
+    {
+      "id": "lunghezza",
+      "title": "Misura e confronta",
+      "description": "Stessa lunghezza · due unità diverse",
+      "type": "lunghezza",
+      "file": "clips/preparazione/lunghezza.mp4",
+      "captions": "captions/materiali/clip-lunghezza.it.vtt",
+      "duration": 37.733333
+    },
+    {
+      "id": "bilancia",
+      "title": "Leggi i due piatti",
+      "description": "Ordina dal più leggero al più pesante",
+      "type": "bilancia",
+      "file": "clips/preparazione/bilancia.mp4",
+      "captions": "captions/materiali/clip-bilancia.it.vtt",
+      "duration": 30.866667
+    },
+    {
+      "id": "intervallo",
+      "title": "Trova due limiti",
+      "description": "Trova il limite inferiore e quello superiore",
+      "type": "intervallo",
+      "file": "clips/preparazione/intervallo.mp4",
+      "captions": "captions/materiali/clip-intervallo.it.vtt",
+      "duration": 32.733333
+    },
+    {
+      "id": "pesetti",
+      "title": "Leggi i pesetti in equilibrio",
+      "description": "Qual è la massa in grammi?",
+      "type": "pesetti",
+      "file": "clips/preparazione/pesetti.mp4",
+      "captions": "captions/materiali/clip-pesetti.it.vtt",
+      "duration": 31.6
+    },
+    {
+      "id": "componi-pesetti",
+      "title": "Scegli i pesetti",
+      "description": "Componi 270 g con il minor numero di pesetti",
+      "type": "componi_pesetti",
+      "file": "clips/preparazione/componi-pesetti.mp4",
+      "captions": "captions/materiali/clip-componi-pesetti.it.vtt",
+      "duration": 32.733333
+    },
+    {
+      "id": "tentativi",
+      "title": "Cerca per tentativi",
+      "description": "Scelte: 133 g · 146 g · 159 g",
+      "type": "tentativi",
+      "file": "clips/preparazione/tentativi.mp4",
+      "captions": "captions/materiali/clip-tentativi.it.vtt",
+      "duration": 40.266667
+    },
+    {
+      "id": "consolidamento",
+      "title": "Completa il telaio",
+      "description": "1 + □ = 10",
+      "type": "consolidamento",
+      "file": "clips/preparazione/consolidamento.mp4",
+      "captions": "captions/materiali/clip-consolidamento.it.vtt",
+      "duration": 28.6
+    }
+  ]
+}

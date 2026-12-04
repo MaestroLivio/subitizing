@@ -1,8 +1,7 @@
 # Il colpo d’occhio
 
-Materiale didattico sul **subitizing** e il calcolo flessibile per la scuola
-primaria: otto video da dieci minuti (quattro lezioni e quattro eserciziari) e
-una web app con percorsi guidati, giochi e clip di ripasso.
+Materiale didattico per la scuola primaria su **subitizing, calcolo flessibile
+e misura**: percorsi guidati, video, clip e allenamenti interattivi.
 
 > ## ⚠️ Applicazione in sviluppo iniziale
 >
@@ -25,6 +24,10 @@ Apri **https://maestrolivio.github.io/subitizing/** da un browser aggiornato.
 
 - I percorsi guidati funzionano subito; pagine e giochi restano disponibili
   offline dopo il primo caricamento.
+- **Materiali** raccoglie tre video, 18 clip di spiegazione e 243 allenamenti
+  individuali, di cui 30 nuovi su tappa alla decina e bilancia. Puoi provare
+  salti sulla linea, segnare caselle e restringere un intervallo con la
+  bilancia interattiva.
 - I video (lezioni, eserciziari e clip) richiedono la rete e non vengono
   scaricati in automatico: servono per risparmiare dati.
 - Su telefono puoi aggiungere il sito alla schermata Home dal menu del browser.
@@ -41,8 +44,8 @@ Le versioni installabili si trovano nella pagina
 - **Windows**: installer x64 non firmato; SmartScreen può mostrare un avviso.
 
 Anche per queste versioni vale l’avviso qui sopra: sono in sviluppo e l’uso è a
-proprio rischio. Il pacchetto desktop include le quattro lezioni e le clip; gli
-eserciziari restano online.
+proprio rischio. I pacchetti includono le quattro lezioni, le clip e gli
+allenamenti; gli eserciziari video e i tre approfondimenti restano online.
 
 ## Stato del progetto
 
@@ -62,7 +65,7 @@ Ci sono cose che funzionano e cose ancora da verificare:
 - Musica: brani strumentali di [Kevin MacLeod](https://incompetech.com)
   (incompetech.com), licenza Creative Commons BY 4.0, montati con dissolvenze e
   abbassati sotto la voce.
-- Voci: sintesi vocale italiana.
+- Voci: sintesi vocale italiana con VoiceStudio.
 - Grafica: disegnata a codice; monete e banconote sono riproduzioni ufficiali
   della Banca Centrale Europea (vedi
   [assets/euro/ATTRIBUTION.md](assets/euro/ATTRIBUTION.md)).

@@ -6,6 +6,7 @@ import { drawArt, drawMediatorArt } from './art.js';
 import { listPaths, renderPath, resumePath, clipCardHtml, bindClipCard } from './paths.js';
 import { clipQuestions } from './path-activities.js';
 import { riddleInputs } from './riddle-inputs.js';
+import { materialiPreview, renderMateriali } from './materiali.js';
 
 const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A', v4: '#8B5CF6' };
 const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D', v4: '#6D28D9' };
@@ -257,8 +258,8 @@ function celebrateAt(el) {
 function heroBlock() {
   return `
     <section class="home-intro">
-      <h1>Riconosci le quantità a colpo d’occhio</h1>
-      <p class="lead">Guarda un esempio, prova con i pezzi o con i salti, poi rispondi.</p>
+      <h1>Raggruppa, calcola, misura</h1>
+      <p class="lead">Guarda un esempio, prova con i pezzi, con i salti o con la bilancia, poi rispondi.</p>
     </section>`;
 }
 
@@ -290,6 +291,7 @@ function home() {
       </article>`;
       }).join('')}
     </section>
+    ${materialiPreview()}
     <details class="review-library"><summary>Video completi per il ripasso (facoltativi)</summary>
     <h2 style="margin:14px 0 12px">Lezioni video</h2>
     <section class="grid courses" aria-label="Le quattro lezioni">
@@ -958,6 +960,7 @@ function clips(id) {
   main.innerHTML = `
     <h1>Clip: scegli un esercizio</h1>
     <p class="lead">Guarda i dati, prenditi il tempo per pensare, poi segui la spiegazione.</p>
+    <p><a class="btn" href="#/materiali/verifica">Apri le clip e gli esercizi dei nuovi materiali</a></p>
     <section class="grid clips" style="margin-top:14px">
       ${list.map((k) => `
         <article class="card clip">
@@ -1038,13 +1041,14 @@ const ROUTES = [
   [/^\/indovinelli\/(v\d)$/, indovinelli],
   [/^\/eserciziario\/(x[1-4])$/, eserciziario],
   [/^\/clip(?:\/([a-z0-9-]+))?\/?$/, clips],
+  [/^\/materiali(?:\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?)?\/?$/, (kind, id) => renderMateriali(main, kind, id)],
   [/^\/info\/?$/, info],
 ];
 
 function markTab(path) {
   const tab = path.startsWith('/corso') ? 'home'
     : path.startsWith('/gioca') || path.startsWith('/ripasso') || path.startsWith('/indovinelli') ? 'gioca'
-    : path.startsWith('/clip') ? 'clip'
+    : path.startsWith('/clip') || path.startsWith('/materiali') ? 'clip'
     : path.startsWith('/info') ? 'info'
     : 'home';
   document.querySelectorAll('.tabbar a').forEach((a) => {

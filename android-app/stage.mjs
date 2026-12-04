@@ -7,13 +7,16 @@ const source = path.resolve(here, '..');
 const web = path.join(here, 'web');
 const entries = [
   'index.html', 'styles.css', 'app.js', 'art.js', 'sw.js',
-  'manifest.webmanifest', 'data', 'captions', 'icons', 'clips',
+  'paths.js', 'path-activities.js', 'path-play.js', 'path-figures.js', 'riddle-inputs.js',
+  'materiali.js', 'materiali-gioco.js', 'manifest.webmanifest', 'data', 'captions', 'icons', 'clips', 'assets',
 ];
 
 await rm(web, { recursive: true, force: true });
 await mkdir(web, { recursive: true });
 for (const entry of entries) {
-  await cp(path.join(source, entry), path.join(web, entry), { recursive: true });
+  await cp(path.join(source, entry), path.join(web, entry), {
+    recursive: true, filter: file => !path.basename(file).startsWith('._'),
+  });
 }
 await mkdir(path.join(web, 'media'), { recursive: true });
 for (const id of ['v1', 'v2', 'v3', 'v4']) {
@@ -25,4 +28,10 @@ for (const video of catalog.exerciseVideos || []) {
   video.file = `https://maestrolivio.github.io/subitizing/media/${video.id}.mp4`;
 }
 await writeFile(catalogPath, JSON.stringify(catalog, null, 1));
+const materialsPath = path.join(web, 'data', 'materiali-media.json');
+const materials = JSON.parse(await readFile(materialsPath, 'utf8'));
+for (const video of materials.videos) {
+  video.file = new URL(video.file, 'https://maestrolivio.github.io/subitizing/').href;
+}
+await writeFile(materialsPath, JSON.stringify(materials, null, 1));
 console.log(`Staged offline Android web app in ${web}`);

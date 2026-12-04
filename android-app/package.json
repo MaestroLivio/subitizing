@@ -1,12 +1,12 @@
 {
   "name": "il-colpo-docchio-android",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "description": "Android wrapper for Il colpo d’occhio",
   "scripts": {
     "stage": "node stage.mjs",
     "sync": "npm run stage && cap sync android",
-    "android:release": "npm run sync && cd android && bash ./gradlew assembleRelease -PandroidVersionName=${ANDROID_VERSION_NAME:-1.0.2} -PandroidVersionCode=${ANDROID_VERSION_CODE:-1} && cd .. && bash verify-release.sh"
+    "android:release": "npm run sync && cd android && bash ./gradlew assembleRelease -PandroidVersionName=${ANDROID_VERSION_NAME:-1.1.0} -PandroidVersionCode=${ANDROID_VERSION_CODE:-1} && cd .. && bash verify-release.sh"
   },
   "dependencies": {
     "@capacitor/android": "8.6.3",

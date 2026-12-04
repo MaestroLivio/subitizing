@@ -1,10 +1,11 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v20';
+const CACHE = 'colpo-occhio-v21';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
   './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
   './riddle-inputs.js',
+  './materiali.js', './materiali-gioco.js', './data/materiali.json', './data/materiali-media.json',
   './assets/euro/ATTRIBUTION.md',
   './assets/euro/coin-1euro-italy.jpg', './assets/euro/coin-2euro-italy.jpg',
   './assets/euro/note-5euro-specimen.jpg', './assets/euro/note-10euro-specimen.jpg',
@@ -50,7 +51,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   // the catalog is small and changes with every release: network first
-  if (url.pathname.endsWith('content.json')) {
+  if (['/content.json', '/materiali.json', '/materiali-media.json'].some(file => url.pathname.endsWith(file))) {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) {
         const copy = res.clone();
