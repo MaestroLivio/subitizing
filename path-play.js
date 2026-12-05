@@ -29,12 +29,14 @@ export function playObjects(root, spec, state, save) {
     const verb = spec.groups ? 'Sposta' : 'Aggiungi';
     const name = spec.money && n >= 5 ? `banconota da ${quantity(n)}` : spec.money ? `moneta da ${quantity(n)}` : quantity(n);
     return `<button type="button" class="artifact-piece ${spec.money ? 'money-piece' : 'number-block'}" draggable="true"
-      data-action="add" data-value="${n}" aria-label="${verb} ${name}">${asPiece(n)}<strong>${spec.groups ? 'Sposta ' : '+'}${quantity(n)}</strong></button>`;
+      data-action="add" data-value="${n}" aria-label="${verb} ${name}">${spec.money ? asPiece(n) : blocks(n)}<strong>${spec.groups ? 'Sposta ' : '+'}${quantity(n)}</strong></button>`;
   }).join('');
   root.innerHTML += `<div class="artifact-builder">
     <div class="play-given"></div>
+    <p class="meta">Arrivo · vassoio</p>
     <div class="artifact-tray" role="group" aria-label="Composizione sul vassoio"></div>
     <p class="artifact-total" aria-live="polite"></p>
+    <p class="meta">Partenza · pezzi disponibili</p>
     <div class="artifact-sources" role="group" aria-label="Pezzi disponibili">${controls}</div>
     <div class="line-controls">
       ${spec.exchange ? action('Scambia con una barra', 'exchange') : ''}

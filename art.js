@@ -181,6 +181,13 @@ function necklace(ctx, cx, cy, S, count, groupSize, slid, reached) {
       label(ctx, String(i + 1), bx, by + r + 0.5 * S, 0.42 * S, PAL.coral);
     }
   }
+  // Segna le cinquine anche nelle collane da 50, senza aggiungere numeri.
+  for (let i = 5; i < count; i += 5) {
+    const x = x0 + (i - 0.5) * step;
+    ctx.beginPath(); ctx.moveTo(x, cy - r * 2.2); ctx.lineTo(x, cy + r * 2.1);
+    ctx.lineWidth = (i % groupSize === 0 ? 0.08 : 0.04) * S;
+    ctx.strokeStyle = PAL.soft; ctx.stroke();
+  }
   // brackets on the tray, block by block
   if (FRAMES && moved > 0) {
     for (let gi = 0; gi < Math.floor(moved / groupSize); gi++) {
@@ -189,7 +196,7 @@ function necklace(ctx, cx, cy, S, count, groupSize, slid, reached) {
       ctx.beginPath();
       ctx.moveTo(bx0, railY - r - 0.34 * S); ctx.lineTo(bx1, railY - r - 0.34 * S);
       ctx.lineWidth = 0.05 * S; ctx.strokeStyle = 'rgba(217,162,39,0.85)'; ctx.stroke();
-      label(ctx, String((gi + 1) * groupSize), (bx0 + bx1) / 2, railY - r - 0.62 * S, 0.36 * S, PAL.gold);
+      if (REACH_LABEL) label(ctx, String((gi + 1) * groupSize), (bx0 + bx1) / 2, railY - r - 0.62 * S, 0.36 * S, PAL.gold);
     }
   } else if (FRAMES && count <= 20) {
     for (let gi = 0; gi < count / groupSize; gi++) {
@@ -198,7 +205,7 @@ function necklace(ctx, cx, cy, S, count, groupSize, slid, reached) {
       ctx.beginPath();
       ctx.moveTo(bx0, cy - r * 2.6); ctx.lineTo(bx1, cy - r * 2.6);
       ctx.lineWidth = 0.05 * S; ctx.strokeStyle = 'rgba(27,42,65,0.3)'; ctx.stroke();
-      label(ctx, String((gi + 1) * groupSize), (bx0 + bx1) / 2, cy - r * 3.4, 0.36 * S, PAL.soft);
+      if (REACH_LABEL) label(ctx, String((gi + 1) * groupSize), (bx0 + bx1) / 2, cy - r * 3.4, 0.36 * S, PAL.soft);
     }
   }
   ctx.restore();
@@ -215,7 +222,7 @@ function bundle(ctx, x, y, S, size) {
   }
   rr(ctx, x - 0.06 * S, y + bh / 2 - 0.18 * S, bw + 0.12 * S, 0.38 * S, 0.1 * S);
   ctx.fillStyle = size === 5 ? PAL.green : PAL.coral; ctx.fill();
-  label(ctx, String(size), x + bw / 2, y + bh / 2 + 0.02 * S, 0.34 * S, '#fff');
+  if (REACH_LABEL) label(ctx, String(size), x + bw / 2, y + bh / 2 + 0.02 * S, 0.34 * S, '#fff');
 }
 function mixed(ctx, cx, cy, S, parts) {
   const w10 = 1.0 * S + 0.35 * S, w5 = 1.0 * S + 0.3 * S;
@@ -274,8 +281,18 @@ export function drawArt(ctx, spec, w, h, opts = {}) {
     case 'eggs': eggs(ctx, cx, cy, S * 1.05, spec.rows || 1, spec.n ?? 5); break;
     case 'dots': dots(ctx, cx, cy, S, spec.n ?? 5, spec.layout || 'frame'); break;
     case 'choc': choc(ctx, cx, cy, S * 0.95); break;
-    case 'necklace': necklace(ctx, cx, cy + S * 0.9, S * 0.86, spec.count || 20, spec.groupSize || 5, spec.slid || 0, spec.reached ?? null); break;
-    case 'mixed': mixed(ctx, cx, cy, S * 0.9, spec.parts || []); break;
+    case 'necklace': {
+      const count = spec.count || 20;
+      const scale = Math.min(S * 0.86, w / ((count + 1) * (count <= 20 ? .88 : .7) + 2));
+      necklace(ctx, cx, cy + scale, scale, count, spec.groupSize || 5, spec.slid || 0, spec.reached ?? null);
+      break;
+    }
+    case 'mixed': {
+      const parts = spec.parts || [];
+      const span = parts.reduce((width, part) => width + (part.type === 'units' ? part.n * .5 + .6 : 1.65), .6);
+      mixed(ctx, cx, cy, Math.min(S * .9, w / span), parts);
+      break;
+    }
     case 'grid': grid(ctx, cx, cy, S * 1.05, spec.n ?? 50); break;
     default: dots(ctx, cx, cy, S, 5, 'frame');
   }
@@ -391,5 +408,5 @@ export function drawMediatorArt(ctx, spec, w, h, opts = {}) {
       : kind === 'grid'
         ? { kind: 'grid', n: spec.filled ?? spec.n ?? 50 }
         : spec;
-  drawArt(ctx, adapted, w, h, { frames: opts.frames !== false });
+  drawArt(ctx, adapted, w, h, opts);
 }

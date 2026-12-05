@@ -205,6 +205,7 @@
       "title": "Riconosci le cinquine",
       "description": "Quale somma descrive i gruppi?",
       "type": "gruppi",
+      "question": "Quante perline ci sono in due cinquine? Scrivi anche la somma.",
       "file": "clips/preparazione/gruppi.mp4",
       "captions": "captions/materiali/clip-gruppi.it.vtt",
       "duration": 28.333333
@@ -214,6 +215,7 @@
       "title": "Leggi decine e unità",
       "description": "Decine? Unità? Numero?",
       "type": "decine",
+      "question": "Hai sei barre e due cubetti sciolti. Scrivi decine, unità e numero.",
       "file": "clips/preparazione/decine.mp4",
       "captions": "captions/materiali/clip-decine.it.vtt",
       "duration": 28.666667
@@ -223,6 +225,7 @@
       "title": "Somma senza cambio",
       "description": "21 + 16 = ?",
       "type": "somma",
+      "question": "Quanto fa ventuno più sedici? Scrivi prima decine e unità.",
       "file": "clips/preparazione/somma.mp4",
       "captions": "captions/materiali/clip-somma.it.vtt",
       "duration": 28.866667
@@ -232,6 +235,7 @@
       "title": "Forma una nuova decina",
       "description": "46 + 27 = ?",
       "type": "cambio",
+      "question": "Unisci quarantasei e ventisette. Quante decine e unità avrai dopo il cambio?",
       "file": "clips/preparazione/cambio.mp4",
       "captions": "captions/materiali/clip-cambio.it.vtt",
       "duration": 30.733333
@@ -241,6 +245,7 @@
       "title": "Fermati alla decina",
       "description": "68 + 7: che cosa sposti?",
       "type": "tappa",
+      "question": "Calcola sessantotto più sette. Quanti sposti per arrivare a settanta? Quanti ne restano?",
       "file": "clips/preparazione/tappa.mp4",
       "captions": "captions/materiali/clip-tappa.it.vtt",
       "duration": 31.066667
@@ -250,6 +255,7 @@
       "title": "Scopri quanto manca",
       "description": "Da 43 a 60: quanto manca?",
       "type": "complemento",
+      "question": "Traccia i salti da quarantatré a cinquanta e poi a sessanta. Quanto manca in tutto?",
       "file": "clips/preparazione/complemento.mp4",
       "captions": "captions/materiali/clip-complemento.it.vtt",
       "duration": 30.8
@@ -259,6 +265,7 @@
       "title": "Completa il cento",
       "description": "52 + □ = 100",
       "type": "cento",
+      "question": "La griglia ha cinquantadue caselle occupate. Quante ne mancano per fare cento? Passa da sessanta.",
       "file": "clips/preparazione/cento.mp4",
       "captions": "captions/materiali/clip-cento.it.vtt",
       "duration": 35.066667
@@ -268,6 +275,7 @@
       "title": "Sottrai e correggi",
       "description": "84 − 39 = ?",
       "type": "sub",
+      "question": "Da ottantaquattro togli quaranta invece di trentanove. Come correggi il salto?",
       "file": "clips/preparazione/sub.mp4",
       "captions": "captions/materiali/clip-sub.it.vtt",
       "duration": 31.133333
@@ -277,6 +285,7 @@
       "title": "Aggiungi e correggi",
       "description": "45 + 19 = ?",
       "type": "add",
+      "question": "Calcola quarantacinque più diciannove con un salto di venti. Poi correggi.",
       "file": "clips/preparazione/add.mp4",
       "captions": "captions/materiali/clip-add.it.vtt",
       "duration": 29
@@ -286,6 +295,7 @@
       "title": "Trova il resto colorando",
       "description": "Pago 20 € · prezzo 12 €",
       "type": "money_grid",
+      "question": "Pago venti euro per un prezzo di dodici. Quante caselle restano bianche? Scrivi la sottrazione.",
       "file": "clips/preparazione/money-grid.mp4",
       "captions": "captions/materiali/clip-money-grid.it.vtt",
       "duration": 32.266667
@@ -295,6 +305,7 @@
       "title": "Trova il resto sulla linea",
       "description": "Prezzo 14 € · pagamento 50 €",
       "type": "money",
+      "question": "Da quattordici raggiungi cinquanta passando da venti. Quanto ricevi di resto?",
       "file": "clips/preparazione/money.mp4",
       "captions": "captions/materiali/clip-money.it.vtt",
       "duration": 34.333333
@@ -304,6 +315,7 @@
       "title": "Misura e confronta",
       "description": "Stessa lunghezza · due unità diverse",
       "type": "lunghezza",
+      "question": "La stessa striscia misura sette spanne con una mano e quattordici con l’altra. Quale mano ha la spanna più corta?",
       "file": "clips/preparazione/lunghezza.mp4",
       "captions": "captions/materiali/clip-lunghezza.it.vtt",
       "duration": 37.733333
@@ -313,6 +325,7 @@
       "title": "Leggi i due piatti",
       "description": "Ordina dal più leggero al più pesante",
       "type": "bilancia",
+      "question": "A pesa più di C. C pesa più di B. Ordina i tre oggetti dal più leggero al più pesante.",
       "file": "clips/preparazione/bilancia.mp4",
       "captions": "captions/materiali/clip-bilancia.it.vtt",
       "duration": 30.866667
@@ -322,6 +335,7 @@
       "title": "Trova due limiti",
       "description": "Trova il limite inferiore e quello superiore",
       "type": "intervallo",
+      "question": "La palla è più pesante di centodieci grammi, ma più leggera di centosettanta. Scrivi i due limiti nell’ordine.",
       "file": "clips/preparazione/intervallo.mp4",
       "captions": "captions/materiali/clip-intervallo.it.vtt",
       "duration": 32.733333
@@ -331,6 +345,7 @@
       "title": "Leggi i pesetti in equilibrio",
       "description": "Qual è la massa in grammi?",
       "type": "pesetti",
+      "question": "In equilibrio ci sono due pesetti da cento, cinque da dieci e uno da un grammo. Quanto pesa l’oggetto?",
       "file": "clips/preparazione/pesetti.mp4",
       "captions": "captions/materiali/clip-pesetti.it.vtt",
       "duration": 31.6
@@ -340,6 +355,7 @@
       "title": "Scegli i pesetti",
       "description": "Componi 270 g con il minor numero di pesetti",
       "type": "componi_pesetti",
+      "question": "Per duecentosettanta grammi, quanti pesetti prendi di ciascun valore? Usa meno pesetti possibile.",
       "file": "clips/preparazione/componi-pesetti.mp4",
       "captions": "captions/materiali/clip-componi-pesetti.it.vtt",
       "duration": 32.733333
@@ -349,6 +365,7 @@
       "title": "Cerca per tentativi",
       "description": "Scelte: 133 g · 146 g · 159 g",
       "type": "tentativi",
+      "question": "Hai quattro confronti. Dopo le ultime prove il cubo pesa più di centoquaranta e meno di centocinquanta grammi. Quale scelta proveresti?",
       "file": "clips/preparazione/tentativi.mp4",
       "captions": "captions/materiali/clip-tentativi.it.vtt",
       "duration": 40.266667
@@ -358,6 +375,7 @@
       "title": "Completa il telaio",
       "description": "1 + □ = 10",
       "type": "consolidamento",
+      "question": "Nel telaio c’è un punto. Quanti posti vuoti servono per fare dieci?",
       "file": "clips/preparazione/consolidamento.mp4",
       "captions": "captions/materiali/clip-consolidamento.it.vtt",
       "duration": 28.6

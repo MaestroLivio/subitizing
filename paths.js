@@ -16,7 +16,7 @@ const paths = [
   {
     id: 'decine', title: 'Decine, unità e quantità grandi', short: 'Decine e unità', range: 'fino a 100', color: '#0369A1', review: 'v3',
     intro: 'Leggi una quantità come decine intere e unità; usa gruppi da dieci.',
-    route: ['v3-piazza-100', 'a3', 'v2-collana-50', 'v3-amici-100', 'l6'], extra: ['a6', 'a7', 'l3', 'l3distance', 'l4', 'l5', 'l15', 'l21'],
+    route: ['v3-piazza-100', 'a3', 'v2-collana-50', 'v3-amici-100', 'l6'], order: [1, 2, 3, 5, 4], extra: ['a6', 'a7', 'l3', 'l3distance', 'l4', 'l5', 'l15', 'l21'],
     quiz: [
       ['Cinque cartoni pieni da dieci e altre sei uova: quante in tutto?', 56, '50 + 6 = 56.', '', [50, 55, 56, 60]],
       ['Cinque salti da 20 partendo da zero: dove arrivi?', 100, '20 + 20 + 20 + 20 + 20 = 100.', '', [40, 60, 80, 100]],
@@ -27,7 +27,7 @@ const paths = [
   {
     id: 'tappa', title: 'La tappa alla decina', short: 'Tappa alla decina', range: 'addizioni', color: '#6D28D9', review: 'v4',
     intro: 'Completa la decina con una parte del secondo gruppo, poi aggiungi quello che resta.',
-    route: ['v1-tappa-10', 'a4', 'v2-tappa-10', 'v3-tappa-10', 'l7'], extra: ['l8'],
+    route: ['v1-tappa-10', 'a4', 'v2-tappa-10', 'v3-tappa-10', 'l7'], order: [1, 2, 3, 5, 4], extra: ['l8'],
     quiz: [
       ['8 + 5: quanto manca a 8 per arrivare a 10?', 2, 'Sposti 2 dal 5; ne restano 3.', '', [1, 2, 3, 5]],
       ['8 + 5 = 10 + …', 3, '8 + 2 = 10, poi 10 + 3 = 13.', '', [2, 3, 5, 7]],
@@ -38,6 +38,7 @@ const paths = [
     id: 'calcolo', title: 'Calcolo flessibile: salti e compensazioni', short: 'Calcolo flessibile', range: 'fino a 100', color: '#92400E', review: 'v4',
     intro: 'Sposta blocchi o scegli salti più comodi. Controlla che il risultato non cambi.',
     route: ['v4-compensation', 'a5', 'l9', 'v4-subtraction', 'l11', 'v4-flexible', 'l13'],
+    order: [1, 2, 4, 5, 3, 6, 7],
     extra: ['l12', 'l17', 'l18', 'l19', 'l20', 'l24', 'l9distance'],
     quiz: [
       ['19 + 8: se trasformi 19 in 20, quanto resta da aggiungere?', 7, 'Sposti 1 dall’8 al 19: 20 + 7 = 27.', '', [6, 7, 8, 9]],
@@ -49,6 +50,7 @@ const paths = [
     id: 'euro', title: 'Euro, salti sulla linea e resto', short: 'Euro e resto', range: 'denaro e calcolo', color: '#15803D', review: 'x1',
     intro: 'Componi importi, cambia i tagli e usa i salti per trovare il resto.',
     route: ['x1-money-value', 'x1-money-count', 'a8', 'l10', 'x1-money-exchange', 'x2-money-rest', 'l16'],
+    order: [1, 2, 3, 5, 7, 6, 4],
     extra: ['a9', 'a10', 'l18cents'],
     quiz: [
       ['10 € + 5 € + 2 € + 1 € fanno…', 18, 'Prima sommi le banconote, poi le monete: 10 + 5 + 2 + 1 = 18 €.', ' €', [16, 17, 18, 20]],
@@ -67,6 +69,16 @@ const paths = [
 
 export function listPaths() { return paths; }
 
+// Gli URL e i progressi conservano gli indici originali anche se cambia l'ordine didattico.
+export function pathStepOrder(path, total) {
+  const indexes = Array.from({ length: total }, (_, i) => i);
+  return path.order ? [0, ...path.order, ...indexes.slice(path.route.length + 1)] : indexes;
+}
+
+export function pathPosition(path, step) {
+  return pathStepOrder(path, path.route.length + path.quiz.length + 2 + Number(Boolean(path.summary))).indexOf(step) + 1;
+}
+
 const storageKey = (id) => `cdd-path-v1-${id}`;
 function loadPath(id) {
   try { return JSON.parse(localStorage.getItem(storageKey(id))) || {}; }
@@ -81,6 +93,55 @@ function clipScreen(clip, key) {
   if (!clip) return { type: 'clip', key, title: 'Clip non disponibile', html: '<p>Puoi continuare con il prossimo passo.</p>' };
   const card = clipCardHtml(clip, key);
   return { type: 'clip', key, title: clipQuestions[key]?.title || clip.title, seconds: card.seconds, html: card.html };
+}
+
+const stepInstructions = {
+  clip: 'Osserva il disegno e prova a rispondere prima di guardare la spiegazione.',
+  line: 'Usa i salti sulla linea e poi scegli «Verifica».',
+  object: 'Usa i pezzi a disposizione e poi scegli «Verifica».',
+  quiz: 'Leggi la domanda e scegli una risposta.',
+  summary: 'Rileggi le tre mosse che hai provato.',
+};
+
+// Il confronto compare dopo il tentativo; il suggerimento non dà il totale.
+const quizReview = {
+  cinquine: [
+    ['5 | 5', 'Controlla quante file da cinque sono piene.'],
+    ['5 | 4', 'Una cinquina è piena; l’altro gruppo è più piccolo.'],
+    ['5 | 1 + 1 + 1', 'Una cinquina vale cinque, anche se la conti come un gruppo.'],
+  ],
+  decine: [
+    ['10 + 10 + 10 + 10 + 10 | 6', 'Le sei uova sciolte si aggiungono ai cinque cartoni.'],
+    ['0 → 20 → 40 → 60 → 80 → 100', 'Ogni salto vale venti, non dieci.'],
+    ['□ + 2 = 100', 'Il numero da trovare è prima del cento, non dopo.'],
+    ['10 | 10 | 10 | 10 − 3', 'I posti vuoti si tolgono, non si aggiungono.'],
+  ],
+  tappa: [
+    ['8 + □ = 10', 'Conta i posti rimasti nella prima decina, non i cinque da aggiungere.'],
+    ['5 = 2 + 3', 'I cubetti usati per arrivare a dieci non vanno aggiunti di nuovo.'],
+    ['27 → □ → 43', 'Cerca la prima decina dopo 27, non l’arrivo.'],
+  ],
+  calcolo: [
+    ['19 + (1 + 7) = 20 + 7', 'Togli dall’otto il pezzo che hai già spostato.'],
+    ['47 → −30 → +1', 'Hai tolto troppo: per correggere devi aggiungere.'],
+    ['43 → 63 → 61', 'Il secondo salto va indietro di due.'],
+  ],
+  euro: [
+    ['Banconote: 10 € | 5 € · Monete: 2 € | 1 €', 'Somma il valore dei tagli, non il numero dei pezzi.'],
+    ['15 € + □ = 60 €', 'Quello che cerchi va dal prezzo al pagamento.'],
+    ['20 € + □ = 50 €', 'Il resto non è il prezzo: è ciò che manca per arrivare a 50 €.'],
+    ['5 € | 5 € | 5 € | 5 €', 'La domanda chiede quante banconote, non quanti euro.'],
+    ['18 € + □ = 50 €', 'Controlla che il prezzo più il resto dia esattamente il pagamento.'],
+  ],
+};
+
+function extraPractice(key) {
+  const spec = objects[key] || lines[key];
+  if (spec.compare || spec.strategies || spec.follow || key === 'a10') {
+    return 'Circa 2–3 min. Sceglilo se vuoi provare più di un passaggio.';
+  }
+  if (objects[key]) return 'Circa 1–2 min. Sceglilo se vuoi allenarti con pezzi da spostare o da combinare.';
+  return 'Circa 1–2 min. Sceglilo se vuoi allenarti a scegliere i salti sulla linea.';
 }
 
 // Question + given data first, the explanation only after the reflection time.
@@ -108,18 +169,19 @@ export function clipCardHtml(clip, key) {
   };
 }
 
-function quizScreen([prompt, answer, explanation, unit = '', choices], i) {
+function quizScreen([prompt, answer, explanation, unit = '', choices], i, [diagram, hint]) {
   // The wrong options are written per question: a fixed answer ±2 pattern made
   // the right one predictable and produced impossible values (e.g. 103/100).
   const values = [...new Set(choices && choices.length ? choices : [answer])];
   if (!values.includes(answer)) values.push(answer);
   const order = seededOrder(values, prompt);
   return {
-    key: `quiz-${i}`, type: 'quiz', title: 'Prova tu', explanation, answer, unit,
+    key: `quiz-${i}`, type: 'quiz', title: 'Prova tu', explanation, answer, unit, hint,
     html: `<p class="quiz-question">${esc(prompt)}</p>
       <div class="quiz-options" role="group" aria-label="Scegli una risposta">
         ${order.map((n) => `<button type="button" class="choice journey-answer" data-value="${n}">${n}${esc(unit)}</button>`).join('')}
-      </div><p class="quiz-feedback" role="status" tabindex="-1"></p>`,
+      </div><p class="quiz-feedback" role="status" tabindex="-1"></p>
+      <p class="note quiz-diagram" hidden><strong>Schema:</strong> ${esc(diagram)}</p>`,
   };
 }
 
@@ -143,6 +205,7 @@ function seededOrder(list, key) {
 function bindQuiz(root, step, state, save) {
   const options = root.querySelectorAll('.journey-answer');
   const feedback = root.querySelector('.quiz-feedback');
+  const diagram = root.querySelector('.quiz-diagram');
   const draw = () => {
     options.forEach((button) => {
       const n = Number(button.dataset.value);
@@ -150,8 +213,9 @@ function bindQuiz(root, step, state, save) {
       button.classList.toggle('wrong', Boolean(state.wrong?.includes(n)));
       button.classList.toggle('correct', Boolean(state.done && n === step.answer));
     });
-    feedback.textContent = state.done ? step.explanation : state.wrong?.length
-      ? 'Non ancora. Rileggi i dati e prova un’altra risposta.' : '';
+    feedback.textContent = state.done ? `${step.explanation} ${step.hint}` : state.wrong?.length
+      ? `Riprova. ${step.hint}` : '';
+    diagram.hidden = !state.done;
     save();
   };
   options.forEach((button) => button.addEventListener('click', () => {
@@ -200,7 +264,7 @@ export function bindClipCard(root, seconds, state, save) {
     timer.hidden = true;
     status.textContent = '';
     box.classList.remove('hidden');
-    details.hidden = false;
+    details.hidden = !state.finished;
     if (!state.watched) {
       state.watched = true;
       save();
@@ -212,6 +276,11 @@ export function bindClipCard(root, seconds, state, save) {
   // Una clip già guardata in questo percorso si riapre subito: il tempo di
   // riflessione è stato fatto nella prima visita.
   if (state.watched) reveal(false);
+  player.addEventListener('ended', () => {
+    details.hidden = false;
+    state.finished = true;
+    save();
+  });
   player.addEventListener('error', () => {
     const note = document.createElement('p');
     note.className = 'note';
@@ -232,13 +301,14 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
     return spec ? { key, type: objects[key] ? 'object' : 'line', title: spec.title, html: `<p>${esc(spec.prompt)}</p>`, spec }
       : clipScreen(clips.find((clip) => clip.id === key), key);
   };
-  const optionalLinks = `<div class="extra-paths">${p.extra.map((key) => `<a class="btn ghost small" href="${base}/extra/${key}">${esc(activity(key).title)}</a>`).join('')}</div>`;
+  const optionalLinks = `<ul class="extra-paths">${p.extra.map((key) =>
+    `<li><a href="${base}/extra/${key}">${esc(activity(key).title)}</a><p class="meta">${extraPractice(key)}</p></li>`).join('')}</ul>`;
   const steps = [
-    { type: 'welcome', title: p.title, html: `<p class="lead">${esc(p.intro)}</p><p>Guarda un esempio, prova con i pezzi o con i salti, poi rispondi.</p>
-      ${progress.resume ? `<a class="btn primary" href="${base}/${progress.resume}">Riprendi dal passo ${progress.resume + 1}</a>` : ''}
+    { type: 'welcome', title: p.title, html: `<p class="eyebrow">Che cosa imparerai</p><p class="lead">${esc(p.intro)}</p><p>Guarda un esempio, fai pratica e alla fine rispondi alle domande.</p>
+      ${progress.resume ? `<a class="btn primary" href="${base}/${progress.resume}">Riprendi dal passo ${pathPosition(p, progress.resume)}</a>` : ''}
       <details class="visual-description"><summary>Altre attività per allenarti</summary>${optionalLinks}</details>` },
     ...p.route.map(activity),
-    ...p.quiz.map(quizScreen),
+    ...p.quiz.map((question, i) => quizScreen(question, i, quizReview[p.id][i])),
   ];
   if (p.summary) steps.push({
     type: 'summary', title: 'Lezione in breve',
@@ -247,33 +317,42 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
   const review = p.review.startsWith('x') ? 'eserciziario' : 'corso';
   const count = steps.filter((step) => ['line', 'object', 'quiz'].includes(step.type)).length;
   const completed = steps.filter((step) => progress[step.key]?.done || progress[step.key]?.solved).length;
+  const nextPath = paths[paths.indexOf(p) + 1];
   steps.push({
     type: 'complete', title: 'Fine del percorso',
-    html: `<p>Attività verificate: ${completed} su ${count}. Puoi tornare su un passo o guardare il video per ripassare.</p>
-      <a class="btn ghost" href="#/${review}/${p.review}">Apri il video di ripasso</a>
-      <details class="visual-description"><summary>Altre attività per allenarti</summary>${optionalLinks}</details>`,
+    html: `<p>Attività verificate: ${completed} su ${count}.</p><p><strong>Ricorda:</strong> ${esc(p.intro)}</p>
+      <div class="actions">
+        <a class="btn primary" href="${nextPath ? `#/percorso/${nextPath.id}` : '#/materiali'}">${nextPath ? `Prossimo percorso: ${esc(nextPath.short)}` : 'Fai pratica in Materiali'}</a>
+        <a class="btn ghost" href="#/${review}/${p.review}">Guarda il video di ripasso</a>
+      </div>
+      <details class="visual-description"><summary>Altre attività per allenarti</summary>${optionalLinks}
+        <button type="button" class="btn ghost restart-path">Ricomincia questo percorso</button></details>`,
   });
   const index = Math.max(0, Math.min(Number(requestedStep) || 0, steps.length - 1));
   const step = optionalId ? activity(optionalId) : steps[index];
+  const order = pathStepOrder(p, steps.length);
+  const position = order.indexOf(index);
   if (!optionalId && index > 0) progress.resume = index;
   const previous = optionalId ? `<a class="btn ghost journey-arrow" href="${base}">← Torna al percorso</a>`
-    : index ? `<a class="btn ghost journey-arrow" href="${base}/${index - 1}">← Indietro</a>` : '<span></span>';
+    : position ? `<a class="btn ghost journey-arrow" href="${base}/${order[position - 1]}">← Indietro</a>` : '<span></span>';
   const next = optionalId
     ? step.key === 'a10' ? 'receipt' : step.spec?.follow
-    : index < steps.length - 1 ? index + 1 : null;
+    : order[position + 1];
   const nextUrl = optionalId ? `${base}/extra/${next}` : `${base}/${next}`;
   main.innerHTML = `<p class="journey-crumb"><a class="crumb" href="#/">← Tutti i percorsi</a>
     ${index || optionalId ? `<strong>${esc(p.short)}</strong>` : ''}</p>
     ${optionalId ? '<p class="journey-progress">Allenamento facoltativo</p>' : `<div class="journey-progress" role="progressbar"
-      aria-label="Avanzamento del percorso" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${index + 1}">
-      <span>Passo ${index + 1} di ${steps.length}</span><div class="bar"><i style="width:${(index + 1) / steps.length * 100}%;background:${p.color}"></i></div></div>`}
+      aria-label="Avanzamento del percorso" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${position + 1}">
+      <span>Passo ${position + 1} di ${steps.length}</span><div class="bar"><i style="width:${(position + 1) / steps.length * 100}%;background:${p.color}"></i></div></div>`}
     <section class="journey-screen card" aria-labelledby="journey-step-title">
-      <h1 id="journey-step-title" tabindex="-1">${esc(step.title)}</h1>${step.html}</section>
+      <h1 id="journey-step-title" tabindex="-1">${esc(step.title)}</h1>
+      ${optionalId ? `<p class="note">${extraPractice(optionalId)}</p>` : ''}
+      ${stepInstructions[step.type] ? `<p class="journey-instruction">${stepInstructions[step.type]}</p>` : ''}
+      ${step.html}</section>
     <nav class="journey-nav" aria-label="Schermate del percorso">${previous}
       ${next != null && (!optionalId || extras.includes(next))
         ? `<a class="btn primary journey-next" href="${nextUrl}">${index === 0 && !optionalId ? 'Inizia →' : 'Avanti →'}</a>`
-        : optionalId ? `<a class="btn primary journey-next" href="${base}">Torna al percorso →</a>`
-        : `<button type="button" class="btn primary restart-path">Ricomincia</button>`}
+         : ''}
     </nav>`;
   const save = () => {
     try { localStorage.setItem(storageKey(id), JSON.stringify(progress)); } catch {}

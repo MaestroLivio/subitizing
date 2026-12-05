@@ -40,7 +40,7 @@ function grid(root, model) {
   controls.append(button(`−${model.columns}`, () => set(amount - model.columns)), label,
     button(`+${model.columns}`, () => set(amount + model.columns)));
   input.addEventListener('change', () => set(Number.isInteger(input.valueAsNumber) ? input.valueAsNumber : amount));
-  section.append(node('p', 'Scrivi quante caselle vuoi segnare o usa i pulsanti per aggiungere e togliere una fila intera.'),
+  section.append(node('p', 'Segna il prezzo. Usa le file intere quando puoi, poi scrivi l’operazione che dà il resto.'),
     drawing, controls, status);
   set(0);
   return { check: () => amount === model.amount, reset: () => set(0) };
@@ -99,7 +99,7 @@ function numberLine(root, model) {
   controls.append(label, button('Traccia il salto', add),
     button('Annulla l’ultimo', () => { jumps.pop(); show(); }));
   input.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); add(); } });
-  section.append(drawing, controls, status);
+  section.append(node('p', 'Leggi la partenza e scegli i tuoi salti. Poi spiega perché hai scelto proprio quella tappa.'), drawing, controls, status);
   show();
   return { reset: () => { jumps = []; input.value = ''; show(); } };
 }
@@ -134,6 +134,9 @@ export function bindSimulator(root, { name, target, weights }) {
   const status = node('p', '', { className: 'note' });
   status.setAttribute('role', 'status');
   const history = node('ol', '', { className: 'material-tries' });
+  const prediction = node('input', '', { type: 'text', maxLength: 180 });
+  const predictionLabel = node('label', 'Prima della prova: quale piatto pensi che scenderà, e perché? (facoltativo)');
+  predictionLabel.append(prediction);
   let low = null;
   let high = null;
   let achieved = false;
@@ -162,7 +165,9 @@ export function bindSimulator(root, { name, target, weights }) {
     } else {
       high = weight; result = 'troppo'; text = 'troppo';
     }
-    history.append(node('li', `${weight} g: ${text}.`));
+    const guess = prediction.value.trim();
+    history.append(node('li', `${weight} g: ${text}.${guess ? ` La tua previsione: ${guess}` : ''}`));
+    prediction.value = '';
     show(weight, result);
     const next = knobs.find(({ control }) => !control.disabled)?.control;
     (next || reset).focus({ preventScroll: true });
@@ -170,11 +175,14 @@ export function bindSimulator(root, { name, target, weights }) {
   const reset = button('Ricomincia', () => {
     low = high = null;
     achieved = false;
+    prediction.value = '';
     history.replaceChildren();
     show();
     knobs[0].control.focus();
   });
-  section.append(drawing, choices, status, node('h3', 'Tentativi fatti'), history, reset);
+  section.append(drawing, predictionLabel, choices, status,
+    node('p', 'Per scegliere la prossima prova, usa il peso più alto che era troppo poco e quello più basso che era troppo.'),
+    node('h3', 'Tentativi fatti'), history, reset);
   choices.append(...knobs.map(({ control }) => control));
   show();
 }

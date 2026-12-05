@@ -19,6 +19,7 @@ const href = (kind = '', id = '') => `#/materiali${kind ? `/${kind}` : ''}${id ?
 let pending;
 let sequence = [];
 let currentFilter;
+const filters = new Map();
 
 function fetchJSON(url) {
   return fetch(url).then(response => {
@@ -50,16 +51,9 @@ function areaCards() {
     </article>`).join('');
 }
 
-export function materialiPreview() {
-  return `<section class="material-section" aria-labelledby="materiali-titolo">
-    <h2 id="materiali-titolo">Video e allenamenti</h2>
-    <div class="grid courses">${areaCards()}</div>
-  </section>`;
-}
-
 function start(host) {
   host.innerHTML = `${nav('Materiali', '#/', 'Percorsi')}
-    <p class="lead">Scegli un argomento: trovi video con sottotitoli, clip brevi ed esercizi da fare nell’app.</p>
+    <p class="lead">Scegli un argomento. In ogni area puoi guardare un esempio, fare pratica e ripassare con le clip.</p>
     <div class="grid courses">${areaCards()}</div>
     <p><a class="btn" href="#/clip">Apri anche l’archivio delle clip dei percorsi</a></p>`;
 }
@@ -77,20 +71,30 @@ function topic(host, id, catalog) {
   const film = catalog.videos.find(video => video.id === id);
   const sets = id === 'verifica' ? Object.entries(CLIP_TOPICS) : [[id, CLIP_TOPICS[id]]];
   const headings = { numeri: 'Quantità, calcolo ed euro', tappa: 'Decine e strategie', bilancia: 'Misura e peso' };
+  const practice = catalog.items.filter(item => item.topic === (id === 'verifica' ? 'numeri' : id));
+  const examples = [...new Map(practice.map(item => [item.type, item])).values()].slice(0, 3);
   host.innerHTML = `${nav(info.title)}<p class="lead">${escape(info.description)}</p>
     <section class="card material-feature">
-      <h2>Guarda e prova</h2>
+      <h2>1. Guarda un esempio</h2>
       ${film ? `<p>${escape(film.title)} · ${clock(film.duration)} · sottotitoli italiani</p>` : ''}
+      ${film ? `<a class="btn" href="${href('video', id)}">Guarda il video e scegli un capitolo</a>` : ''}
+    </section>
+    <section class="material-section">
+      <h2>2. Fai pratica</h2>
+      <ul>${examples.map(item => `<li><a href="${href('esercizio', item.id)}">${escape(item.title)}</a></li>`).join('')}</ul>
       <div class="actions">
-        ${film ? `<a class="btn" href="${href('video', id)}">Guarda il video</a>` : ''}
-        <a class="btn primary" href="${href('esercizi', id)}">Fai gli esercizi interattivi</a>
+        <a class="btn primary" href="${href('esercizi', id)}">Vedi tutti gli esercizi</a>
       </div>
     </section>
-    ${sets.map(([key, ids]) => {
+    <section class="material-section">
+      <h2>3. Ripassa con le clip</h2>
+      ${sets.map(([key, ids]) => {
       const clips = catalog.clips.filter(clip => ids.includes(clip.type));
-      return clips.length ? `<section class="material-section"><h2>${headings[key]} · clip</h2>
+      return clips.length ? `<section class="material-section"><h3>${headings[key]}</h3>
         <div class="grid courses">${clipCards(clips)}</div></section>` : '';
-    }).join('')}`;
+    }).join('')}
+      <p><a href="#/clip">Apri anche l’archivio delle clip dei percorsi</a></p>
+    </section>`;
 }
 
 function watch(host, kind, id, catalog) {
@@ -102,7 +106,15 @@ function watch(host, kind, id, catalog) {
   const related = kind === 'video' ? id : CLIP_TOPICS.tappa.includes(video.type) ? 'tappa'
     : CLIP_TOPICS.bilancia.includes(video.type) ? 'bilancia' : 'verifica';
   host.innerHTML = `${nav(video.title, href(related), 'Torna all’area')}
-    <p class="lead">${escape(video.description)}</p>
+    <p class="lead"><strong>${kind === 'video' ? 'Obiettivo' : 'Da osservare'}:</strong> ${escape(video.description)}</p>
+    ${video.chapters?.length ? `<details open class="chapter-picker"><summary>Scegli un capitolo</summary>
+      <ol class="material-chapters">${video.chapters.map(({ title, at }) => `<li><button class="btn" type="button" data-seek="${at}"><strong>${clock(at)}</strong> ${escape(title)}</button></li>`).join('')}</ol>
+    </details>` : ''}
+    ${video.question ? `<section class="card material-section">
+      <h2>Domanda per il conto alla rovescia</h2><p>${escape(video.question)}</p>
+      <p>Quando parte il conto alla rovescia, prova a dire la domanda con parole tue.</p>
+      <label class="study-note">Come risponderesti? (facoltativo)<textarea rows="2" maxlength="400"></textarea></label>
+    </section>` : ''}
     <div class="player">
       <video controls playsinline preload="metadata" aria-label="${escape(video.title)}">
         <source src="${escape(video.file)}" type="video/mp4">
@@ -110,10 +122,13 @@ function watch(host, kind, id, catalog) {
       </video>
     </div>
     <p class="material-media-error note" role="status" hidden></p>
-    ${video.chapters?.length ? `<section class="material-section"><h2>Vai a un capitolo</h2><ol class="material-chapters">
-      ${video.chapters.map(({ title, at }) => `<li><button class="btn" type="button" data-seek="${at}"><strong>${clock(at)}</strong> ${escape(title)}</button></li>`).join('')}
-    </ol></section>` : ''}
-    <p><a class="btn primary" href="${href('esercizi', related)}">Prova gli esercizi di questo argomento</a></p>`;
+    ${video.chapters?.length ? `<section class="material-section">
+      <h2>Prima e dopo il capitolo</h2><p><strong>Da osservare:</strong> <span id="material-chapter-focus"></span></p>
+      <p>Alla fine, confronta i dati di partenza e il risultato. Spiega quale passaggio ti è servito.</p>
+      <label class="study-note">Annota il ragionamento (facoltativo)<textarea rows="2" maxlength="400"></textarea></label>
+    </section>` : ''}
+    <p><a class="btn primary" href="${href('esercizi', related)}">Prova gli esercizi di questo argomento</a></p>
+    ${kind === 'clip' ? '<p><a href="#/clip">Apri anche le clip dei percorsi</a></p>' : ''}`;
   const player = host.querySelector('video');
   const unavailable = () => {
     const note = host.querySelector('.material-media-error');
@@ -122,6 +137,17 @@ function watch(host, kind, id, catalog) {
   };
   player.addEventListener('error', unavailable);
   player.querySelector('source').addEventListener('error', unavailable);
+  const focus = host.querySelector('#material-chapter-focus');
+  if (focus) {
+    const showChapter = () => {
+      const chapter = video.chapters.findLast(({ at }) => player.currentTime >= at) || video.chapters[0];
+      focus.textContent = chapter.title.startsWith('Indovinello')
+        ? `${chapter.title}. Ripeti la domanda con parole tue, poi scrivi il perché della risposta.`
+        : chapter.title;
+    };
+    player.addEventListener('timeupdate', showChapter);
+    showChapter();
+  }
   host.querySelectorAll('[data-seek]').forEach(button => button.addEventListener('click', () => {
     const seek = () => { player.currentTime = Number(button.dataset.seek); };
     if (player.readyState) seek();
@@ -133,7 +159,7 @@ function watch(host, kind, id, catalog) {
 function exerciseGallery(host, area, catalog) {
   const all = catalog.items.filter(item => area === 'verifica' || item.topic === area)
     .sort((a, b) => Number(b.level === 'nuovo') - Number(a.level === 'nuovo'));
-  const prior = currentFilter?.area === area ? currentFilter : { topic: '', level: '', type: '', limit: PAGE };
+  const prior = filters.get(area) || { topic: '', level: '', type: '', limit: PAGE };
   host.innerHTML = `${nav('Esercizi interattivi', href(area), TOPICS[area].title)}
     <p class="lead">Scegli un quesito, prova a rispondere e poi controlla il procedimento.</p>
     <div class="material-filters">
@@ -146,6 +172,8 @@ function exerciseGallery(host, area, catalog) {
       </select></label>
       <label>Obiettivo <select name="type"></select></label>
     </div>
+    <p class="note">Per vedere un esempio svolto dentro l’esercizio, scegli «Guidato».</p>
+    <button class="btn" type="button" id="material-guided">Mostra gli esercizi guidati</button>
     <p class="meta" role="status" id="material-total"></p>
     <div class="grid courses material-list"></div>
     <button class="btn" type="button" id="material-more">Mostra altri esercizi</button>`;
@@ -164,6 +192,7 @@ function exerciseGallery(host, area, catalog) {
     if (types.some(([type]) => type === selectedType)) filterType.value = selectedType;
     sequence = byArea.filter(item => !filterType.value || item.type === filterType.value);
     currentFilter = { area, topic: filterTopic?.value || '', level: filterLevel.value, type: filterType.value, limit };
+    filters.set(area, currentFilter);
     host.querySelector('#material-total').textContent = `${sequence.length} esercizi · ${Math.min(limit, sequence.length)} visibili`;
     host.querySelector('.material-list').innerHTML = sequence.slice(0, limit).map(item => `
       <article class="card material-item">
@@ -175,6 +204,11 @@ function exerciseGallery(host, area, catalog) {
   }
   show(prior.type);
   host.querySelectorAll('select').forEach(select => select.addEventListener('change', () => { limit = PAGE; show(); }));
+  host.querySelector('#material-guided').addEventListener('click', () => {
+    filterLevel.value = 'guidato';
+    limit = PAGE;
+    show('');
+  });
   host.querySelector('#material-more').addEventListener('click', () => {
     limit += PAGE;
     show();
@@ -215,14 +249,25 @@ function responseField(field, index) {
     id="answer-${index}" ${field.mode === 'number' && !/[+−-]|kg|cm|g|€/.test(field.answer) ? 'inputmode="decimal"' : ''}></label>`;
 }
 
+function practiceFocus(item) {
+  if (item.interaction?.kind === 'grid') return 'Riconosci le file segnate e quelle bianche. Poi scrivi il calcolo del resto.';
+  if (item.interaction?.kind === 'line') return 'Spiega con parole tue perché hai scelto quei salti.';
+  if (['gruppi', 'decine'].includes(item.type)) return 'Di’ quali gruppi riconosci prima di scrivere il totale.';
+  if (['somma', 'cambio'].includes(item.type)) return 'Unisci prima i gruppi da dieci e poi le unità. Se fai un cambio, controlla il totale.';
+  if (item.topic === 'bilancia') return 'Osserva la figura e indica l’indizio che ti aiuta a decidere.';
+  if (item.topic === 'tappa') return 'Segna il punto di partenza. Spiega come hai scelto di arrivare alla risposta.';
+  return 'Leggi i dati della situazione e confrontali con il disegno prima di rispondere.';
+}
+
 function attempt(host, id, catalog) {
   const item = catalog.items.find(entry => entry.id === id);
   if (!item) {
     host.innerHTML = `${nav('Esercizio non disponibile')}<a class="btn" href="${href('esercizi', 'verifica')}">Scegli un altro esercizio</a>`;
     return;
   }
-  const area = sequence.some(entry => entry.id === id) ? currentFilter.area : item.topic === 'numeri' ? 'verifica' : item.topic;
-  const queue = sequence.some(entry => entry.id === id) ? sequence :
+  const fromList = sequence.some(entry => entry.id === id);
+  const area = fromList ? currentFilter.area : item.topic === 'numeri' ? 'verifica' : item.topic;
+  const queue = fromList ? sequence :
     catalog.items.filter(entry => entry.topic === item.topic && entry.level === item.level);
   const next = queue[queue.findIndex(entry => entry.id === id) + 1];
   const guide = catalog.guides[item.guide];
@@ -230,9 +275,12 @@ function attempt(host, id, catalog) {
     <section class="card material-practice">
       <p class="lead">${escape(item.prompt)}</p>
       ${figure(item.figure)}
+      ${item.simulator ? '' : `<p class="meta">${practiceFocus(item)}</p>`}
       ${item.hint ? `<details><summary>Vuoi un aiuto?</summary><p>${escape(item.hint)}</p></details>` : ''}
-      ${guide ? `<details><summary>Guarda un esempio diverso già svolto</summary><p>${escape(guide.prompt)}</p>
-        ${figure(guide.figure)}<p>${escape(guide.explanation)}</p></details>` : ''}
+      ${guide ? `<details><summary>Guarda un esempio diverso già svolto</summary><ol>
+        <li><p>${escape(guide.prompt)}</p><p>Osserva la figura e parti dai dati dell’esempio.</p>${figure(guide.figure)}</li>
+        <li><p>Segui il procedimento e controlla il risultato.</p><p>${escape(guide.explanation)}</p></li>
+      </ol></details>` : ''}
       ${item.simulator ? '<div id="material-manipulation"></div>' : `
         <div id="material-manipulation"></div>
         <form class="material-answer">
@@ -257,20 +305,21 @@ function attempt(host, id, catalog) {
     event.preventDefault();
     const submitted = new FormData(form);
     const feedback = item.fields.map((field, i) => {
-      if (field.mode === 'review') return { field, status: 'Confronta con la soluzione.', review: true };
+      if (field.mode === 'review') return { field, status: 'Da confrontare: spiega come hai ragionato, poi confronta con l’esempio di risposta.', review: true };
       const correct = matches(field, submitted.get(`answer-${i}`) || '');
-      return { field, status: correct ? 'Corretta' : 'Da rivedere', correct };
+      return { field, status: correct ? 'Corretta.' : 'Da rivedere. Ricontrolla questo passaggio.', correct };
     });
     const artCorrect = model?.check?.() ?? true;
     const automatic = feedback.filter(result => !result.review);
     const correct = automatic.every(result => result.correct) && artCorrect;
     status.hidden = false;
     status.textContent = !artCorrect ? 'Rivedi quante caselle hai segnato, poi verifica di nuovo.'
-      : !correct ? 'C’è qualcosa da rivedere. Puoi provare di nuovo.'
-        : automatic.length < feedback.length ? 'Confronta le risposte aperte con il procedimento.' : 'Risposte corrette!';
+      : !correct ? 'Rivedi i passaggi indicati qui sotto, poi riprova.'
+        : automatic.length < feedback.length ? 'Le risposte aperte sono da confrontare.' : 'Risposte corrette!';
     followup.innerHTML = `<ul class="material-feedback">${feedback.map(({field, status}) =>
       `<li><strong>${escape(field.label)}:</strong> ${status}</li>`).join('')}</ul>
-      <details><summary>Controlla la soluzione</summary>
+      ${!correct && item.hint ? `<p class="note"><strong>Indizio:</strong> ${escape(item.hint)}</p>` : ''}
+      <details><summary>Confronta con il procedimento e le risposte</summary>
         <ul>${item.fields.map(field => `<li>${escape(field.label)}: <strong>${escape(field.answer)}</strong></li>`).join('')}</ul>
         ${item.explanation ? `<p>${escape(item.explanation)}</p>` : ''}
       </details>`;

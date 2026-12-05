@@ -3,10 +3,10 @@
 // The interface is built for fingers first: big targets, short texts, feedback
 // that can be felt (vibration) as well as seen.
 import { drawArt, drawMediatorArt } from './art.js';
-import { listPaths, renderPath, resumePath, clipCardHtml, bindClipCard } from './paths.js';
+import { listPaths, renderPath, resumePath, pathPosition, clipCardHtml, bindClipCard } from './paths.js';
 import { clipQuestions } from './path-activities.js';
 import { riddleInputs } from './riddle-inputs.js';
-import { materialiPreview, renderMateriali } from './materiali.js';
+import { renderMateriali } from './materiali.js';
 
 const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A', v4: '#8B5CF6' };
 const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D', v4: '#6D28D9' };
@@ -281,17 +281,28 @@ function courseCard(c) {
 function home() {
   main.innerHTML = `
     ${heroBlock()}
-    <h2 style="margin:6px 0 12px">Scegli un percorso</h2>
+    <div class="grid courses home-choices">
+      <section class="card">
+        <h2>Percorsi guidati</h2>
+        <p>Guarda e prova un passo alla volta, poi rispondi alle domande.</p>
+        <button type="button" class="btn primary" id="choose-path">Scegli un percorso</button>
+      </section>
+      <section class="card">
+        <h2>Video ed esercizi singoli</h2>
+        <p>Guarda un video o scegli un esercizio da fare da solo.</p>
+        <a class="btn primary" href="#/materiali">Apri Materiali</a>
+      </section>
+    </div>
+    <h2 id="path-heading" tabindex="-1">Scegli un percorso</h2>
     <section class="grid courses topic-paths" aria-label="Percorsi didattici">
       ${listPaths().map((p) => {
         const resume = resumePath(p.id);
         return `<article class="card course" style="--accent:${p.color};--btn:${p.color};--on-accent:#fff;--tint:${p.color}18">
-        <span class="badge">${esc(p.range)}</span><h2>${esc(p.title)}</h2><p>${esc(p.intro)}</p>
-        <div class="actions"><a class="btn primary wide" href="#/percorso/${p.id}${resume ? `/${resume}` : ''}">${resume ? `Riprendi dal passo ${resume + 1}` : 'Inizia il percorso'}</a></div>
+        <span class="badge">${esc(p.range)}</span><h3>${esc(p.title)}</h3><p>${esc(p.intro)}</p>
+         <div class="actions"><a class="btn primary wide" href="#/percorso/${p.id}${resume ? `/${resume}` : ''}">${resume ? `Riprendi dal passo ${pathPosition(p, resume)}` : 'Inizia il percorso'}</a></div>
       </article>`;
       }).join('')}
     </section>
-    ${materialiPreview()}
     <details class="review-library"><summary>Video completi per il ripasso (facoltativi)</summary>
     <h2 style="margin:14px 0 12px">Lezioni video</h2>
     <section class="grid courses" aria-label="Le quattro lezioni">
@@ -313,6 +324,7 @@ function home() {
       </section>
     </section></details>
     <p class="credit">I video lunghi restano disponibili solo come ripasso: per imparare e allenarti, segui i percorsi.</p>`;
+  main.querySelector('#choose-path').addEventListener('click', () => main.querySelector('#path-heading').focus());
 }
 
 function percorso(id, step = 0, optionalId) {
@@ -327,7 +339,8 @@ function eserciziario(id) {
       <div class="num">${m.n}</div>
       <div>
         <h3>${esc(m.title)}</h3>
-        <small>${fmt(m.start)}–${fmt(m.start + m.dur)} · ${m.exerciseCount} esercizi</small>
+         <small>${fmt(m.start)}–${fmt(m.start + m.dur)} · ${m.exerciseCount} esercizi</small>
+         ${moduleStudy(m)}
         <ul class="beats">${m.beats.map((b) => `<li><button data-seek="${b.start}"><time>${fmt(b.start)}</time>${esc(b.text)}</button></li>`).join('')}</ul>
       </div>
       <div class="actions"><button class="btn small" data-seek="${m.start}">Vai al modulo</button></div>
@@ -358,7 +371,8 @@ function playerCard(c) {
       M${m.n} · ${esc(m.title)}
     </button>`).join('');
   return `
-    <details class="chapter-picker"><summary>Scegli un capitolo</summary>
+    <p class="note"><strong>Obiettivo:</strong> ${esc(c.subtitle || c.title)}</p>
+    <details class="chapter-picker" open><summary>Scegli un capitolo</summary>
       <div class="chapters" role="group" aria-label="Moduli del video">${chapters}</div>
     </details>
     <div class="player"><video id="vid" controls playsinline preload="metadata" src="${esc(c.file)}">
@@ -372,6 +386,12 @@ function playerCard(c) {
         <ol>${m.beats.map((b) => `<li><button type="button" class="transcript-seek" data-start="${b.start}"><time>${fmt(b.start)}</time> ${esc(b.text)}</button></li>`).join('')}</ol>
       </section>`).join('')}
     </details>`;
+}
+
+function moduleStudy(module) {
+  const focus = module.sub || module.title;
+  return `<p><strong>Prima di guardare:</strong> ${esc(focus)}.</p>
+    <p class="meta"><strong>Alla fine:</strong> descrivi il raggruppamento o il passaggio che ti ha aiutato. Controlla che l’operazione corrisponda alla figura.</p>`;
 }
 
 function bindVideoError(video) {
@@ -408,6 +428,7 @@ function corso(id) {
         <div>
           <h3>${esc(m.title)}</h3>
           <small>${esc(m.sub)} · ${fmt(m.start)}–${fmt(m.start + m.dur)}</small>
+          ${moduleStudy(m)}
           <ul class="beats">
             ${m.beats.map((b) => `<li><button data-seek="${b.start}"><time>${fmt(b.start)}</time>${esc(b.text)}</button></li>`).join('')}
           </ul>
@@ -513,10 +534,10 @@ function drawNow(spec, reveal) {
   cv.height = Math.round(h * dpr);
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawArt(ctx, spec, w, h, { frames: reveal, labels: reveal });
+  drawArt(ctx, spec, w, h, { labels: reveal });
 }
 
-function drawRiddleVisuals(visual) {
+function drawRiddleVisuals(visual, reveal) {
   const host = document.getElementById('riddle-artifacts');
   if (!host) return;
   const entries = [
@@ -538,13 +559,15 @@ function drawRiddleVisuals(visual) {
     canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawMediatorArt(ctx, spec, w, h);
+    drawMediatorArt(ctx, spec, w, h, { labels: reveal });
   }
 }
 
-function shuffleChoices(answer, max) {
+function groupedChoices(spec, max) {
+  const { answer } = spec;
   const set = new Set([answer]);
-  const cands = [answer + 1, answer - 1, answer + 2, answer - 2, answer + 5, answer - 5, answer + 10, answer - 10];
+  const group = spec.groupSize || (['mixed', 'grid'].includes(spec.kind) ? 10 : 5);
+  const cands = [answer - group, answer + group, answer + 1, answer - 1, answer + 2, answer - 2];
   for (const c of cands) { if (c >= 0 && c <= max && set.size < 4) set.add(c); }
   for (let v = 0; v <= max && set.size < 4; v++) set.add(v);
   return [...set].sort((a, b) => a - b);
@@ -556,18 +579,17 @@ function picker() {
   main.innerHTML = `
     <span class="eyebrow">Allena il lampo</span>
     <h1>Scegli il tuo livello</h1>
-    <p class="lead">Scegli una fascia di numeri. Puoi anche cambiare il tempo per guardare.</p>
-    <details class="card timing-settings">
-      <summary>Modifica il tempo dei lampi</summary>
-      <h2 id="timing-title">Tempo per guardare</h2>
-      <label for="timing">Modalità</label>
+    <p class="lead">Scegli una fascia di numeri e quanto tempo vuoi per guardare.</p>
+    <section class="card timing-settings" aria-label="Tempo per guardare">
+      <label for="timing">Tempo per guardare</label>
       <select id="timing">
         <option value="standard" ${timing === 'standard' ? 'selected' : ''}>Standard: tempo breve</option>
         <option value="extended" ${timing === 'extended' ? 'selected' : ''}>Tempo esteso: il doppio</option>
         <option value="untimed" ${timing === 'untimed' ? 'selected' : ''}>Senza timer: decido io quando rispondere</option>
       </select>
-      <p class="credit">La scelta vale per i lampi e resta salvata solo su questo dispositivo.</p>
-    </details>
+      <p>Vuoi guardare con calma? Scegli «Senza timer» e dai il via alla risposta quando sei pronto.</p>
+      <p class="credit">La scelta vale per lampi e indovinelli e resta salvata su questo dispositivo.</p>
+    </section>
     <section class="grid courses" style="margin-top:16px">
       ${db.courses.map((c) => `
         <article class="card course" style="${vars(c.id)}">
@@ -683,7 +705,7 @@ function gioca(id, reviewOnly = false) {
   const ask = (spec) => {
     readyBtn.hidden = true;
     peek.classList.remove('hidden');
-    const opts = shuffleChoices(spec.answer, max);
+    const opts = groupedChoices(spec, max);
     choicesEl.innerHTML = opts.map((n) => `<button class="choice" data-n="${n}">${n}</button>`).join('');
     choicesEl.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (answered) return;
@@ -717,7 +739,7 @@ function gioca(id, reviewOnly = false) {
           feedback.innerHTML = `<strong>Sono ${spec.answer}.</strong> ${esc(explain(spec))}`;
         } else {
           feedback.className = 'feedback bad';
-          feedback.textContent = 'Non ancora: guarda di nuovo la struttura e riprova.';
+          feedback.textContent = `Riprova. ${spec.hint || 'Guarda quali gruppi sono interi e quali sono incompleti.'}`;
           hintBtn.hidden = false;
           choicesEl.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
         }
@@ -815,13 +837,15 @@ function indovinelli(id) {
       <article class="card riddle-card" id="riddle-card">
         <div class="riddle-progress"><span id="riddle-index"></span><div class="bar" role="progressbar" aria-label="Avanzamento degli indovinelli" aria-valuemin="1" aria-valuemax="${c.riddles.length}" aria-valuenow="1"><i id="riddle-progress"></i></div></div>
         <h2 class="eyebrow" id="riddle-label"></h2>
-        <p class="riddle" id="riddle-question"></p>
-        <div class="riddle-artifacts" id="riddle-artifacts" aria-label="Artefatti dell’indovinello"></div>
+         <p class="riddle" id="riddle-question"></p>
+         <div class="riddle-artifacts" id="riddle-artifacts" aria-label="Artefatti dell’indovinello"></div>
+         <p id="riddle-timing">Rileggi la domanda con parole tue e pensa a come rispondere.</p>
+         <button type="button" class="btn" id="riddle-ready" hidden>Sono pronto: mostra le risposte</button>
         <details class="visual-description">
           <summary>Leggi i dati del disegno</summary>
           <p id="riddle-visual-description"></p>
         </details>
-        <div class="choices" id="riddle-choices" role="group" aria-label="Scegli una risposta"></div>
+         <div class="choices" id="riddle-choices" role="group" aria-label="Scegli una risposta" hidden></div>
         <button class="btn ghost small" id="riddle-hint" hidden>Mostra un suggerimento</button>
         <p class="feedback" id="riddle-feedback" role="status" aria-live="polite"></p>
         <div class="riddle-controls">
@@ -845,9 +869,20 @@ function indovinelli(id) {
   const card = document.getElementById('riddle-card');
   const visualDescription = document.getElementById('riddle-visual-description');
   const hintButton = document.getElementById('riddle-hint');
+  const reflection = document.getElementById('riddle-timing');
+  const ready = document.getElementById('riddle-ready');
+  const timing = practiceTiming();
+  let countdown;
+  const showChoices = () => {
+    choices.hidden = false;
+    ready.hidden = true;
+    reflection.textContent = 'Scegli una risposta e spiega come l’hai trovata.';
+    choices.querySelector('button').focus({ preventScroll: true });
+  };
+  ready.addEventListener('click', showChoices);
   const visual = () => done ? c.riddles[i].visual : riddleInputs[id]?.[i];
   const resizeRiddle = () => {
-    drawRiddleVisuals(visual());
+    drawRiddleVisuals(visual(), done);
     visualDescription.textContent = describeRiddle(visual(), !done);
   };
 
@@ -864,11 +899,27 @@ function indovinelli(id) {
     feedback.className = 'feedback';
     feedback.textContent = '';
     hintButton.hidden = true;
+    clearInterval(countdown);
+    choices.hidden = true;
+    ready.hidden = timing !== 'untimed';
+    const think = 'Rileggi la domanda con parole tue e pensa a come rispondere.';
+    let remaining = timing === 'extended' ? 20 : 10;
+    reflection.textContent = timing === 'untimed' ? think : `${think} · ${remaining} s`;
+    if (timing !== 'untimed') {
+      countdown = setInterval(() => {
+        remaining -= 1;
+        reflection.textContent = remaining ? `${think} · ${remaining} s` : 'Quando sei pronto, mostra le risposte.';
+        if (!remaining) {
+          clearInterval(countdown);
+          ready.hidden = false;
+        }
+      }, 1000);
+    }
     choices.innerHTML = r.choices.map((n) =>
       `<button class="choice" data-n="${esc(n)}">${esc(n)}</button>`).join('');
     prev.disabled = i === 0;
     next.disabled = true;
-    next.textContent = i === c.riddles.length - 1 ? 'Fine' : 'Avanti →';
+    next.textContent = i === c.riddles.length - 1 ? 'Concludi' : 'Prossimo indovinello →';
     choices.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       if (done) return;
       const n = b.dataset.n;
@@ -906,7 +957,7 @@ function indovinelli(id) {
         if (!done) choices.querySelector('.choice:not(:disabled)')?.focus({ preventScroll: true });
       }
     }));
-    if (focusChoice) choices.querySelector('.choice')?.focus({ preventScroll: true });
+    if (focusChoice) question.focus({ preventScroll: true });
   };
 
   prev.addEventListener('click', () => { if (i > 0) { i--; show(true); } });
@@ -925,6 +976,7 @@ function indovinelli(id) {
     else {
       label.textContent = 'Percorso completato';
       question.textContent = 'Hai risolto tutti gli indovinelli.';
+      reflection.textContent = '';
       document.getElementById('riddle-artifacts').innerHTML = '';
       choices.innerHTML = '';
       feedback.className = 'feedback good';
@@ -935,6 +987,11 @@ function indovinelli(id) {
     }
   });
   window.addEventListener('resize', resizeRiddle);
+  question.tabIndex = -1;
+  stopRound = () => {
+    clearInterval(countdown);
+    window.removeEventListener('resize', resizeRiddle);
+  };
   show();
 }
 
@@ -949,7 +1006,8 @@ function clips(id) {
     const card = clipCardHtml(clip, clip.id);
     main.innerHTML = `<p><a class="crumb" href="#/clip">← Tutte le clip</a></p>
       <article class="card"><h1>${esc(clipQuestions[clip.id]?.title || clip.title)}</h1>${card.html}
-      <div class="actions"><a class="btn ghost" href="#/${section}/${esc(clip.video)}">${section === 'corso' ? 'Apri la lezione' : 'Apri l’eserciziario'}</a></div></article>
+      <div class="actions"><a class="btn ghost" href="#/${section}/${esc(clip.video)}">${section === 'corso' ? 'Apri la lezione' : 'Apri l’eserciziario'}</a>
+        <a class="btn ghost" href="#/materiali">Vedi anche i nuovi Materiali</a></div></article>
       <nav class="journey-nav" aria-label="Clip dell’archivio">
         ${list[index - 1] ? `<a class="btn ghost journey-arrow" href="#/clip/${esc(list[index - 1].id)}">← Indietro</a>` : ''}
         ${list[index + 1] ? `<a class="btn primary journey-next" href="#/clip/${esc(list[index + 1].id)}">Avanti →</a>` : ''}
@@ -958,13 +1016,18 @@ function clips(id) {
     return;
   }
   main.innerHTML = `
-    <h1>Clip: scegli un esercizio</h1>
-    <p class="lead">Guarda i dati, prenditi il tempo per pensare, poi segui la spiegazione.</p>
-    <p><a class="btn" href="#/materiali/verifica">Apri le clip e gli esercizi dei nuovi materiali</a></p>
-    <section class="grid clips" style="margin-top:14px">
+    <h1>Archivio delle clip</h1>
+    <section class="card material-feature">
+      <h2>Nuovi Materiali</h2>
+      <p>Trova clip, video ed esercizi su quantità, calcolo, tappa alla decina e bilancia.</p>
+      <a class="btn primary" href="#/materiali">Apri Materiali</a>
+    </section>
+    <h2 id="archive-clips">Clip dei percorsi</h2>
+    <p>Guarda i dati, prenditi il tempo per pensare, poi segui la spiegazione.</p>
+    <section class="grid clips" aria-labelledby="archive-clips">
       ${list.map((k) => `
         <article class="card clip">
-          <h2>${esc(clipQuestions[k.id]?.title || k.title)}</h2>
+          <h3>${esc(clipQuestions[k.id]?.title || k.title)}</h3>
           <p>${esc(clipQuestions[k.id]?.question || 'Guarda la clip e segui la spiegazione.')}</p>
           <p class="credit">${fmt(k.dur)} · ${esc(k.course || '')}</p>
           <div class="actions"><a class="btn small" href="#/clip/${esc(k.id)}">Guarda la clip</a></div>
@@ -975,36 +1038,20 @@ function clips(id) {
 function info() {
   main.innerHTML = `
     <span class="eyebrow">Info</span>
-    <h1>Da dove comincio?</h1>
-    <p class="lead">Scegli un argomento, allenati con un gioco o torna a un video per ripassare.</p>
-    <div class="actions"><a class="btn primary" href="#/">Percorsi</a><a class="btn ghost" href="#/gioca">Giochi</a><a class="btn ghost" href="#/clip">Clip per il ripasso</a></div>
+    <h1>Informazioni sull’app</h1>
     <div class="grid info-grid" style="margin-top:12px">
       <section class="card">
-        <h2>Il metodo</h2>
-        <p>Quattro lezioni da dieci minuti: 0–20 in Classe Prima; 0–50, 0–100 e il calcolo flessibile in Classe Seconda.
-          Ogni lezione ha sei moduli: una situazione concreta, un mediatore fisico, i mediatori
-          analogici (collane, cubetti, griglie) e i fatti matematici.</p>
-        <p>Il divieto è uno solo: contare le perline una per una. Si leggono le strutture:
-          cinquine, decine, mezze decine, tappe al dieci.</p>
-      </section>
-      <section class="card">
-        <h2>I giochi</h2>
-        <p><strong>Allena il lampo</strong>: scegli il tempo standard, il doppio o nessun timer.
-          Se sbagli, puoi chiedere un suggerimento. Una descrizione accessibile dei disegni è disponibile su richiesta.</p>
+        <h2>Come si usa</h2>
+        <p>Segui un percorso passo per passo o scegli un video, una clip o un esercizio in Materiali.</p>
+        <p>Per riconoscere una quantità, guarda i gruppi: per esempio cinque perline insieme o una fila completa da dieci.</p>
+        <p><strong>Allena il lampo</strong>: scegli il tempo standard, il doppio o nessun timer. Puoi chiedere un aiuto o una descrizione del disegno.</p>
         <p><strong>Indovinelli</strong>: le stesse domande della sfida finale dei video.</p>
         <p>I punteggi e il ripasso per abilità restano nel browser di questo dispositivo. Il ripasso è facoltativo.</p>
+        <div class="actions"><a class="btn primary" href="#/">Percorsi</a><a class="btn ghost" href="#/gioca">Giochi</a><a class="btn ghost" href="#/materiali">Materiali</a></div>
       </section>
       <section class="card">
-        <h2>Offline e installazione</h2>
-        <p><strong>Nel sito:</strong> pagine e giochi possono funzionare offline dopo il primo caricamento.
-          Le lezioni, gli eserciziari e le clip richiedono internet; non si scaricano da soli.</p>
-        <p><strong>Nelle app desktop e Android:</strong> il pacchetto include le quattro lezioni e le clip.
-          Gli eserciziari video restano online.</p>
-        <p class="credit">Per installare il sito, scegli «Installa app» o «Aggiungi alla schermata Home».
-          Il browser può conservare file temporanei, ma non garantiamo che restino disponibili offline.</p>
-      </section>
-      <section class="card">
-        <h2>App per computer</h2>
+        <h2>Installazione</h2>
+        <p>Nel browser cerca «Installa app» o «Aggiungi alla schermata Home». Puoi anche scaricare il pacchetto qui sotto.</p>
         <p>Scarica l’installer per il tuo sistema. L’APK Android è già firmato e si installa dal dispositivo. Windows installa automaticamente le nuove versioni; su macOS l’app segnala gli aggiornamenti e apre il DMG da installare manualmente.</p>
         <div class="actions">
           <a class="btn primary" href="https://github.com/MaestroLivio/subitizing/releases/latest/download/Colpo-dOcchio-Android.apk">Android · APK firmato</a>
@@ -1019,6 +1066,11 @@ function info() {
         <p class="credit">macOS: app per Apple Silicon, firmata ad hoc ma non verificata da Apple.
           Se viene bloccata, autorizzala in Impostazioni di Sistema → Privacy e Sicurezza → Apri comunque.
           Windows: l’installer non è firmato e SmartScreen può mostrare un avviso.</p>
+      </section>
+      <section class="card">
+        <h2>Offline</h2>
+        <p><strong>Nel sito:</strong> pagine e giochi possono funzionare offline dopo il primo caricamento. Per i video completi serve internet. Le clip non si scaricano da sole.</p>
+        <p><strong>Nelle app per computer e Android:</strong> trovi le quattro lezioni originali, le clip e gli allenamenti. Gli eserciziari video e i tre video di Materiali si guardano online.</p>
       </section>
       <section class="card">
         <h2>Crediti</h2>

@@ -54,6 +54,10 @@ img, svg, canvas, video { max-width: 100%; }
 .materiali { --accent: #00635d; --btn: #00635d; --on-accent: #fff; --deep: #00524d; }
 .materiali h1 { margin: .25rem 0 .45rem; }
 .materiali [hidden] { display: none; }
+.riddle-card [hidden], .journey-screen [hidden] { display: none; }
+.material-manipulation label > input[type="text"] { display: block; width: min(100%, 36rem); margin: .35rem 0 .65rem; }
+.study-note { display: grid; gap: .35rem; max-width: 42rem; }
+.study-note textarea { font: inherit; padding: .5rem; border: 1px solid var(--line-2); border-radius: .5rem; }
 .material-feature { margin-top: 1rem; }
 .material-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 .material-filters label, .material-answer > label { display: grid; gap: .35rem; font-weight: 700; }
@@ -345,8 +349,15 @@ p { margin: 0 0 12px; }
 .play-line-graphic .backward-jump path { stroke: #6D28D9; stroke-dasharray: 4 2; }
 .play-line-graphic marker path, .line-current { fill: #263650; }
 .line-goal { fill: none; stroke: #15803D; stroke-width: 2; }
-.line-controls, .extra-paths { display: flex; flex-wrap: wrap; gap: 6px; }
-.line-controls .btn, .extra-paths .btn { min-height: 44px; }
+.line-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.line-controls .btn { min-height: 44px; }
+.extra-paths { display: grid; gap: .45rem; padding-left: 1.35rem; }
+.extra-paths p { margin: .15rem 0; }
+.courses.home-choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  margin: 0 0 1.2rem;
+}
+.home-choices h2 { margin-top: 0; }
 .line-controls button[aria-pressed="true"] { border-color: #0369A1; background: #E0F2FE; }
 .line-status, .play-feedback, .first-trail { font-weight: 700; }
 .jump-history { margin: 6px 0; }
