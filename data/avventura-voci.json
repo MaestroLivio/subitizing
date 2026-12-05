@@ -1,0 +1,1061 @@
+{
+  "version": 1,
+  "lines": {
+    "scene-foresta-0-start": {
+      "text": "Il vento ha sparso i collegamenti dell’Atlante. I nidi sono al sicuro, ma le lucciole non trovano più il sentiero.",
+      "voice": "58f5ec68",
+      "hash": "c142fd7778e3bdf11ca906e21804a543b4cac5bbbe49209ea480af2f547fb88a",
+      "duration": 7.0535,
+      "file": "assets/voci/scene-foresta-0-start.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-0-end": {
+      "text": "Una piuma luminosa! La portiamo con noi: forse ci mostrerà chi è passato di qui.",
+      "voice": "180a4065",
+      "hash": "9b6fa5077b3a7a129b5d0a60adb1865d17658db7f34bb20d7e081d035b561816",
+      "duration": 4.832542,
+      "file": "assets/voci/scene-foresta-0-end.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-1-start": {
+      "text": "Il piccolo drago guarda due nidi diversi. Olmo dice che una quantità può avere più di una forma.",
+      "voice": "180a4065",
+      "hash": "51d605773d25ba2a9e80baeb27e8eba240f9921ae68d96fc5611fe6e8899a0dd",
+      "duration": 5.893875,
+      "file": "assets/voci/scene-foresta-1-start.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-1-end": {
+      "text": "Ora si fida di noi. Anche un gruppo disposto in un altro modo può raccontare la stessa quantità.",
+      "voice": "58f5ec68",
+      "hash": "0562f3483ebdf932b1489b6e6d9afe60713c64d92b28189b4186aa5765395475",
+      "duration": 6.127875,
+      "file": "assets/voci/scene-foresta-1-end.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-2-start": {
+      "text": "Sotto il muschio c’è un lucernario. Qualcuno ha cercato di far passare la luce fra le radici.",
+      "voice": "58f5ec68",
+      "hash": "a31fed5e95e23aa83f9b83f42f23a729aefc67aed63f1ccd2015e579bab2a4e1",
+      "duration": 5.899417,
+      "file": "assets/voci/scene-foresta-2-start.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-2-end": {
+      "text": "Non sembra un furto. Chi ha aperto questa finestra voleva aiutare qualcuno.",
+      "voice": "180a4065",
+      "hash": "176534081dabdf3298d737d8014b9800fb73f9da435a55a6dd307c673b28b738",
+      "duration": 4.876167,
+      "file": "assets/voci/scene-foresta-2-end.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-3-start": {
+      "text": "L’albero-lanterna aspetta il nostro progetto. Prepariamo il carico e registriamo i passaggi.",
+      "voice": "180a4065",
+      "hash": "59cc4424cca7478a4199e77d60b0f16de2d948a6246a34eefa397097eb180b80",
+      "duration": 5.714875,
+      "file": "assets/voci/scene-foresta-3-start.mp3",
+      "reviewed": false
+    },
+    "scene-foresta-3-end": {
+      "text": "La luce arriva alla Piazza. Il tram è fermo: Bit avrà bisogno di noi.",
+      "voice": "58f5ec68",
+      "hash": "5df733ef91b44b6ff5f9fe839b6ad2cb639d73712f53cb5fa115338d8461b99d",
+      "duration": 4.330167,
+      "file": "assets/voci/scene-foresta-3-end.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-0-start": {
+      "text": "Ho cristalli, cofanetti e lampioni spenti. Il vento ha mescolato i carichi, ma non ha portato via nulla.",
+      "voice": "73b3fbed",
+      "hash": "f3a608ec0e328b1b0e49266de1141c415886341ea3a2b009651978b761c8c48e",
+      "duration": 6.466,
+      "file": "assets/voci/scene-piazza-0-start.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-0-end": {
+      "text": "Allora possiamo ricostruire i gruppi. Le cose possono cambiare posto senza cambiare quantità.",
+      "voice": "180a4065",
+      "hash": "143f246a650cd6766dcff2a8b021e2a5df569de8ac9ca893b6992bddc2e02d91",
+      "duration": 5.878083,
+      "file": "assets/voci/scene-piazza-0-end.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-1-start": {
+      "text": "Il tram aspetta. Ho trovato una traccia di vento sul finestrino: va verso il fiume.",
+      "voice": "73b3fbed",
+      "hash": "60c3f3b84f642ed8c64194cf0c9e29cc32d2c3b42263ac86080020cbc3d39c10",
+      "duration": 5.296042,
+      "file": "assets/voci/scene-piazza-1-start.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-1-end": {
+      "text": "Una lucciola disegnata sulla polvere! Forse il vento sta cercando proprio lei.",
+      "voice": "180a4065",
+      "hash": "dd346bf433c6e6878f7798987dfcec933f0048bae26ed02fc5b4d3cbae59c368",
+      "duration": 4.960667,
+      "file": "assets/voci/scene-piazza-1-end.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-2-start": {
+      "text": "Questo pannello può proiettare un’immagine dalla torre. Prima dobbiamo organizzare i carichi.",
+      "voice": "73b3fbed",
+      "hash": "3b66a7b344850071b33b66b01db25e89b5788ae0858eaeb70b23732fb20c32e5",
+      "duration": 6.1965,
+      "file": "assets/voci/scene-piazza-2-start.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-2-end": {
+      "text": "Si vede una piccola luce sull’altra riva. Non è il vento a essere perduto: è una lucciola.",
+      "voice": "180a4065",
+      "hash": "062ef5e22a690b3aa20ea7b06d8a0fff41f87f93bf668a09e81ac0b9e12fd012",
+      "duration": 4.960125,
+      "file": "assets/voci/scene-piazza-2-end.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-3-start": {
+      "text": "La torre può collegare le due rive. Prepariamo il segnale con il nostro laboratorio.",
+      "voice": "180a4065",
+      "hash": "9cb007ab540bb7e3d9ef5c8a87cde945ca9931d5a416a89939ad83a80e9db603",
+      "duration": 5.172875,
+      "file": "assets/voci/scene-piazza-3-start.mp3",
+      "reviewed": false
+    },
+    "scene-piazza-3-end": {
+      "text": "Ho visto il vento spostare una tavola. Sembrava costruire qualcosa, non distruggerlo.",
+      "voice": "73b3fbed",
+      "hash": "5af6a4492d9c487a736e830573a70da5c5eac84e2934dddd02b3fab696b86d1e",
+      "duration": 5.418917,
+      "file": "assets/voci/scene-piazza-3-end.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-0-start": {
+      "text": "Vorrei saltare fino all’altra riva, ma questo ponte ha bisogno di tappe. Costruiamo prima il nostro progetto.",
+      "voice": "4505a6dd",
+      "hash": "5894f91b9d55a4ca3e500b77d3467b9fbb803562d9945cdb1001351633dac826",
+      "duration": 6.914667,
+      "file": "assets/voci/scene-ponti-0-start.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-0-end": {
+      "text": "La tavola spostata dal vento protegge un nido dall’acqua. Forse ci siamo sbagliati su di lui.",
+      "voice": "180a4065",
+      "hash": "d21099c52629621da21079cb377aae0b31c7628cbff3f1cb8426138a696cc7d0",
+      "duration": 5.636333,
+      "file": "assets/voci/scene-ponti-0-end.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-1-start": {
+      "text": "Il fiume divide i sentieri. Possiamo fare una sosta e continuare senza perdere i nostri gruppi.",
+      "voice": "4505a6dd",
+      "hash": "17b280108a4e0e54b5573a437a787177aa3708acb3759093ed0f4cb0f2791ca9",
+      "duration": 6.247333,
+      "file": "assets/voci/scene-ponti-1-start.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-1-end": {
+      "text": "Il vento ci indica una pietra asciutta. Possiamo ascoltarlo invece di inseguirlo.",
+      "voice": "180a4065",
+      "hash": "8a5b81efa704ee478dc93305fb474505d422444f5b525cd5c7ba4b595091b278",
+      "duration": 5.235458,
+      "file": "assets/voci/scene-ponti-1-end.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-2-start": {
+      "text": "Una porta protegge il vecchio passaggio. Il progetto è bagnato: ricostruiamolo con gli oggetti.",
+      "voice": "180a4065",
+      "hash": "f096a90802fb6ec265990ec093200af329c513ef1120921968dc04726b739650",
+      "duration": 5.59425,
+      "file": "assets/voci/scene-ponti-2-start.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-2-end": {
+      "text": "Io non volevo spegnere niente. Cercavo una strada per lei, la piccola lucciola.",
+      "voice": "be742360",
+      "hash": "d134535437cc2acf275f979cf8b55153bbb7fbd01f2e878055c8516a4218b077",
+      "duration": 4.658583,
+      "file": "assets/voci/scene-ponti-2-end.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-3-start": {
+      "text": "Costruiamo il ponte insieme. Ci possono essere strade diverse per arrivare nello stesso luogo.",
+      "voice": "4505a6dd",
+      "hash": "f4c2fc2dd619f2a46f8f58fdda06ae849108177a9b4e5e8b7a4155aae10acd47",
+      "duration": 6.141083,
+      "file": "assets/voci/scene-ponti-3-start.mp3",
+      "reviewed": false
+    },
+    "scene-ponti-3-end": {
+      "text": "Grazie. La macchina di Zefiro mi ha trascinato qui. Non sapevo come farmi capire.",
+      "voice": "be742360",
+      "hash": "79cdbfcfaf74d798afcea07073b4ee509643c2f1266d1b95a60c470a0fd24613",
+      "duration": 5.285292,
+      "file": "assets/voci/scene-ponti-3-end.mp3",
+      "reviewed": false
+    },
+    "scene-officina-0-start": {
+      "text": "I componenti ci sono tutti. Devo capire come sono stati spostati, senza perderne nessuno.",
+      "voice": "1bb460c7",
+      "hash": "516d434e61ab6e8f7e13e07a4d3299244dae6e0686b73c9906c4cf846cd58579",
+      "duration": 5.473583,
+      "file": "assets/voci/scene-officina-0-start.mp3",
+      "reviewed": false
+    },
+    "scene-officina-0-end": {
+      "text": "Sul disegno c’è il nome di Zefiro. La macchina doveva illuminare i sentieri lontani.",
+      "voice": "180a4065",
+      "hash": "8a9ac112aa5f49a57b5457d3fff21f8fe56293bcf8403c05ea7a4e6281c5ea6f",
+      "duration": 5.197667,
+      "file": "assets/voci/scene-officina-0-end.mp3",
+      "reviewed": false
+    },
+    "scene-officina-1-start": {
+      "text": "Il carrello è andato oltre il deposito. Possiamo tornare indietro e correggere il percorso.",
+      "voice": "1bb460c7",
+      "hash": "ecf9131f839be3780a95ca4bcaffc49c1d16c104620e6524022bef1fb9827101",
+      "duration": 6.088,
+      "file": "assets/voci/scene-officina-1-start.mp3",
+      "reviewed": false
+    },
+    "scene-officina-1-end": {
+      "text": "Anch’io ho sbagliato una regolazione. Posso controllarla e cambiarla, proprio come facciamo sul banco.",
+      "voice": "1bb460c7",
+      "hash": "1f2236b1743582504681b5338760c415d8bc5281f01572b7ea7a16f0a0c2e7c5",
+      "duration": 6.846625,
+      "file": "assets/voci/scene-officina-1-end.mp3",
+      "reviewed": false
+    },
+    "scene-officina-2-start": {
+      "text": "Io avevo preparato una sola strada. Fiamma ne ha immaginata un’altra. Confrontiamole.",
+      "voice": "73b3fbed",
+      "hash": "85a10a507122cb5d9a8138356246ece6bd7cb85a9cc517e92968487d61932414",
+      "duration": 5.178333,
+      "file": "assets/voci/scene-officina-2-start.mp3",
+      "reviewed": false
+    },
+    "scene-officina-2-end": {
+      "text": "Due percorsi possono essere validi. Il registro ci aiuta a capire che cosa abbiamo fatto.",
+      "voice": "180a4065",
+      "hash": "560efd56c4dd2e98aba70a6e80df994c848c57c88ae3cf60b321887fc714aa33",
+      "duration": 5.6155,
+      "file": "assets/voci/scene-officina-2-end.mp3",
+      "reviewed": false
+    },
+    "scene-officina-3-start": {
+      "text": "Adesso so perché Soffio era spaventato. Ripariamo la macchina senza rinchiuderlo di nuovo.",
+      "voice": "1bb460c7",
+      "hash": "19b3f4d138b0784d64e233e32b94200eea7ad8df9686ca19b51724fab40e35ae",
+      "duration": 6.052458,
+      "file": "assets/voci/scene-officina-3-start.mp3",
+      "reviewed": false
+    },
+    "scene-officina-3-end": {
+      "text": "Posso portarvi al porto. Da lì vedremo il sentiero della lucciola.",
+      "voice": "be742360",
+      "hash": "d63f7074ceb563c59aa8281c6502fecf41cfb39d8f40e4c918239f1f1af1abe8",
+      "duration": 4.024333,
+      "file": "assets/voci/scene-officina-3-end.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-0-start": {
+      "text": "Gli abitanti vogliono aiutarci. Al banco servono cambi che conservino il valore, non soltanto tanti pezzi.",
+      "voice": "3cfc7322",
+      "hash": "c89fd5d91b0c12a5e2c51f191e68096afbbb1552cdcb41d11af7d5a5addeff94",
+      "duration": 7.0475,
+      "file": "assets/voci/scene-mercato-0-start.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-0-end": {
+      "text": "Tutti hanno portato qualcosa per il viaggio. Non siamo più soli.",
+      "voice": "180a4065",
+      "hash": "d0629cb7c6a23d76bbf2e1a57b9e74c32a3643f04e0755b04eea10225a11b0f2",
+      "duration": 3.9505,
+      "file": "assets/voci/scene-mercato-0-end.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-1-start": {
+      "text": "Un biglietto, un pagamento e il resto: teniamoli distinti sul tavolo e scriviamo il conto.",
+      "voice": "3cfc7322",
+      "hash": "8a35a218cc607bb899429edf938f38f4552c663270d1825152a4bf40bca79488",
+      "duration": 5.883292,
+      "file": "assets/voci/scene-mercato-1-start.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-1-end": {
+      "text": "La lucciola aspetta oltre il molo. Di notte guarda i fari, ma nessuno punta verso casa sua.",
+      "voice": "be742360",
+      "hash": "1c1dc6e0e6a94ba1d2974c92b33d043ffa92495f6be097261639bd7cdcfd5166",
+      "duration": 5.479458,
+      "file": "assets/voci/scene-mercato-1-end.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-2-start": {
+      "text": "La ricevuta racconterà che cosa abbiamo preparato. Possiamo controllare i nostri passaggi.",
+      "voice": "180a4065",
+      "hash": "a254fdbf92bb5e727c7cc4f6f892b1ec7bf1f59306707bd4b0d8701a4fc82700",
+      "duration": 6.035458,
+      "file": "assets/voci/scene-mercato-2-start.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-2-end": {
+      "text": "Il battello è pronto. Il vostro progetto resterà nel diario per il prossimo viaggio.",
+      "voice": "3cfc7322",
+      "hash": "bc5211370631354bc0b847f885a2b8558ba98396d5cb0bd401ded679b1e79bea",
+      "duration": 5.518667,
+      "file": "assets/voci/scene-mercato-2-end.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-3-start": {
+      "text": "Prepariamo l’ultimo carico. C’è posto anche per Soffio: non ha bisogno di un biglietto di vento.",
+      "voice": "3cfc7322",
+      "hash": "936d8b7e0be6f92fc490e732df1e2046f1e40592515de939fc6144629baf2393",
+      "duration": 6.209792,
+      "file": "assets/voci/scene-mercato-3-start.mp3",
+      "reviewed": false
+    },
+    "scene-mercato-3-end": {
+      "text": "Dall’acqua si vede una città con due piatti enormi. Pico sta aspettando la lanterna.",
+      "voice": "180a4065",
+      "hash": "8d497315a1512a8cd9fdad003ffdf8191561b634671736afc2f2b836096f795a",
+      "duration": 5.119208,
+      "file": "assets/voci/scene-mercato-3-end.mp3",
+      "reviewed": false
+    },
+    "scene-misure-0-start": {
+      "text": "La lanterna viaggerà sul montacarichi. Prima impariamo a comporre e confrontare le masse.",
+      "voice": "57f9a4e6",
+      "hash": "14406c559d12405e6db7eb4957921a8165191ad33626ec8195bd7d5b62d72717",
+      "duration": 5.738792,
+      "file": "assets/voci/scene-misure-0-start.mp3",
+      "reviewed": false
+    },
+    "scene-misure-0-end": {
+      "text": "I piatti ci raccontano ciò che succede. Possiamo provare ancora, anche dopo aver trovato l’equilibrio.",
+      "voice": "180a4065",
+      "hash": "d32867ca1f1cd415d7e9fc0dbff75450c8cccbef60d3d9d044af77b0e37fe8c4",
+      "duration": 6.655,
+      "file": "assets/voci/scene-misure-0-end.mp3",
+      "reviewed": false
+    },
+    "scene-misure-1-start": {
+      "text": "I pesetti possono essere riuniti in modi diversi. Il loro valore non cambia quando li spostiamo.",
+      "voice": "57f9a4e6",
+      "hash": "abe9d49af7df1c6d375ffdfda3c070137648863176d268b58ba964549a7052de",
+      "duration": 5.924875,
+      "file": "assets/voci/scene-misure-1-start.mp3",
+      "reviewed": false
+    },
+    "scene-misure-1-end": {
+      "text": "La piccola luce è proprio là, dietro il monte. Non la lasceremo fuori dalla mappa.",
+      "voice": "be742360",
+      "hash": "34856b7e6df765b9d1ae0dac4e0c7c4dc430e7d0538095a2adfc8840da9c62e1",
+      "duration": 5.110708,
+      "file": "assets/voci/scene-misure-1-end.mp3",
+      "reviewed": false
+    },
+    "scene-misure-2-start": {
+      "text": "Il carico va preparato con cura. Scegli tu i pesetti e lascia che il registro racconti il progetto.",
+      "voice": "57f9a4e6",
+      "hash": "15519032fc0a02f330fb1384ced7538b89666729a1d4ade4f94db0fad996e9a9",
+      "duration": 6.234208,
+      "file": "assets/voci/scene-misure-2-start.mp3",
+      "reviewed": false
+    },
+    "scene-misure-2-end": {
+      "text": "Non dobbiamo essere veloci. Dobbiamo capire come far viaggiare la luce.",
+      "voice": "180a4065",
+      "hash": "8d1c52ae2da3eb9fe64f0504f9e694ad68f585c92d27977a2189a2686cee44a6",
+      "duration": 4.356833,
+      "file": "assets/voci/scene-misure-2-end.mp3",
+      "reviewed": false
+    },
+    "scene-misure-3-start": {
+      "text": "Volevo allargare l’Atlante, ma non avevo ascoltato Soffio. Questa volta costruiamo il collegamento insieme.",
+      "voice": "6c1be859",
+      "hash": "f9b9d85432c314a22954cd8bed3e6111af2f6c51fd213092c3d01733d5fd50be",
+      "duration": 6.909542,
+      "file": "assets/voci/scene-misure-3-start.mp3",
+      "reviewed": false
+    },
+    "scene-misure-3-end": {
+      "text": "La lucciola vede casa! L’Atlante non è finito: adesso sappiamo come fare spazio a un nuovo sentiero.",
+      "voice": "be742360",
+      "hash": "4f78539ffd806c350cb760bac49876161df524f110215e30304e025ccf579456",
+      "duration": 6.104583,
+      "file": "assets/voci/scene-misure-3-end.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-0": {
+      "text": "Olmo custodisce 5 uova arancioni. Milo porta 3 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "e174fe50bd0180777a85c95572b2951c1eef01a9662d53e81e7331fa3e876f71",
+      "duration": 7.944979,
+      "file": "assets/voci/problem-foresta-0.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-1": {
+      "text": "Olmo custodisce 5 uova arancioni. Milo porta 4 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "2bdf8e97c44c51797b872babd6b8276cd9bb7f642b95a6ebb722ef91b64eac26",
+      "duration": 8.186583,
+      "file": "assets/voci/problem-foresta-1.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-2": {
+      "text": "Olmo custodisce 6 uova arancioni. Milo porta 3 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "86249aefe87eb90929a1160be3e4a3470b09736597a7ea34eb8cdc1637f5f963",
+      "duration": 7.571667,
+      "file": "assets/voci/problem-foresta-2.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-3": {
+      "text": "Olmo custodisce 7 uova arancioni. Milo porta 5 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "a782b8dad643d7cf065d5342957ccea42a1aa2aebd91354441b6ff2b2137fa28",
+      "duration": 8.080375,
+      "file": "assets/voci/problem-foresta-3.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-4": {
+      "text": "Olmo custodisce 8 uova arancioni. Milo porta 5 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "de0413bb14a39d121e0ab8f411f72100a5e09a91f9eb2a345828894c922585b0",
+      "duration": 8.079,
+      "file": "assets/voci/problem-foresta-4.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-5": {
+      "text": "Olmo custodisce 9 uova arancioni. Milo porta 6 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "c8d22f035347d0112f6a37909555fc9c9da1d353742db4d1117bf86f4b3bebad",
+      "duration": 7.867125,
+      "file": "assets/voci/problem-foresta-5.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-6": {
+      "text": "Olmo custodisce 7 uova arancioni. Milo porta 8 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "f9051483b46ff3296d0f9b7d023803160835e4d97d4aba1462f7c5126177c8fd",
+      "duration": 8.023917,
+      "file": "assets/voci/problem-foresta-6.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-7": {
+      "text": "Olmo custodisce 8 uova arancioni. Milo porta 7 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "bacfebe4037a4a1c93a39bdffa8dd1e1f9a394368acd8d15d371d21dbd5bb6b7",
+      "duration": 8.036292,
+      "file": "assets/voci/problem-foresta-7.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-8": {
+      "text": "Olmo custodisce 9 uova arancioni. Milo porta 8 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "a27dbb4c620d90623e00bf8dfdeac083fdb40e4097d9bb00e931c3dd463b8aa6",
+      "duration": 7.893917,
+      "file": "assets/voci/problem-foresta-8.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-9": {
+      "text": "Olmo custodisce 6 uova arancioni. Milo porta 9 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "ad7257ccc8b43dc50315886e2b651b32a0dde754f215a81ff7d6993b8b4018e8",
+      "duration": 7.850792,
+      "file": "assets/voci/problem-foresta-9.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-10": {
+      "text": "Olmo custodisce 8 uova arancioni. Milo porta 6 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "75a6c0c333d0fd5b32cbee83336fab9be1e81778fd02a0e692ea238037e131bf",
+      "duration": 7.86,
+      "file": "assets/voci/problem-foresta-10.mp3",
+      "reviewed": false
+    },
+    "problem-foresta-11": {
+      "text": "Olmo custodisce 9 uova arancioni. Milo porta 7 uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?",
+      "voice": "58f5ec68",
+      "hash": "f5ab24155b3a4838e6013b0e19715bd7d4ed210f98a45c8fe9207992217f7cac",
+      "duration": 8.052542,
+      "file": "assets/voci/problem-foresta-11.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-0": {
+      "text": "Il tram di Bit trasporta 12 cristalli arancioni. Al deposito arrivano 4 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "ba2f39562efe35642802eac1038036e62354f0dc62a776ec19f31c21ca9fed28",
+      "duration": 9.882083,
+      "file": "assets/voci/problem-piazza-0.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-1": {
+      "text": "Il tram di Bit trasporta 21 cristalli arancioni. Al deposito arrivano 6 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "9fc95f6a14f2de05988d5c4c129f3f05ad8584c90114d2f7caf5723bb8c5b387",
+      "duration": 9.726583,
+      "file": "assets/voci/problem-piazza-1.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-2": {
+      "text": "Il tram di Bit trasporta 32 cristalli arancioni. Al deposito arrivano 5 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "223cbb28b6e04061c8ac490c92d20ad90e8413c3cf2c6a058f881c8949ae279b",
+      "duration": 9.269042,
+      "file": "assets/voci/problem-piazza-2.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-3": {
+      "text": "Il tram di Bit trasporta 18 cristalli arancioni. Al deposito arrivano 7 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "6fc1535b42da972beb4a3e27ef5f4fa045932d6e39875b4c5235a9d32883cd4f",
+      "duration": 9.22925,
+      "file": "assets/voci/problem-piazza-3.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-4": {
+      "text": "Il tram di Bit trasporta 26 cristalli arancioni. Al deposito arrivano 8 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "8e26b679162eb1345a2ca5d24e645017924bb4767545ad2afd90c4dc6bca7c59",
+      "duration": 9.817708,
+      "file": "assets/voci/problem-piazza-4.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-5": {
+      "text": "Il tram di Bit trasporta 37 cristalli arancioni. Al deposito arrivano 6 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "ae24b30e07048fdb945268525234dd974275b345aaf7245dc7dc1d3f21466617",
+      "duration": 9.934208,
+      "file": "assets/voci/problem-piazza-5.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-6": {
+      "text": "Il tram di Bit trasporta 28 cristalli arancioni. Al deposito arrivano 16 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "ed829b7c0a0dc51667238c80059c953e95c4fb2f61d9806e478c3cfb7fb5d9c1",
+      "duration": 9.979417,
+      "file": "assets/voci/problem-piazza-6.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-7": {
+      "text": "Il tram di Bit trasporta 36 cristalli arancioni. Al deposito arrivano 17 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "5a3c0a9482d699a3a803e91340e4e483a96cc60cb239abfe216d3c2918b12b66",
+      "duration": 10.4715,
+      "file": "assets/voci/problem-piazza-7.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-8": {
+      "text": "Il tram di Bit trasporta 47 cristalli arancioni. Al deposito arrivano 15 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "862b4c218d2758a14bab1c92df457e638948f4ce2085ccff67845f4b6c7d7810",
+      "duration": 9.770625,
+      "file": "assets/voci/problem-piazza-8.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-9": {
+      "text": "Il tram di Bit trasporta 38 cristalli arancioni. Al deposito arrivano 24 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "d354a9beff3d226a85e5d7cad9fdbc71402a4e04f5fb2e38d9b13b63c20286ff",
+      "duration": 9.763875,
+      "file": "assets/voci/problem-piazza-9.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-10": {
+      "text": "Il tram di Bit trasporta 46 cristalli arancioni. Al deposito arrivano 28 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "8816ede2e1abd855a50c3f7020e2dd9a8dfec77a0c1fcf570b5c2a910a7f3f9e",
+      "duration": 9.786083,
+      "file": "assets/voci/problem-piazza-10.mp3",
+      "reviewed": false
+    },
+    "problem-piazza-11": {
+      "text": "Il tram di Bit trasporta 57 cristalli arancioni. Al deposito arrivano 26 cristalli blu. Prepara il carico riunito. Quanti cristalli partono?",
+      "voice": "73b3fbed",
+      "hash": "78f5517241653f81cd1a4144fd223163d9a5ab47a3ae926104a8748e55446998",
+      "duration": 10.154708,
+      "file": "assets/voci/problem-piazza-11.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-0": {
+      "text": "Fiamma ha 8 pietre arancioni e riceve 5 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "c1d48b6ac9941d0800d0187fafd60d3d4a7ae418414dcc7a44678ac849c486ef",
+      "duration": 8.866708,
+      "file": "assets/voci/problem-ponti-0.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-1": {
+      "text": "Fiamma ha 7 pietre arancioni e riceve 6 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "e400d4cd07e83b2cccf55d824d360ad80d6eb6db1a534241e15d8061d1e9c068",
+      "duration": 7.918667,
+      "file": "assets/voci/problem-ponti-1.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-2": {
+      "text": "Fiamma ha 9 pietre arancioni e riceve 4 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "d6c15e57fc16b725eb7104e5b5f00b040d8b6dac1a202f99d40ae5ead5726b99",
+      "duration": 8.275708,
+      "file": "assets/voci/problem-ponti-2.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-3": {
+      "text": "Fiamma ha 18 pietre arancioni e riceve 7 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "d48ac191ba917a5f7787ee41459d36c300a712358ba973e233cb565807c3bb90",
+      "duration": 9.123708,
+      "file": "assets/voci/problem-ponti-3.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-4": {
+      "text": "Fiamma ha 27 pietre arancioni e riceve 8 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "e314ce51b419dae71cf40a52276ae5010a22ec7d7908cbb6f996dd4bc0d7881a",
+      "duration": 9.240979,
+      "file": "assets/voci/problem-ponti-4.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-5": {
+      "text": "Fiamma ha 36 pietre arancioni e riceve 9 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "67371ea7131ffb6fc145b2efd555666004884105accab0beb6a7b43ab25a45cb",
+      "duration": 9.195333,
+      "file": "assets/voci/problem-ponti-5.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-6": {
+      "text": "Fiamma ha 28 pietre arancioni e riceve 17 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "87b8e1c47857e2b20e7819968491b1a23eb5193d72d1c0054bb63044d7188ef8",
+      "duration": 9.637042,
+      "file": "assets/voci/problem-ponti-6.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-7": {
+      "text": "Fiamma ha 37 pietre arancioni e riceve 18 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "703f3f6f37c4aca7f0fff1cf04316a17f34e896d4b557c06a76395b0e6a5fc95",
+      "duration": 9.639375,
+      "file": "assets/voci/problem-ponti-7.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-8": {
+      "text": "Fiamma ha 46 pietre arancioni e riceve 19 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "4e32da417281657e0c63ede4d53e34b06a828378cf7e0b2d6ef364e393f47080",
+      "duration": 9.800083,
+      "file": "assets/voci/problem-ponti-8.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-9": {
+      "text": "Fiamma ha 48 pietre arancioni e riceve 27 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "d13e40ba320991ad56a8589d88769d21e78257950771680d565ed22ce2366085",
+      "duration": 9.808917,
+      "file": "assets/voci/problem-ponti-9.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-10": {
+      "text": "Fiamma ha 56 pietre arancioni e riceve 28 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "e1919a372d4923edec94fe6bdeea788907b2d398d32e36ddc770465462a7122b",
+      "duration": 9.709958,
+      "file": "assets/voci/problem-ponti-10.mp3",
+      "reviewed": false
+    },
+    "problem-ponti-11": {
+      "text": "Fiamma ha 67 pietre arancioni e riceve 25 pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?",
+      "voice": "4505a6dd",
+      "hash": "7ae4e6b17d54db809e8792a528a6eaee75b2ecc15fc18945730e0121cefc20a0",
+      "duration": 9.961333,
+      "file": "assets/voci/problem-ponti-11.mp3",
+      "reviewed": false
+    },
+    "problem-officina-0": {
+      "text": "Nova ha 15 componenti. Ne usa 5 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "69a9231c874d5ae10653b6fd3d733a1864392c53f26e09523acdf925afe20961",
+      "duration": 7.242292,
+      "file": "assets/voci/problem-officina-0.mp3",
+      "reviewed": false
+    },
+    "problem-officina-1": {
+      "text": "Nova ha 18 componenti. Ne usa 6 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "445e539b868bb1acb173d345213f36840304a767c8127bbfd1357fc71df6d03a",
+      "duration": 7.316292,
+      "file": "assets/voci/problem-officina-1.mp3",
+      "reviewed": false
+    },
+    "problem-officina-2": {
+      "text": "Nova ha 19 componenti. Ne usa 7 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "222ab11dcc062663073982f2179fa8eedfc58d1e650a24b3a7502775c4d1c217",
+      "duration": 7.645917,
+      "file": "assets/voci/problem-officina-2.mp3",
+      "reviewed": false
+    },
+    "problem-officina-3": {
+      "text": "Nova ha 32 componenti. Ne usa 8 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "32103a6a08ab44566839cbaad9cf0a1532cda10e107a8192534da90fe62b3289",
+      "duration": 7.452625,
+      "file": "assets/voci/problem-officina-3.mp3",
+      "reviewed": false
+    },
+    "problem-officina-4": {
+      "text": "Nova ha 43 componenti. Ne usa 7 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "67afbcea1d11e4b982c838452436301d6c2da1d8238350cfa7af3826e4d160bd",
+      "duration": 7.727708,
+      "file": "assets/voci/problem-officina-4.mp3",
+      "reviewed": false
+    },
+    "problem-officina-5": {
+      "text": "Nova ha 54 componenti. Ne usa 9 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "26730810c850a790f8fad624163a0e66ee996ab27a27675915b95cc9c94100a7",
+      "duration": 8.00675,
+      "file": "assets/voci/problem-officina-5.mp3",
+      "reviewed": false
+    },
+    "problem-officina-6": {
+      "text": "Nova ha 47 componenti. Ne usa 29 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "171a9eeb0a86ae825afc7a53a77f1ee010f0a982d2289939a27e8b7efaa11d5f",
+      "duration": 8.163792,
+      "file": "assets/voci/problem-officina-6.mp3",
+      "reviewed": false
+    },
+    "problem-officina-7": {
+      "text": "Nova ha 62 componenti. Ne usa 29 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "3365b977fae2f08f4d5a4bfe795382be3519b682bd2ef80126fa017a8930a0b1",
+      "duration": 7.998458,
+      "file": "assets/voci/problem-officina-7.mp3",
+      "reviewed": false
+    },
+    "problem-officina-8": {
+      "text": "Nova ha 74 componenti. Ne usa 38 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "1334d79ddd7c1af4a65b18dbc2f39f6058f3694ac15e41d5e55e9be12c69cd20",
+      "duration": 8.322042,
+      "file": "assets/voci/problem-officina-8.mp3",
+      "reviewed": false
+    },
+    "problem-officina-9": {
+      "text": "Nova ha 83 componenti. Ne usa 47 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "e17660577f739c9c1c6033ef0f4a6407e35092060bfd2a3bffe1b52abb5e324e",
+      "duration": 8.168583,
+      "file": "assets/voci/problem-officina-9.mp3",
+      "reviewed": false
+    },
+    "problem-officina-10": {
+      "text": "Nova ha 91 componenti. Ne usa 56 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "24cd50e291cebcd7b70ec3df0fafd6a5dbdcdd3bf7ee6023fd3cef8fa1e8deec",
+      "duration": 8.072667,
+      "file": "assets/voci/problem-officina-10.mp3",
+      "reviewed": false
+    },
+    "problem-officina-11": {
+      "text": "Nova ha 72 componenti. Ne usa 39 per il motore. Metti da parte quelli usati. Quanti componenti rimangono?",
+      "voice": "1bb460c7",
+      "hash": "1154f430c164c011da09da2d1d8daf7383bea83ea4c2b7f3e576c35e305d078a",
+      "duration": 8.082208,
+      "file": "assets/voci/problem-officina-11.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-0": {
+      "text": "Cora paga con 10 euro. Il biglietto costa 6 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "cf7843c9d5f1261ab4d2f321968ec8b0374aa070a578e82f10261b70971e3e64",
+      "duration": 6.7895,
+      "file": "assets/voci/problem-mercato-0.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-1": {
+      "text": "Cora paga con 10 euro. Il biglietto costa 7 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "e71eaf2566ff4795b83926e194e8592dd2a52f209f58463a9e60c37e68b986a8",
+      "duration": 7.17125,
+      "file": "assets/voci/problem-mercato-1.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-2": {
+      "text": "Cora paga con 20 euro. Il biglietto costa 12 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "c4abdfbf215a8afdd9948984c80ddda917f8d279e947961e716b380085a5e37b",
+      "duration": 7.191292,
+      "file": "assets/voci/problem-mercato-2.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-3": {
+      "text": "Cora paga con 20 euro. Il biglietto costa 13 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "419736184931a3899c2a1ac949989f880904597415a68a0f87e16451ede34f0c",
+      "duration": 7.322375,
+      "file": "assets/voci/problem-mercato-3.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-4": {
+      "text": "Cora paga con 20 euro. Il biglietto costa 16 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "75f4f59134014a6a9249b90aad9b35d3474b2ea6d0c18c8f19b8fb5a8a2d4cf5",
+      "duration": 7.185833,
+      "file": "assets/voci/problem-mercato-4.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-5": {
+      "text": "Cora paga con 50 euro. Il biglietto costa 27 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "088303149858bb315884666a4ecc9447ed1dd40e359124d9e0b6638984064380",
+      "duration": 7.8795,
+      "file": "assets/voci/problem-mercato-5.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-6": {
+      "text": "Cora paga con 50 euro. Il biglietto costa 28 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "6b2dea3bf7f7ce5ae859e33a9683e3ef40f59626c18e3d149360ba64ef1f3990",
+      "duration": 7.611625,
+      "file": "assets/voci/problem-mercato-6.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-7": {
+      "text": "Cora paga con 50 euro. Il biglietto costa 36 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "2bb64594699b8d9913d5f6579a3233a713954cc3b1b29ca4b9205471860ffe42",
+      "duration": 7.806625,
+      "file": "assets/voci/problem-mercato-7.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-8": {
+      "text": "Cora paga con 50 euro. Il biglietto costa 39 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "332483b7a7b51189a6fa1f62b455f2868b947306c7f5cf27a7f36c37890dd1bf",
+      "duration": 7.882417,
+      "file": "assets/voci/problem-mercato-8.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-9": {
+      "text": "Cora paga con 100 euro. Il biglietto costa 64 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "6f15f31d7b5c98b4b2ba38c5c0ba8a8dbaf4fd446554ec9ed684beec58e1b489",
+      "duration": 7.894708,
+      "file": "assets/voci/problem-mercato-9.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-10": {
+      "text": "Cora paga con 100 euro. Il biglietto costa 73 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "f50a2a6195ae8902775868c7d1795c0eccea149570e0f5e33b4fde58e54d3fea",
+      "duration": 7.636,
+      "file": "assets/voci/problem-mercato-10.mp3",
+      "reviewed": false
+    },
+    "problem-mercato-11": {
+      "text": "Cora paga con 100 euro. Il biglietto costa 86 euro. Separa il prezzo dal denaro consegnato. Quanto resta?",
+      "voice": "3cfc7322",
+      "hash": "d854293378b4625370f892a686d3dd63e4b606683194fc0a8f9e21bfe38ecb91",
+      "duration": 7.535417,
+      "file": "assets/voci/problem-mercato-11.mp3",
+      "reviewed": false
+    },
+    "problem-misure-0": {
+      "text": "Pico prepara due carichi: 12 grammi e 5 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "c843d23cf91ec6d6087e31038334d5a89acdbcbb3d79169fc63822a09ff0e448",
+      "duration": 7.411417,
+      "file": "assets/voci/problem-misure-0.mp3",
+      "reviewed": false
+    },
+    "problem-misure-1": {
+      "text": "Pico prepara due carichi: 21 grammi e 6 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "499bd7450f3d2c188edee1e51c2589d27a62a51902f63ddbd04926ce59f60bb1",
+      "duration": 6.772542,
+      "file": "assets/voci/problem-misure-1.mp3",
+      "reviewed": false
+    },
+    "problem-misure-2": {
+      "text": "Pico prepara due carichi: 32 grammi e 4 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "13c52b39ac7822f3e17abefc4401db5b12d598d05f229233a497ee6eec1cf11f",
+      "duration": 7.612417,
+      "file": "assets/voci/problem-misure-2.mp3",
+      "reviewed": false
+    },
+    "problem-misure-3": {
+      "text": "Pico prepara due carichi: 38 grammi e 7 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "f4ce38a46ca898d7d1c96841393ae389b8651c2fb979276e664423ba913f99fc",
+      "duration": 7.207542,
+      "file": "assets/voci/problem-misure-3.mp3",
+      "reviewed": false
+    },
+    "problem-misure-4": {
+      "text": "Pico prepara due carichi: 46 grammi e 8 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "93de202509aaf1d10be4cc0d1704524cdfcc74c8c22d58401fb047abf324c254",
+      "duration": 7.495333,
+      "file": "assets/voci/problem-misure-4.mp3",
+      "reviewed": false
+    },
+    "problem-misure-5": {
+      "text": "Pico prepara due carichi: 57 grammi e 6 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "e9c308d77f5cb3b5297753b8bae6c01ef7cd2ea5671d846ac29d7cac3477bf28",
+      "duration": 7.515167,
+      "file": "assets/voci/problem-misure-5.mp3",
+      "reviewed": false
+    },
+    "problem-misure-6": {
+      "text": "Pico prepara due carichi: 68 grammi e 17 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "ee088895f100073425432e6e51e3ec3f15b8f23dd7e60c3be8305e124d1d77f8",
+      "duration": 8.094208,
+      "file": "assets/voci/problem-misure-6.mp3",
+      "reviewed": false
+    },
+    "problem-misure-7": {
+      "text": "Pico prepara due carichi: 76 grammi e 18 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "a112daca91625d5a3ae2dff3209f8aa84cbfa4db772e45661b4dd886987e9946",
+      "duration": 7.895458,
+      "file": "assets/voci/problem-misure-7.mp3",
+      "reviewed": false
+    },
+    "problem-misure-8": {
+      "text": "Pico prepara due carichi: 85 grammi e 16 grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?",
+      "voice": "57f9a4e6",
+      "hash": "f58e68636f8407db2e9e568c60b3026498fb6aeb79325c2c12f0fffebf706c83",
+      "duration": 7.77425,
+      "file": "assets/voci/problem-misure-8.mp3",
+      "reviewed": false
+    },
+    "problem-misure-9": {
+      "text": "Pico ha un cofanetto di massa sconosciuta. Mettilo sulla bilancia e componi i pesetti sull’altro piatto. Trova la massa e scrivi la somma dei pesetti.",
+      "voice": "57f9a4e6",
+      "hash": "fb1c844b875508528894f46364ec1509502f3e20c1fffe3729471ffdcfe1e529",
+      "duration": 9.392792,
+      "file": "assets/voci/problem-misure-9.mp3",
+      "reviewed": false
+    },
+    "problem-misure-10": {
+      "text": "Pico ha un cofanetto di massa sconosciuta. Mettilo sulla bilancia e componi i pesetti sull’altro piatto. Trova la massa e scrivi la somma dei pesetti.",
+      "voice": "57f9a4e6",
+      "hash": "ba9d71e76596509d1f8042425a8b4e0c9ccb21bcdb0fd5d85f153f0425776d12",
+      "duration": 9.392792,
+      "file": "assets/voci/problem-misure-10.mp3",
+      "reviewed": false
+    },
+    "problem-misure-11": {
+      "text": "Pico ha un cofanetto di massa sconosciuta. Mettilo sulla bilancia e componi i pesetti sull’altro piatto. Trova la massa e scrivi la somma dei pesetti.",
+      "voice": "57f9a4e6",
+      "hash": "a444557179b8276a9182a5097f58dd9ca7fc16cfd33d8d962abfb42d0cce9087",
+      "duration": 9.392792,
+      "file": "assets/voci/problem-misure-11.mp3",
+      "reviewed": false
+    },
+    "setup-foresta-known": {
+      "text": "Scegli un artefatto. Rappresenta il primo carico in arancione e il secondo in blu. Con i cubetti usa barre per le decine e cubetti per le unità, mantenendo il colore di ogni carico. Poi lavora sui tuoi gruppi.",
+      "voice": "58f5ec68",
+      "hash": "0b58e628d769c0eb68f0d98384b22df2bb1e03f649c507038259760c5dbd1028",
+      "duration": 12.520375,
+      "file": "assets/voci/setup-foresta-known.mp3",
+      "reviewed": false
+    },
+    "setup-piazza-known": {
+      "text": "Scegli un artefatto. Rappresenta il primo carico in arancione e il secondo in blu. Con i cubetti usa barre per le decine e cubetti per le unità, mantenendo il colore di ogni carico. Poi lavora sui tuoi gruppi.",
+      "voice": "73b3fbed",
+      "hash": "075729c7aacee26d1eed8f5e78efd7a7a472caf5268fa0b2fc84290d1be19941",
+      "duration": 13.281958,
+      "file": "assets/voci/setup-piazza-known.mp3",
+      "reviewed": false
+    },
+    "setup-ponti-known": {
+      "text": "Scegli un artefatto. Rappresenta il primo carico in arancione e il secondo in blu. Con i cubetti usa barre per le decine e cubetti per le unità, mantenendo il colore di ogni carico. Poi lavora sui tuoi gruppi.",
+      "voice": "4505a6dd",
+      "hash": "495a1aacb2180d3eb728d00dc3aa46fade38261f0404f7631718ab60edb9bf97",
+      "duration": 13.340792,
+      "file": "assets/voci/setup-ponti-known.mp3",
+      "reviewed": false
+    },
+    "setup-officina-known": {
+      "text": "Scegli un artefatto. Rappresenta il carico iniziale nel ripiano arancione. Durante il lavoro sposta nel ripiano dei pezzi usati ciò che serve al motore.",
+      "voice": "1bb460c7",
+      "hash": "4bc3983253b0023cbc6fcd3c4b7b333c4583256eb3040ecd9e86f588a937c871",
+      "duration": 10.0375,
+      "file": "assets/voci/setup-officina-known.mp3",
+      "reviewed": false
+    },
+    "setup-mercato-known": {
+      "text": "Scegli il banco delle monete. Prepara il denaro del pagamento nel primo ripiano; durante il lavoro sposta il prezzo nel ripiano dei pezzi usati.",
+      "voice": "3cfc7322",
+      "hash": "3448b91065f8c4bfee8f2897bb4a7923dcaa14e5391a652d0e3ec8cbfb580fc4",
+      "duration": 9.445167,
+      "file": "assets/voci/setup-mercato-known.mp3",
+      "reviewed": false
+    },
+    "setup-misure-known": {
+      "text": "Scegli un artefatto. Rappresenta il primo carico in arancione e il secondo in blu. Con i cubetti usa barre per le decine e cubetti per le unità, mantenendo il colore di ogni carico. Poi lavora sui tuoi gruppi.",
+      "voice": "57f9a4e6",
+      "hash": "6f1791960788cd1148384807cd415c61ed296ee36c96d6bfc706f6b9879da886",
+      "duration": 12.622708,
+      "file": "assets/voci/setup-misure-known.mp3",
+      "reviewed": false
+    },
+    "setup-misure-unknown": {
+      "text": "Scegli la bilancia. Prendi il cofanetto e appoggialo sul piatto sinistro; prepara tu i pesetti sul piatto destro.",
+      "voice": "57f9a4e6",
+      "hash": "4f4180c010022665bba3821bbca2e3cca2e55c29c1b7733ab6a8749106bb7ba9",
+      "duration": 6.967125,
+      "file": "assets/voci/setup-misure-unknown.mp3",
+      "reviewed": false
+    },
+    "welcome": {
+      "text": "Ciao, sono Milo. Il vento ha sparso i collegamenti dell’Atlante. Mi aiuti a ricostruire il sentiero? Tocca una missione sulla mappa.",
+      "voice": "180a4065",
+      "hash": "1373655245a073e68bfecfa549dccd7ac010dcffb157cc5d9409b3bf1c7baefa",
+      "duration": 8.609167,
+      "file": "assets/voci/welcome.mp3",
+      "reviewed": false
+    },
+    "register": {
+      "text": "Scrivi il conto del tuo lavoro. Tocca le cifre, i segni e uguale. Puoi cambiare il conto e il materiale prima di controllare insieme.",
+      "voice": "180a4065",
+      "hash": "ae5918d76fd1ce81be0bb4a3fb8515250d0e983295fb9bea23df2d5442212ef6",
+      "duration": 8.497583,
+      "file": "assets/voci/register.mp3",
+      "reviewed": false
+    },
+    "work": {
+      "text": "Ora lavora sui tuoi gruppi. Tocca un oggetto e poi il ripiano dove vuoi metterlo, oppure trascinalo. Puoi aprire i gruppi, tornare indietro e cambiare idea.",
+      "voice": "180a4065",
+      "hash": "b3ed7ed7230fc44ddf730e82da662b82e3c7c78a0b3bb944671f1d08b4c978c3",
+      "duration": 9.55875,
+      "file": "assets/voci/work.mp3",
+      "reviewed": false
+    },
+    "revision": {
+      "text": "Riascolta i dati della storia e confrontali con il tuo progetto e con il conto. Puoi correggere entrambi. Non c’è fretta.",
+      "voice": "180a4065",
+      "hash": "5c97082683d0b94936fbb1e46c1e6d6047e504b8523d84241475c091a9683a38",
+      "duration": 7.640667,
+      "file": "assets/voci/revision.mp3",
+      "reviewed": false
+    },
+    "success": {
+      "text": "Il progetto e il conto raccontano la stessa storia. Portiamo il nostro lavoro alla squadra!",
+      "voice": "180a4065",
+      "hash": "762895a97d94d267d30df7a930ff5250e2b20ce05114c7a3b47cc76e8bda173f",
+      "duration": 5.990208,
+      "file": "assets/voci/success.mp3",
+      "reviewed": false
+    }
+  }
+}

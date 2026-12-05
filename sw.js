@@ -1,6 +1,6 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v31';
+const CACHE = 'colpo-occhio-v32';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
   './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
@@ -12,6 +12,9 @@ const SHELL = [
   './avventura-storia.js',
   './avventura-arcade.js',
   './avventura-strategie.js',
+  './avventura-curricolo.js', './avventura-laboratorio.js', './avventura-laboratorio.css',
+  './avventura-racconto.js', './avventura-voci.js', './data/avventura-voci.json',
+  './assets/musica/CREDITS.md',
   './materiali.js', './materiali-gioco.js', './data/materiali.json', './data/materiali-media.json',
   './assets/euro/ATTRIBUTION.md',
   './assets/euro/coin-1euro-italy.jpg', './assets/euro/coin-2euro-italy.jpg',
@@ -58,7 +61,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   // the catalog is small and changes with every release: network first
-  if (['/content.json', '/materiali.json', '/materiali-media.json'].some(file => url.pathname.endsWith(file))) {
+  if (['/content.json', '/materiali.json', '/materiali-media.json', '/avventura-voci.json'].some(file => url.pathname.endsWith(file))) {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) {
         const copy = res.clone();
@@ -69,6 +72,24 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // Gli audio piccoli del pacchetto offline supportano anche Range: <audio>
+  // richiede spesso bytes=0-. Non confonderli con i master video online.
+  if (req.headers.has('range') && /\/assets\/(?:voci|musica)\/.*\.mp3$/.test(url.pathname)) {
+    e.respondWith(caches.match(url.href).then(async hit => {
+      if (!hit) return fetch(req);
+      const buffer = await hit.arrayBuffer();
+      const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range'));
+      if (!match || !match[1] && !match[2]) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${buffer.byteLength}` } });
+      const start = match[1] ? Number(match[1]) : Math.max(0, buffer.byteLength - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(Number(match[2]), buffer.byteLength - 1) : buffer.byteLength - 1;
+      if (start > end || start >= buffer.byteLength) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${buffer.byteLength}` } });
+      return new Response(buffer.slice(start, end + 1), { status: 206, headers: {
+        'Content-Type': 'audio/mpeg', 'Content-Length': String(end - start + 1),
+        'Content-Range': `bytes ${start}-${end}/${buffer.byteLength}`, 'Accept-Ranges': 'bytes',
+      } });
+    }));
+    return;
+  }
   // Let the browser handle video requests and byte ranges directly. Never
   // put large media files in Cache Storage without an explicit user action.
   if (url.pathname.endsWith('.mp4') || req.headers.has('range')) return;

@@ -13,6 +13,8 @@ const entries = [
   'avventura-audio.js', 'avventura-prove.js', 'avventura-arte.js',
   'avventura-allenamento.js', 'avventura-difficolta.js', 'avventura-storia.js',
   'avventura-arcade.js', 'avventura-strategie.js', 'data', 'captions', 'icons', 'clips', 'assets',
+  'avventura-curricolo.js', 'avventura-laboratorio.js', 'avventura-laboratorio.css',
+  'avventura-racconto.js', 'avventura-voci.js',
 ];
 
 await rm(web, { recursive: true, force: true });

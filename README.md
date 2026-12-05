@@ -33,10 +33,18 @@ Apri **https://maestrolivio.github.io/subitizing/** da un browser aggiornato.
   individuali, di cui 30 nuovi su tappa alla decina e bilancia. Puoi provare
   salti sulla linea, segnare caselle e restringere un intervallo con la
   bilancia interattiva.
-- **Missioni extra** aggiunge 168 prove divise per tipologia, 24 varchi Arcade
-  e 72 passaggi che portano la stessa idea da oggetti a schemi e simboli.
-  La modalità LIM propone turni in cui una squadra sceglie la mossa e l’altra
-  la spiega a voce.
+- **Laboratorio**: ogni problema parte dalla descrizione. Il banco è vuoto:
+  il bambino prepara gli oggetti, li sposta, può superare il bersaglio e
+  correggersi, poi scrive l’equazione. Nessun completamento automatico.
+- **Missioni extra** propone sei serie graduate da dodici problemi,
+  Arcade e strategie con lo stesso banco interattivo.
+  La modalità LIM alterna progetto e spiegazione del lavoro.
+- La storia del vento Soffio accompagna le 24 missioni con scene interattive
+  e registrazioni italiane generate con VoiceStudio. Dalle impostazioni si
+  possono scaricare voci e musica per l’uso offline.
+- La fluidità viene allenata con situazioni differenti e passaggi progressivi,
+  senza gare di velocità. Le 243 schede precedenti restano nella biblioteca:
+  non sono state tutte riscritte nel nuovo formato laboratoriale.
 - I video (lezioni, eserciziari e clip) richiedono la rete e non vengono
   scaricati in automatico: servono per risparmiare dati.
 - Su telefono puoi aggiungere il sito alla schermata Home dal menu del browser.
@@ -66,6 +74,8 @@ Ci sono cose che funzionano e cose ancora da verificare:
   la sincronizzazione è una stima automatica;
 - l’app non è stata provata su tutti i browser, i telefoni e i sistemi
   operativi;
+- le nuove voci sintetiche richiedono ancora un ascolto umano sistematico;
+  alcuni comandi e la lettura delle equazioni libere usano la voce del dispositivo;
 - gli aggiornamenti dell’app desktop possono richiedere un’installazione
   manuale.
 
@@ -75,6 +85,8 @@ Ci sono cose che funzionano e cose ancora da verificare:
   (incompetech.com), licenza Creative Commons BY 4.0, montati con dissolvenze e
   abbassati sotto la voce.
 - Voci: sintesi vocale italiana con VoiceStudio.
+- Musica del gioco: «Carefree», «Life of Riley» e «Monkeys Spinning Monkeys»
+  di Kevin MacLeod (incompetech.com), CC BY 4.0; normalizzazione audio e loop.
 - Grafica: disegnata a codice; monete e banconote sono riproduzioni ufficiali
   della Banca Centrale Europea (vedi
   [assets/euro/ATTRIBUTION.md](assets/euro/ATTRIBUTION.md)).

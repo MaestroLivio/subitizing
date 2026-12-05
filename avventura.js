@@ -9,6 +9,10 @@ import { DIFFICULTIES, EXERCISE_TYPES, VARIANTS, exerciseSeries, missionRounds }
 import { storyContext, storyShots, themedRound } from './avventura-storia.js';
 import { ARCADE, arcadeRounds } from './avventura-arcade.js';
 import { STRATEGIES, STRATEGY_SCENES, nextStrategyVariant, strategyFor, strategyRounds } from './avventura-strategie.js';
+import { labMissionRounds, labProblem, LAB_VERSION, recordLabEvidence, LAB_SKILLS } from './avventura-curricolo.js';
+import { labState, labMove, renderLab, bindLab } from './avventura-laboratorio.js';
+import { narrativeScene, soffioArt } from './avventura-racconto.js';
+import { recordedVoice } from './avventura-voci.js';
 import { bindClipCard, clipCardHtml } from './paths.js';
 import { esc } from './path-play.js';
 
@@ -16,6 +20,7 @@ let storage;
 try { storage = globalThis.localStorage; } catch {}
 export const adventureStore = createGameStore(storage);
 const audio = gameAudio(() => adventureStore.profile().settings);
+const voice = recordedVoice(() => adventureStore.profile().settings, enabled => audio.video(enabled));
 let host, catalog, dispose, toastTimer, toastText = '';
 const href = (kind = '', id = '', level = '') => `#/avventura${kind ? `/${kind}` : ''}${id ? `/${id}` : ''}${level ? `/${level}` : ''}`;
 const current = () => adventureStore.profile();
@@ -110,7 +115,7 @@ function map(worldId, selected, previous) {
   }).join('');
   const boss = world.levels.find(level => level.boss);
   const position = active;
-  layout(`<div class="av-map-head">${progressHud()}<div class="av-map-links">${link('Stanza', href('stanza'), 'room')}${link('Impostazioni', href('opzioni'), 'sliders')}</div></div>
+  layout(`<div class="av-map-head">${progressHud()}<div class="av-map-links">${button('Ascolta Milo', 'map-voice', 'sound')}${link('Stanza', href('stanza'), 'room')}${link('Impostazioni', href('opzioni'), 'sliders')}</div></div>
     <div class="av-map-title"><div><p class="av-kicker">Atlante delle Lucciole</p><h1 tabindex="-1">${esc(world.name)}</h1></div>
       <label class="av-world-picker"><span>Mondo</span><select id="av-world">${WORLDS.map(item => `<option value="${item.id}" ${item.id === world.id ? 'selected' : ''}>${esc(item.name)}${worldOpen(profile, item) ? '' : ' · da scoprire'}</option>`).join('')}</select></label></div>
     <div class="av-map-viewport" aria-label="Mappa di ${esc(world.name)}">
@@ -202,6 +207,12 @@ function map(worldId, selected, previous) {
     };
   }
   host.querySelector('[data-cmd="chest"]')?.addEventListener('click', () => chest(world));
+  host.querySelector('[data-cmd="map-voice"]')?.addEventListener('click', event => {
+    const control = event.currentTarget;
+    voice.play('welcome').then(ok => {
+      if (!ok && control.isConnected) audio.speak('Ciao, sono Milo. Tocca una missione sulla mappa per cominciare il viaggio.');
+    });
+  });
   audio.world(world);
 }
 
@@ -225,7 +236,7 @@ function mediaCatalog() {
   return materialRequest;
 }
 
-function practiceArchive(id) {
+function legacyPracticeArchive(id) {
   layout(`${header('Scegli una prova', 'Allenamento')}<p class="av-loading" role="status">Apro il catalogo…</p>`);
   const marker = host.querySelector('.av-loading');
   bankRequest ||= fetch('data/materiali.json').then(response => {
@@ -269,6 +280,16 @@ function practiceArchive(id) {
     more.onclick = () => { const previous = limit; limit += 18; draw(); grid.querySelectorAll('a')[previous]?.focus(); };
     draw();
   }).catch(error => { if (marker.isConnected) marker.textContent = error.message; });
+}
+
+function practiceArchive(id) {
+  if (LAB_SKILLS[id]) return series(id);
+  layout(`${header('Costruisci la storia sul tuo banco', 'Allenamento laboratoriale')}
+    <p>Scegli un’abilità. Ogni problema parte dai dati narrati: prepari tu il materiale, lavori sui gruppi e scrivi il conto.</p>
+    <div class="av-card-grid">${WORLDS.map(world => `<article>${icon(world.symbol)}<h2>${esc(LAB_SKILLS[world.id][1])}</h2>
+      ${link('Apri il laboratorio', href('serie', world.id), 'play', true)}</article>`).join('')}</div>
+    <section class="av-panel-box"><h2>Biblioteca precedente</h2><p>Le 243 schede originali restano consultabili nella biblioteca. Non sono presentate come nuovi laboratori.</p>
+      ${link('Apri le schede originali', '#/materiali', 'video')}${id && !LAB_SKILLS[id] ? link('Apri la scheda richiesta', `#/materiali/esercizio/${encodeURIComponent(id)}`, 'video') : ''}</section>`);
 }
 
 function backFrom(world, mode) {
@@ -316,27 +337,40 @@ function practiceSuggestion(level, run, world) {
 }
 
 function series(kind) {
-  const definition = EXERCISE_TYPES[kind];
-  if (!Object.hasOwn(EXERCISE_TYPES, kind || '')) {
+  const worldId = LAB_SKILLS[kind] ? kind : EXERCISE_TYPES[kind]?.[1];
+  if (!worldId) {
     layout(`${header('Palestra dell’Atlante', 'Serie per tipologia')}
-      <p>Scegli una meccanica e il livello. In Progressiva affronti prima le prove Base, poi Intermedia e Avanzata.</p>
+      <p>Scegli un’abilità. Nelle serie graduate costruisci ogni scena: prima gruppi semplici, poi collegamenti e trasferimento. La fluidità nasce dalla pratica, non da un cronometro.</p>
       <div class="av-panel-box">${difficultySelect(current().settings.difficulty)}</div>
-      <div class="av-card-grid av-series-grid">${Object.entries(EXERCISE_TYPES).map(([id, [title]]) =>
-        `<article>${icon('target')}<h2>${esc(title)}</h2><p>${VARIANTS} prove per livello</p>${link(`Gioca: ${title}`, href('serie', id), 'play', true)}</article>`).join('')}</div>`);
+      <div class="av-card-grid av-series-grid">${Object.entries(LAB_SKILLS).map(([id, [, title]]) =>
+        `<article>${icon('target')}<h2>${esc(title)}</h2><p>12 problemi graduati · artefatti ed equazioni</p>${link(`Gioca: ${title}`, href('serie', id), 'play', true)}</article>`).join('')}</div>`);
     host.querySelector('.av-difficulty select').onchange = event => {
       adventureStore.update(profile => { profile.settings.difficulty = event.target.value; });
       tell('Difficoltà salvata.');
     };
     return;
   }
-  const [title, worldId] = definition;
+  const [, title] = LAB_SKILLS[worldId];
   const world = getWorld(worldId);
-  briefing({ ...world, id: 'libero' }, { id: `serie-${kind}`, series: kind, title, scene: `Metti in pratica: ${title.toLowerCase()}.` }, 'serie');
+  briefing({ ...world, id: 'libero' }, { id: `serie-${kind}`, series: kind, labWorld: worldId, title, scene: 'Ascolta la storia e prepara tu il banco, poi scrivi il conto.' }, 'serie');
 }
 
 function roundsFor(world, level, difficulty) {
-  if (level.arcade) return arcadeRounds(level.arcade, difficulty);
-  return level.series ? exerciseSeries(level.series, difficulty) : missionRounds(world, level, difficulty);
+  if (level.labWorld) return Array.from({ length: 12 }, (_, i) =>
+    labProblem(level.labWorld, i, difficulty === 'auto' ? ['base', 'media', 'alta'][Math.floor(i / 4)] : difficulty, level.id));
+  if (world.id !== 'libero' && world.levels?.some(item => item.id === level.id)) {
+    const saved = current().sessions[sessionKey(world, level)];
+    return labMissionRounds(world, level, difficulty === 'auto' ? saved?.labTier || 'base' : difficulty);
+  }
+  const original = level.arcade ? arcadeRounds(level.arcade, difficulty) :
+    level.series ? exerciseSeries(level.series, difficulty) : missionRounds(world, level, difficulty);
+  return original.map((round, index) => {
+    const worldId = round.skillWorld || level.arcade?.world || level.strategy?.world || world.id;
+    const hash = [...`${level.id}-${round.id}`].reduce((n, c) => n + c.codePointAt(0), 0);
+    const saved = current().sessions[sessionKey(world, level)];
+    const selected = round.tier || difficulty;
+    return labProblem(worldId, hash + index, selected === 'auto' || !selected ? saved?.labTiers?.[worldId] || 'base' : selected, level.id);
+  });
 }
 
 const arcadeKey = stage => `libero/arcade-${stage.id}`;
@@ -383,7 +417,7 @@ function arcadeTrack(stage, index, complete, theme) {
   </div>`;
 }
 
-function storyScene(world, level, mode, run) {
+function legacyStoryScene(world, level, mode, run) {
   const rounds = roundsFor(world, level, run.difficulty);
   const [first, second] = storyShots(world, level, rounds, run.index);
   const chapter = storyContext(world, level, rounds[run.index], run.index);
@@ -475,8 +509,54 @@ function continueRun(world, level, mode, run) {
   else play(world, level, mode);
 }
 
+function storyScene(world, level, mode, run) {
+  const scene = narrativeScene(world, level, run.finished);
+  const between = run.index > 0 && !run.finished;
+  const speaker = between ? 'Milo' : scene.speaker;
+  const text = between ? 'La squadra prepara una nuova consegna. Scegli tu il materiale e costruisci la scena prima di lavorare sui gruppi.' : scene.text;
+  const line = between ? 'work' : `scene-${scene.id}-${run.finished ? 'end' : 'start'}`;
+  const actor = MASCOTS.find(item => item.name === (speaker === 'Milo' ? world.guide : speaker))?.id || 'zefiro';
+  layout(`${header('Le sei lanterne · Il vento senza casa', run.finished ? 'Il mondo è cambiato' : 'Il viaggio continua', backFrom(world, mode))}
+    <section class="av-story-theatre" style="--story-light:${world.theme?.[3] || '#ffcd73'}">
+      <div class="av-story-land" aria-hidden="true">${landscape(world.id === 'libero' ? getWorld(level.strategy?.world || 'foresta') : world, [])}</div>
+      <div class="av-story-actors" aria-hidden="true">${mascotArt('milo', 'greet')}${speaker === 'Soffio' ? soffioArt() : mascotArt(actor, 'think')}</div>
+      <button class="av-story-hotspot av-button" data-scene-action aria-label="${esc(scene.action)}">${icon(scene.prop)}<span>${esc(scene.action)}</span></button>
+      <div class="av-dialogue"><p class="av-kicker">${esc(speaker)}</p><h2 tabindex="-1">${esc(text)}</h2>
+        <div class="av-actions">${button('Riascolta', 'scene-read', 'sound')}${button('Ferma la voce', 'scene-stop', 'pause')}</div>
+        <p class="av-scene-result" role="status"></p>
+        <div class="av-actions">${button(run.finished ? 'Apri il diario della missione' : 'Prepara il laboratorio', 'story-skip', 'arrow', true)}</div>
+      </div>
+    </section>`);
+  const sceneRoot = host.querySelector('.av-story-theatre');
+  const read = () => voice.play(line).then(ok => { if (!ok && sceneRoot.isConnected) audio.speak(text); });
+  host.querySelector('[data-cmd=scene-read]').onclick = read;
+  host.querySelector('[data-cmd=scene-stop]').onclick = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
+  host.querySelector('[data-scene-action]').onclick = event => {
+    event.currentTarget.classList.toggle('av-prop-open');
+    const result = run.finished ? 'Il collegamento è nel diario. Puoi tornare a esplorare il mondo.' : 'Hai aperto il luogo di lavoro. Ora prepara tu gli oggetti della storia.';
+    host.querySelector('.av-scene-result').textContent = result;
+    adventureStore.update(profile => { (profile.storyDiscoveries ||= {})[`${scene.id}-${run.finished ? 'end' : 'start'}`] = true; });
+    audio.speak(result);
+  };
+  host.querySelector('[data-cmd=story-skip]').onclick = () => {
+    voice.stop(); globalThis.speechSynthesis?.cancel(); dispose = null;
+    adventureStore.update(profile => { profile.sessions[sessionKey(world, level)].storyPending = false; });
+    if (run.finished) summary(world, level, mode); else play(world, level, mode);
+    focusTitle();
+  };
+  read();
+  dispose = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
+  focusTitle();
+}
+
 function briefing(world, level, mode = '') {
   const key = sessionKey(world, level);
+  if (current().sessions[key] && current().sessions[key].labVersion !== LAB_VERSION) {
+    adventureStore.update(profile => {
+      (profile.legacySessions ||= {})[key] ||= profile.sessions[key];
+      profile.sessions[key] = { ...blankRun(), labVersion: LAB_VERSION };
+    });
+  }
   const session = current().sessions[key];
   if (session?.finished || session?.index || session?.started) return continueRun(world, level, mode, session);
   const isClip = Boolean(level.clip || level.materialClip);
@@ -490,12 +570,17 @@ function briefing(world, level, mode = '') {
       <p>${level.arcade ? 'La lucciola raggiunge la bandiera quando apri tutti i varchi.' : esc(storyContext(world, level).setup)}</p>
       <p><span class="av-round-count">${roundsFor(world, level, initialDifficulty).length}</span> prove · Nessun cronometro</p>
       ${adjustable ? `${difficultySelect(initialDifficulty)}<p class="av-difficulty-help"></p>` : ''}
-       <div class="av-actions">${button(level.arcade ? 'Parti' : 'Inizia la missione', 'start', 'arrow', true)}
+        <div class="av-actions">${button(level.arcade ? 'Parti' : 'Inizia la missione', 'start', 'arrow', true)}${button('Ascolta la missione', 'briefing-read', 'sound')}
         ${isClip ? button('Guarda il briefing', 'video', 'video') : ''}</div>
         ${level.original ? `<p><a href="#/materiali/esercizio/${level.original}">Apri la scheda originale</a></p>` :
           world.path ? `<p><a href="#/percorso/${world.path}">Apri il percorso originale</a></p>` : ''}
       </div></div><div class="av-brief-media"></div>`);
   const selector = host.querySelector('.av-difficulty select');
+  host.querySelector('[data-cmd=briefing-read]').onclick = event => {
+    const control = event.currentTarget;
+    const scene = narrativeScene(world, level);
+    voice.play(`scene-${scene.id}-start`).then(ok => { if (!ok && control.isConnected) audio.speak(scene.text); });
+  };
   if (selector) {
     const showDifficulty = () => {
       host.querySelector('.av-round-count').textContent = roundsFor(world, level, selector.value).length;
@@ -513,7 +598,15 @@ function briefing(world, level, mode = '') {
     adventureStore.update(profile => {
       const run = startRun(profile, key);
       run.started = true;
+      run.labVersion = LAB_VERSION;
       run.difficulty = selector?.value || 'auto';
+      const skill = LAB_SKILLS[world.id]?.[0];
+      const evidence = Object.values(current().labMastery?.[skill]?.examples || {}).filter(value => value === 'independent').length;
+      run.labTier = evidence >= 6 ? 'alta' : evidence >= 3 ? 'media' : 'base';
+      run.labTiers = Object.fromEntries(WORLDS.map(item => {
+        const n = Object.values(current().labMastery?.[LAB_SKILLS[item.id][0]]?.examples || {}).filter(value => value === 'independent').length;
+        return [item.id, n >= 6 ? 'alta' : n >= 3 ? 'media' : 'base'];
+      }));
       run.storyPending = !level.arcade && !level.strategy && profile.settings.story;
     });
     continueRun(world, level, mode, current().sessions[key]);
@@ -559,6 +652,103 @@ function briefing(world, level, mode = '') {
   });
 }
 
+function laboratoryPlay(world, level, mode, round, rounds, action) {
+  dispose?.(); dispose = null;
+  const key = sessionKey(world, level), run = current().sessions[key];
+  const state = labState(run.input);
+  const tier = round.tier === 'base' ? 'Scoperta e consolidamento' : round.tier === 'media' ? 'Collegamenti e strategie' : 'Trasferimento e fluidità';
+  layout(`<section class="av-laboratory-arena" data-world="${round.skillWorld}">
+    <header class="lab-header"><div class="av-actions">${button('Pausa', 'lab-pause', 'pause')}
+      ${button('Ascolta la storia', 'lab-read', 'sound')}${button('Come preparo il banco?', 'lab-instructions', 'sound')}</div>
+      <p class="av-kicker">${esc(level.title)} · ${run.index + 1}/${rounds.length} · ${esc(round.phase)} · ${esc(tier)}</p>
+      <h1 tabindex="-1">${esc(round.prompt)}</h1></header>
+    ${run.waiting ? `<section class="lab-completed"><div class="av-mascot-stage">${portrait('happy')}</div>
+      <h2>Il progetto e il conto sono nel diario</h2><p class="lab-equation">${esc(state.equation)}</p>
+      <p>Hai costruito, controllato e raccontato la situazione.</p>
+      ${button(run.last ? 'Concludi la missione' : 'La prossima consegna', 'lab-next', 'arrow', true)}</section>` : renderLab(round, run.input)}
+    <p class="lab-feedback" role="status">${esc(run.feedback || '')}</p>
+    <dialog class="av-pause lab-pause"><h2>La squadra ti aspetta</h2><p>Il materiale e il conto rimangono qui.</p>
+      <div class="av-actions">${button('Riprendi', 'lab-resume', 'play', true)}${link('Torna alla mappa', backFrom(world, mode), 'map')}</div></dialog>
+    <footer class="lab-footer"><span>Nessun cronometro · puoi provare e correggere</span>
+      ${button(current().settings.soundtrack ? 'Musica: attiva' : 'Musica: spenta', 'lab-music', 'sound')}
+      ${button('Ferma la voce', 'lab-stop', 'pause')}</footer>
+    </section>`, 'laboratory');
+  const root = host.querySelector('.av-laboratory-arena');
+  async function read(id, fallback) {
+    if (!await voice.play(id) && root.isConnected) audio.speak(fallback);
+  }
+  const dispatch = commands => {
+    const last = commands.at(-1)[0];
+    if (last === 'listen-equation') return audio.speak(state.equation || 'Il cartellino è ancora vuoto.');
+    let result = {};
+    adventureStore.update(profile => {
+      const session = profile.sessions[key];
+      for (const [cmd, value] of commands) result = labMove(round, session.input, cmd, value);
+      session.feedback = result.message || '';
+      if (result.correct === undefined) return;
+      const events = submitAnswer(profile, key, session, { correct: result.correct, world: round.skillWorld, round,
+        final: session.index === rounds.length - 1, review: mode === 'ripasso', combo: false, reason: result.reason });
+      if (result.correct) {
+        recordLabEvidence(profile, round, session.itemErrors > 0 || session.itemHints > 0);
+        const archive = profile.labJournal ||= {};
+        archive[round.id] = { title: level.title, prompt: round.prompt, equation: state.equation,
+          tool: state.tool, skill: round.skill, a: round.a, b: round.b };
+      }
+      return events;
+    });
+    const selected = root.querySelector(`[data-lab="${last}"]`);
+    const focus = selected?.getAttribute('data-lab');
+    dispose?.(); dispose = null;
+    laboratoryPlay(world, level, mode, round, rounds, { cmd: focus, value: commands.at(-1)[1] });
+    if (result.correct !== undefined) read(result.correct ? 'success' : 'revision', result.message || round.explain);
+    else if (last === 'register') read('register', 'Scrivi il conto del tuo lavoro.');
+    else if (last === 'start') read('work', 'Ora lavora sui tuoi gruppi.');
+    else if (last === 'tool') read(`setup-${round.skillWorld}-${round.weigh ? 'unknown' : 'known'}`, round.setup);
+    if (result.message) announce(result.message);
+  };
+  const unbind = !run.waiting ? bindLab(root, dispatch) : () => {};
+  root.querySelector('[data-cmd=lab-read]').onclick = () => read(`problem-${round.voiceKey}`, round.prompt);
+  root.querySelector('[data-cmd=lab-instructions]').onclick = () => read(`setup-${round.skillWorld}-${round.weigh ? 'unknown' : 'known'}`, round.setup);
+  root.querySelector('[data-cmd=lab-stop]').onclick = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
+  root.querySelector('[data-cmd=lab-music]').onclick = () => {
+    adventureStore.update(profile => { profile.settings.soundtrack = !profile.settings.soundtrack; });
+    audio.world(getWorld(round.skillWorld)); audio.unlock();
+    laboratoryPlay(world, level, mode, round, rounds, { cmd: 'music' });
+  };
+  root.querySelector('[data-cmd=lab-pause]').onclick = () => {
+    voice.stop(); globalThis.speechSynthesis?.cancel(); audio.video(true);
+    root.querySelector('dialog').showModal();
+  };
+  root.querySelector('[data-cmd=lab-resume]').onclick = () => { audio.video(false); root.querySelector('dialog').close(); };
+  root.querySelector('[data-cmd=lab-next]')?.addEventListener('click', () => {
+    dispose?.(); dispose = null;
+    adventureStore.update(profile => {
+      const session = profile.sessions[key];
+      const events = advanceRun(profile, key, session);
+      session.storyPending = !level.arcade && !level.strategy && profile.settings.story;
+      return events;
+    });
+    continueRun(world, level, mode, current().sessions[key]); focusTitle();
+  });
+  root.querySelector('dialog').addEventListener('cancel', () => audio.video(false));
+  const eq = root.querySelector('.lab-equation');
+  root.onkeydown = event => {
+    if (!eq || run.waiting || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+    if (/^[0-9+=]$/.test(event.key) || event.key === '-') {
+      event.preventDefault(); dispatch([['key', event.key === '-' ? '−' : event.key]]);
+    } else if (event.key === 'Backspace') { event.preventDefault(); dispatch([['erase']]); }
+  };
+  dispose = () => { unbind(); voice.stop(); globalThis.speechSynthesis?.cancel(); };
+  if (!action) {
+    audio.world(getWorld(round.skillWorld));
+    read(`problem-${round.voiceKey}`, round.prompt);
+    focusTitle();
+  } else {
+    const control = [...root.querySelectorAll('[data-lab]')].find(item => item.dataset.lab === action.cmd && String(item.dataset.value) === String(action.value));
+    (control || root.querySelector('h1'))?.focus({ preventScroll: true });
+  }
+}
+
 function play(world, level, mode = '', action) {
   const key = sessionKey(world, level);
   const profile = current();
@@ -566,6 +756,7 @@ function play(world, level, mode = '', action) {
   if (!session || session.finished) return briefing(world, level, mode);
   const rounds = roundsFor(world, level, session.difficulty);
   const round = themedRound(rounds[session.index], world);
+  if (round.kind === 'lab') return laboratoryPlay(world, level, mode, round, rounds, action);
   const context = storyContext(world, level, rounds[session.index], session.index);
   const combo = profile.settings.combo && mode !== 'relax' && !profile.settings.calm;
   const support = profile.settings.support === 'guided' &&
@@ -770,6 +961,7 @@ function summary(world, level, mode) {
     const difficulty = host.querySelector('[name="retry-difficulty"]')?.value || run.difficulty || 'auto';
     adventureStore.update(profile => {
       profile.sessions[key] = { ...blankRun(), started: true, rounds: profile.sessions[key].rounds, difficulty,
+        labVersion: LAB_VERSION, labTier: run.labTier || 'base', labTiers: run.labTiers,
         storyPending: !level.arcade && !level.strategy && profile.settings.story };
     });
     continueRun(world, level, mode, current().sessions[key]);
@@ -809,8 +1001,10 @@ function freeMode(mode) {
     .flatMap(level => level.rounds.map(round => ({ world: world.id, round }))));
   if (mode === 'ripasso') {
     const score = item => {
-      const skill = profile.skills[`${item.world}/${item.round.kind}`];
-      return skill ? skill.errors + skill.support - skill.first / 2 : 0;
+      const skill = profile.skills[`${item.world}/lab`];
+      const examples = profile.labMastery?.[LAB_SKILLS[item.world][0]]?.examples || {};
+      const independent = Object.values(examples).filter(value => value === 'independent').length;
+      return (skill ? skill.errors + skill.support : 0) + Math.max(0, 6 - independent);
     };
     rounds.sort((a, b) => score(b) - score(a));
   }
@@ -877,14 +1071,46 @@ function options() {
     ${toggles.slice(4, 7).map(([id, label]) => toggle(id, label, prefs)).join('')}
     ${sliders.map(([id, title]) => `<label>${title}<input type="range" min="0" max="100" name="${id}" value="${prefs[id]}"></label>`).join('')}
     <p>La musica parte solo se la attivi. Video e lettura delle consegne abbassano gli effetti.</p>
+    ${choice('musicTrack', 'Colonna sonora allegra', [['world', 'Cambia con il mondo'], ['carefree', 'Carefree · ukulele'], ['life-of-riley', 'Life of Riley · allegra'], ['monkeys', 'Monkeys Spinning Monkeys · vivace']])}
+    <p>Musiche di Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Normalizzazione audio e ripetizione per il gioco.</p>
     </fieldset></form>
+    <section class="av-panel-box"><h2>Voci e musica senza rete</h2><p>Le registrazioni ascoltate vengono conservate dal browser. Per avere tutte le voci VoiceStudio anche al primo ingresso in un capitolo, scarica il pacchetto completo.</p>
+      ${button('Scarica voci e musica per offline', 'voice-download', 'sound')}
+      <p class="av-voice-status" role="status"></p></section>
     ${document.fullscreenEnabled ? `<div class="av-actions">${button(document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero', 'fullscreen', 'map')}</div>` : ''}`);
   host.querySelector('form').onchange = event => {
     const control = event.target;
     adventureStore.update(profile => { profile.settings[control.name] = control.type === 'checkbox' ? control.checked :
       control.type === 'range' ? Number(control.value) : control.value; });
     refreshPrefs();
+    audio.world(getWorld(current().currentWorld)); audio.unlock();
     tell('Preferenza salvata.');
+  };
+  host.querySelector('[data-cmd=voice-download]').onclick = async event => {
+    const control = event.currentTarget, status = host.querySelector('.av-voice-status');
+    control.disabled = true;
+    const controller = new AbortController();
+    const cancelDownload = () => controller.abort();
+    dispose = cancelDownload;
+    try {
+      const response = await fetch('data/avventura-voci.json', { signal: controller.signal });
+      if (!response.ok) throw new Error('Manifest vocale non disponibile');
+      const manifest = await response.json();
+      const files = ['data/avventura-voci.json', ...Object.values(manifest.lines).map(line => line.file),
+        'assets/musica/carefree.mp3', 'assets/musica/life-of-riley.mp3', 'assets/musica/monkeys.mp3'];
+      const cache = await caches.open('colpo-occhio-v32');
+      let done = 0;
+      for (const file of files) {
+        const url = new URL(file, location.href);
+        if (url.origin !== location.origin) throw new Error('Origine non ammessa');
+        const resource = await fetch(url, { signal: controller.signal });
+        if (!resource.ok) throw new Error(`File non disponibile: ${file}`);
+        await cache.put(url, resource);
+        status.textContent = `${++done}/${files.length} file salvati`;
+      }
+      status.textContent = 'Voci e musica disponibili offline su questo browser. I progressi restano separati dai media.';
+    } catch (error) { if (status.isConnected) status.textContent = error.name === 'AbortError' ? 'Download interrotto.' : `Download incompleto: ${error.message}`; }
+    finally { if (control.isConnected) control.disabled = false; if (dispose === cancelDownload) dispose = null; }
   };
   host.querySelector('[data-cmd="fullscreen"]')?.addEventListener('click', async () => {
     try {
@@ -905,7 +1131,7 @@ function adults(lim = false) {
   const stats = metrics(profile);
   const skills = Object.entries(profile.skills);
   const skillName = { choice: 'Scelta ragionata', build: 'Composizione', jump: 'Salti', order: 'Ordine', match: 'Abbinamento', grid: 'Raggruppamento', balance: 'Bilancia', code: 'Codice numerico',
-    sort: 'Classificazione', circuit: 'Sequenze e regolarità', maze: 'Scelta dei passaggi', entry: 'Comprensione numerica' };
+    sort: 'Classificazione', circuit: 'Sequenze e regolarità', maze: 'Scelta dei passaggi', entry: 'Comprensione numerica', lab: 'Laboratorio ed equazione' };
   layout(`${header(lim ? 'Gioca insieme' : 'Progressi su questo dispositivo', lim ? 'Modalità LIM' : 'Area adulti')}
     <section class="av-panel-box"><h2>Profili locali</h2><label>Giocatore attivo
       <select id="av-profile">${adventureStore.profiles().map(item => `<option value="${item.id}" ${item.id === profile.id ? 'selected' : ''}>${esc(item.name)}</option>`).join('')}</select></label>
@@ -922,6 +1148,9 @@ function adults(lim = false) {
           <option value="auto" ${profile.settings.support === 'auto' ? 'selected' : ''}>Su richiesta</option>
           <option value="guided" ${profile.settings.support === 'guided' ? 'selected' : ''}>Primo indizio subito visibile</option></select></label>
         <p>L’assegnazione rende disponibile il primo livello di quel mondo.</p>${link('Accessibilità e livelli di stimolo', href('opzioni'), 'sliders')}</section>
+      <section class="av-panel-box"><h2>Padronanza e fluidità</h2><p>La fluidità non è una gara di velocità. Si osservano problemi diversi risolti con artefatti ed equazione, senza penalizzare le revisioni durante il lavoro.</p>
+        ${Object.entries(profile.labMastery || {}).map(([skill, evidence]) => `<p><b>${esc(skill)}</b>: ${esc(evidence.stage)} · ${Object.values(evidence.examples).filter(value => value === 'independent').length} situazioni autonome differenti</p>`).join('') || '<p>Le evidenze compariranno dopo i primi laboratori.</p>'}
+      </section>
       <section class="av-panel-box"><h2>Competenze osservate</h2><p>${stats.steps} missioni · ${stats.stars} stelle. Il livello del personaggio è separato dagli apprendimenti.</p>
         ${skills.length ? `<div class="av-skill-list">${skills.map(([key, data]) => {
           const [world, kind] = key.split('/');
@@ -967,9 +1196,10 @@ function teamLIM(id, scene) {
   }
   const world = getWorld(strategy.world);
   const variant = /^[1-3]$/.test(scene) ? Number(scene) - 1 : 0;
-  const rounds = strategyRounds(strategy, variant).slice(0, 3).map(round => themedRound(round, world));
+  const rounds = Array.from({ length: 3 }, (_, i) => labProblem(world.id, variant * 3 + i, 'auto', `lim-${strategy.id}`));
   let index = 0, input = {}, reasoning = false, feedback = '';
   function draw(focus) {
+    dispose?.(); dispose = null;
     const round = rounds[index];
     const team = index % 2 ? ['B', 'A'] : ['A', 'B'];
     layout(`${header(`LIM · ${strategy.title}`, round ? `Turno ${index + 1} di ${rounds.length}` : 'Sfida condivisa completata',
@@ -978,19 +1208,31 @@ function teamLIM(id, scene) {
         <h2 tabindex="-1">${reasoning ? `Squadra ${team[1]}: spiegate la mossa` : `Squadra ${team[0]}: scegliete la mossa`}</h2>
         <p>${reasoning ? 'Raccontate a voce quali gruppi, salti o limiti vi hanno aiutato. Poi passate il turno.'
           : `La squadra ${team[1]} ascolta e si prepara a spiegare.`}</p>
-        <h3>${esc(round.prompt)}</h3>${reasoning ? roundRecap(round, input) : renderRound(round, input, false)}
+        <h3>${esc(round.prompt)}</h3>${reasoning ? `<p class="lab-equation">${esc(labState(input).equation)}</p><p>Raccontate come avete preparato e trasformato i vostri gruppi.</p>` : renderLab(round, input)}
         <p class="av-response" role="status">${esc(feedback)}</p>
         <div class="av-actions">${reasoning ? button(index + 1 < rounds.length ? 'Scambia i ruoli' : 'Concludi insieme', 'team-next', 'arrow', true) :
-          button('Indizio', 'team-hint', 'spark')}</div></section>` :
-        `<section class="av-panel-box"><h2>Tre mosse, tre spiegazioni</h2><p>Avete usato oggetti, uno schema e un’equazione. Quale forma vi ha aiutato di più?</p>
+          `${button('Indizio', 'team-hint', 'spark')}${button('Ascolta', 'team-read', 'sound')}`}</div></section>` :
+        `<section class="av-panel-box"><h2>Tre progetti, tre spiegazioni</h2><p>Avete preparato gli oggetti e scritto le equazioni. Quale strategia vi ha aiutato di più?</p>
           ${link('Scegli un’altra sfida', href('lim', 'squadre'), 'play', true)}</section>`}`);
     host.classList.add('av-lim');
     if (!round) { focusTitle(); return; }
     const panel = host.querySelector('.av-team');
+    if (!reasoning) dispose = bindLab(panel, commands => {
+      let result = {};
+      for (const [cmd, value] of commands) {
+        if (cmd === 'listen-equation') { audio.speak(labState(input).equation || 'Cartellino vuoto'); return; }
+        result = labMove(round, input, cmd, value);
+      }
+      reasoning = result.correct === true;
+      feedback = result.message || '';
+      draw({ cmd: 'team-read', value: '' });
+      if (result.correct !== undefined) voice.play(result.correct ? 'success' : 'revision');
+    });
     panel.onclick = event => {
       const control = event.target.closest('button[data-cmd]');
       if (!control) return;
       const { cmd, value } = control.dataset;
+      if (cmd === 'team-read') { voice.play(`problem-${round.voiceKey}`).then(ok => { if (!ok) audio.speak(round.prompt); }); return; }
       if (cmd === 'team-next') { index++; reasoning = false; input = {}; feedback = ''; }
       else if (cmd === 'team-hint') feedback = round.hint;
       else {
@@ -1036,7 +1278,9 @@ function journal(id) {
   ];
   layout(`${header(world.name, 'Diario di viaggio', href('mappa', world.id))}
     <p>Rivedi una scoperta o fai pratica. Puoi usare la biblioteca anche senza sbloccare i mondi.</p>
-    <div class="av-actions">${links.map(([label, url]) => link(label, url, 'video')).join('')}</div>`);
+    <div class="av-actions">${links.map(([label, url]) => link(label, url, 'video')).join('')}</div>
+    <section class="av-panel-box"><h2>I tuoi progetti</h2>${Object.values(current().labJournal || {}).filter(item => item.skill === LAB_SKILLS[world.id]?.[0]).map(item =>
+      `<article><h3>${esc(item.title)}</h3><p>${esc(item.prompt)}</p><p class="lab-equation">${esc(item.equation)}</p></article>`).join('') || '<p>Ogni conto consegnato resterà qui.</p>'}</section>`);
 }
 
 export function leaveAdventure() {
@@ -1046,6 +1290,7 @@ export function leaveAdventure() {
   clearTimeout(toastTimer);
   toastText = '';
   audio.leave();
+  voice.stop();
   host.className = '';
   document.body.classList.remove('av-active', 'av-contrast', 'av-large', 'av-lim', 'av-simple-font');
   delete document.body.dataset.avMotion;

@@ -16,6 +16,7 @@ const mime = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
 };
 
 function serve(req, res, root) {
@@ -39,7 +40,7 @@ function serve(req, res, root) {
     }
     const type = mime[path.extname(file)] || 'application/octet-stream';
     const range = req.headers.range;
-    if (range && type === 'video/mp4') {
+    if (range && (type === 'video/mp4' || type === 'audio/mpeg')) {
       const match = /^bytes=(\d*)-(\d*)$/.exec(range);
       if (!match) {
         res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }).end();
@@ -63,7 +64,7 @@ function serve(req, res, root) {
     res.writeHead(200, {
       'Content-Type': type,
       'Content-Length': stat.size,
-      'Accept-Ranges': type === 'video/mp4' ? 'bytes' : 'none',
+      'Accept-Ranges': type === 'video/mp4' || type === 'audio/mpeg' ? 'bytes' : 'none',
       'Cache-Control': pathname === '/data/content.json' ? 'no-cache' : 'public, max-age=0',
     });
     fs.createReadStream(file).pipe(res);

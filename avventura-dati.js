@@ -10,7 +10,7 @@ export const REWARDS = { answer: 8, recovered: 4, mission: 18, star: 3, rank: 10
 export const DEFAULT_SETTINGS = {
   motion: 'auto', quality: 'auto', calm: false, combo: true, particles: true, contrast: false, large: false, font: 'rounded',
   mute: false, master: 75, effects: 55, music: 25, voice: 85, soundtrack: false, haptics: false, lim: false,
-  support: 'auto', difficulty: 'auto', story: true,
+  support: 'auto', difficulty: 'auto', story: true, musicTrack: 'world',
 };
 
 export const MASCOTS = [
@@ -44,6 +44,9 @@ export const SCAFFOLDS = {
   maze: ['Cerca il passaggio che porta esattamente al cartello successivo.', 'Per arrivare a 30 da 28 scegli +2. Poi cerca il prossimo cartello.'],
 };
 export const ERROR_HINTS = {
+  setup: 'Riascolta i dati e confrontali con la scena iniziale che hai preparato.',
+  equation: 'Confronta il cartellino con i gruppi e con l’azione della storia.',
+  balance: 'Osserva i piatti e prova a modificare la composizione dei pesetti.',
   waypoint: 'Il punto di arrivo è giusto. Fai anche la tappa richiesta prima di arrivarci.',
   exchange: 'La quantità è giusta. Ora raggruppa le unità in una barra da dieci.',
   'exchange-value': 'Controlla il valore dei tagli insieme: cambiare i pezzi non deve cambiare il totale.',

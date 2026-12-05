@@ -15,6 +15,8 @@ export function gameAudio(settings) {
   let sequence = [];
   let index = 0;
   let narration = false;
+  let track;
+  let trackWorld = 'foresta';
 let relaxed = false;
   let pending;
   const priority = ['ANSWER_INCORRECT', 'ANSWER_CORRECT', 'ITEM_UNLOCKED', 'LEVEL_UP', 'COMBO_COMPLETED', 'PERSONAL_RECORD', 'MISSION_COMPLETED', 'CHEST_OPENED'];
@@ -26,6 +28,7 @@ let relaxed = false;
     if (!Audio) return;
     context ||= new Audio();
     if (context.state === 'suspended') context.resume().catch(() => {});
+    music();
   }
 
   function notes(melody, volume, length = .15, offset = 0, tone = 'sine') {
@@ -58,12 +61,21 @@ let relaxed = false;
 
   function music() {
     clearInterval(musicClock);
-    if (!sequence.length || document.hidden || !settings().soundtrack) return;
-    musicClock = setInterval(() => {
+    const wanted = settings().musicTrack || 'world';
+    const file = wanted === 'world' ? (['piazza', 'mercato'].includes(trackWorld) ? 'life-of-riley' : 'carefree') : wanted;
+    if (!track || !track.src.endsWith(`/${file}.mp3`)) {
+      track?.pause();
+      track = new Audio(`assets/musica/${['carefree', 'life-of-riley', 'monkeys'].includes(file) ? file : 'carefree'}.mp3`);
+      track.loop = true; track.preload = 'none';
+    }
+    const update = () => {
       const prefs = settings();
-      if (prefs.mute || prefs.calm || relaxed || !prefs.soundtrack || playing || narration || document.hidden) return;
-      notes([sequence[index++ % sequence.length]], .11 * prefs.master * prefs.music / 10000, .65);
-    }, 610);
+      if (prefs.mute || prefs.calm || relaxed || !prefs.soundtrack || document.hidden || !sequence.length) { track.pause(); return; }
+      track.volume = Math.min(1, prefs.master * prefs.music / 10000 * (playing || narration ? .12 : .55));
+      if (track.paused) track.play().catch(() => {});
+    };
+    update();
+    musicClock = setInterval(update, 350);
   }
 
   function speak(text) {
@@ -98,7 +110,7 @@ let relaxed = false;
   });
   return {
     unlock, cue, speak,
-    world(world, silent) { sequence = world?.notes || []; index = 0; relaxed = silent; music(); },
+    world(world, silent) { sequence = world?.notes || []; trackWorld = world?.id || 'foresta'; index = 0; relaxed = silent; music(); },
     video(enabled) { playing = enabled; },
     leave() { playing = false; narration = false; sequence = []; relaxed = false; music(); globalThis.speechSynthesis?.cancel(); },
   };

@@ -1,4 +1,5 @@
 import { ACHIEVEMENTS, COMBOS, DEFAULT_SETTINGS, ITEMS, MASCOTS, REWARDS, WORLDS } from './avventura-dati.js';
+import { LAB_VERSION } from './avventura-curricolo.js';
 
 const KEY = 'cdd-avventura-v1';
 export const gameEvents = new EventTarget();
@@ -82,7 +83,7 @@ export const starsFor = (first, count, assisted) => first === count && !assisted
 export const comboTier = count => COMBOS.findLast(([threshold]) => count >= threshold);
 export const dateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 export const blankRun = () => ({ index: 0, first: 0, errors: 0, hints: 0, combo: 0, best: 0,
-  itemErrors: 0, itemHints: 0, xp: 0, coins: 0, input: {}, feedback: '', waiting: false, newRecord: false });
+  itemErrors: 0, itemHints: 0, xp: 0, coins: 0, input: {}, feedback: '', waiting: false, newRecord: false, labVersion: LAB_VERSION });
 
 export function startRun(profile, key) {
   return profile.sessions[key] ||= blankRun();
