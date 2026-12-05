@@ -1,3 +1,5 @@
+import { tenBlocks } from './path-figures.js';
+
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sum = (parts) => parts.reduce((total, part) => total + part, 0);
 const signed = (n) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;
@@ -7,11 +9,6 @@ function frame(count, size, chocolate = false) {
   const columns = size === 100 ? 10 : 5;
   return `<div class="play-frame ${chocolate ? 'play-chocolate' : ''}" style="--cells:${columns}" role="img" aria-label="${Math.min(count, size)} posti occupati su ${size}">
     ${Array.from({ length: size }, (_, i) => `<i${i < count ? ' class="filled"' : ''}></i>`).join('')}</div>`;
-}
-
-function blocks(n) {
-  const bars = Math.floor(n / 10);
-  return `<span class="play-blocks" role="img" aria-label="${n} cubetti">${'<i class="ten"></i>'.repeat(bars)}${'<i></i>'.repeat(n % 10)}</span>`;
 }
 
 export function moneyImage(value) {
@@ -29,7 +26,7 @@ export function playObjects(root, spec, state, save) {
     const verb = spec.groups ? 'Sposta' : 'Aggiungi';
     const name = spec.money && n >= 5 ? `banconota da ${quantity(n)}` : spec.money ? `moneta da ${quantity(n)}` : quantity(n);
     return `<button type="button" class="artifact-piece ${spec.money ? 'money-piece' : 'number-block'}" draggable="true"
-      data-action="add" data-value="${n}" aria-label="${verb} ${name}">${spec.money ? asPiece(n) : blocks(n)}<strong>${spec.groups ? 'Sposta ' : '+'}${quantity(n)}</strong></button>`;
+      data-action="add" data-value="${n}" aria-label="${verb} ${name}">${spec.money ? asPiece(n) : tenBlocks(n)}<strong>${spec.groups ? 'Sposta ' : '+'}${quantity(n)}</strong></button>`;
   }).join('');
   root.innerHTML += `<div class="artifact-builder">
     <div class="play-given"></div>
@@ -47,7 +44,7 @@ export function playObjects(root, spec, state, save) {
   const tray = root.querySelector('.artifact-tray');
   const feedback = root.querySelector('.play-feedback');
   const paletteButtons = root.querySelectorAll('.artifact-sources button');
-  const fixed = (values) => values.map((n) => `<span class="given-piece">${asPiece(n) || (spec.money ? '' : blocks(n))}<span>${quantity(n)}</span></span>`).join('');
+  const fixed = (values) => values.map((n) => `<span class="given-piece">${asPiece(n) || (spec.money ? '' : tenBlocks(n))}<span>${quantity(n)}</span></span>`).join('');
   const initialModel = root.querySelector('.play-given');
   const pieces = () => [...initial, ...(state.pieces || [])];
   const total = () => sum(pieces());
@@ -56,7 +53,7 @@ export function playObjects(root, spec, state, save) {
     if (spec.groups) {
       const shift = sum(picked);
       const left = spec.groups[0] + shift, right = spec.groups[1] - shift;
-      initialModel.innerHTML = `<div class="block-pair"><div><strong>Arancioni: ${left}</strong>${blocks(left)}</div><div><strong>Blu: ${right}</strong>${blocks(right)}</div></div>`;
+      initialModel.innerHTML = `<div class="block-pair"><div><strong>Arancioni: ${left}</strong>${tenBlocks(left)}</div><div><strong>Blu: ${right}</strong>${tenBlocks(right, { color: 'blue' })}</div></div>`;
       tray.innerHTML = spec.frame ? frame(left, spec.frame) : `<strong>${left} + ${right} = □</strong>`;
     } else {
       const given = spec.given || [];

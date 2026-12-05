@@ -1,7 +1,8 @@
 # Il colpo d’occhio
 
 Materiale didattico per la scuola primaria su **subitizing, calcolo flessibile
-e misura**: percorsi guidati, video, clip e allenamenti interattivi.
+e misura**: l’avventura «Atlante delle Lucciole», percorsi guidati, video, clip
+e allenamenti interattivi.
 
 > ## ⚠️ Applicazione in sviluppo iniziale
 >
@@ -22,12 +23,20 @@ e misura**: percorsi guidati, video, clip e allenamenti interattivi.
 
 Apri **https://maestrolivio.github.io/subitizing/** da un browser aggiornato.
 
+- **Atlante delle Lucciole**: sei mondi, 24 missioni, guardiani e forzieri,
+  una storia a capitoli, l’Arcade e la mappa delle strategie. Si gioca con
+  profili locali separati, difficoltà Base/Intermedia/Avanzata/Progressiva e
+  ripresa della partita.
 - I percorsi guidati funzionano subito; pagine e giochi restano disponibili
   offline dopo il primo caricamento.
 - **Materiali** raccoglie tre video, 18 clip di spiegazione e 243 allenamenti
   individuali, di cui 30 nuovi su tappa alla decina e bilancia. Puoi provare
   salti sulla linea, segnare caselle e restringere un intervallo con la
   bilancia interattiva.
+- **Missioni extra** aggiunge 168 prove divise per tipologia, 24 varchi Arcade
+  e 72 passaggi che portano la stessa idea da oggetti a schemi e simboli.
+  La modalità LIM propone turni in cui una squadra sceglie la mossa e l’altra
+  la spiega a voce.
 - I video (lezioni, eserciziari e clip) richiedono la rete e non vengono
   scaricati in automatico: servono per risparmiare dati.
 - Su telefono puoi aggiungere il sito alla schermata Home dal menu del browser.

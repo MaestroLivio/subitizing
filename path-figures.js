@@ -45,16 +45,20 @@ function describeTray(groups) {
   return `Vassoio con gruppi di perline: ${groups.join(', ')}.`;
 }
 
+export function tenBlocks(n, { slots = false, color = '', loose = false } = {}) {
+  const tens = loose ? 0 : Math.floor(n / 10);
+  const units = loose ? n : n % 10;
+  const description = `${tens} ${tens === 1 ? 'barra' : 'barre'} da dieci e ${units} ${units === 1 ? 'unità sciolta' : 'unità sciolte'}`;
+  const cells = Array.from({ length: slots ? 10 : units }, (_, i) =>
+    `<i class="ten-blocks-unit${i < units ? ' filled' : ''}"></i>`).join('');
+  return `<span class="ten-blocks${color ? ` ten-blocks-${color}` : ''}" role="img" aria-label="${description}">
+    ${'<i class="ten-blocks-rod"></i>'.repeat(tens)}${cells ? `<span class="ten-blocks-units">${cells}</span>` : ''}</span>`;
+}
+
 function bridge(spec) {
-  const row = (n, color, label) => {
-    const units = n % 10, full = Math.floor(n / 10);
-    return `<div class="bridge-row">
+  const row = (n, color, label) => `<div class="bridge-row">
       <span class="bridge-label">${label}: ${n}</span>
-      <span class="bars" aria-label="${full} barre da dieci e ${units} unità">
-        ${('<i class="bar ' + color + '"></i>').repeat(full)}
-        ${Array.from({ length: 10 }, (_, i) => `<i class="cell ${color}${i < units ? ' full' : ''}"></i>`).join('')}
-      </span></div>`;
-  };
+      ${tenBlocks(n, { slots: true, color })}</div>`;
   return `<div class="fig-bridge">${row(spec.a, 'warm', 'Arancioni')}${row(spec.b, 'blue', 'Blu')}</div>`;
 }
 

@@ -80,13 +80,14 @@ export function pathPosition(path, step) {
 }
 
 const storageKey = (id) => `cdd-path-v1-${id}`;
-function loadPath(id) {
+function loadPath(id, storage) {
+  if (storage) return storage.oldRead(storageKey(id)) || {};
   try { return JSON.parse(localStorage.getItem(storageKey(id))) || {}; }
   catch { return {}; }
 }
 
-export function resumePath(id) {
-  return loadPath(id).resume || 0;
+export function resumePath(id, storage) {
+  return loadPath(id, storage).resume || 0;
 }
 
 function clipScreen(clip, key) {
@@ -242,7 +243,8 @@ export function bindClipCard(root, seconds, state, save) {
   const status = root.querySelector('.clip-status');
   let left = state.watched ? 0 : seconds;
   const showTimer = () => {
-    timer.innerHTML = left > 0 ? `Tempo per pensare: <strong>${left}</strong> s` : 'Tempo di riflessione finito.';
+    timer.innerHTML = left > 0 ? `Tempo per pensare: <strong>${left}</strong> s`
+      : seconds === 0 ? 'Prenditi il tempo che ti serve.' : 'Tempo di riflessione finito.';
     play.disabled = left > 0;
   };
   showTimer();
@@ -289,10 +291,10 @@ export function bindClipCard(root, seconds, state, save) {
   });
 }
 
-export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
+export function renderPath(main, id, clips, requestedStep = 0, optionalId, storage) {
   const p = paths.find((path) => path.id === id);
   if (!p) return false;
-  const progress = loadPath(id);
+  const progress = loadPath(id, storage);
   const base = `#/percorso/${id}`;
   const extras = [...p.extra, ...p.extra.flatMap((key) => lines[key]?.follow || []), ...(id === 'euro' ? ['receipt'] : [])];
   if (optionalId && !extras.includes(optionalId)) return false;
@@ -339,7 +341,7 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
     ? step.key === 'a10' ? 'receipt' : step.spec?.follow
     : order[position + 1];
   const nextUrl = optionalId ? `${base}/extra/${next}` : `${base}/${next}`;
-  main.innerHTML = `<p class="journey-crumb"><a class="crumb" href="#/">← Tutti i percorsi</a>
+  main.innerHTML = `<p class="journey-crumb"><a class="crumb" href="#/biblioteca">← Tutti i percorsi</a>
     ${index || optionalId ? `<strong>${esc(p.short)}</strong>` : ''}</p>
     ${optionalId ? '<p class="journey-progress">Allenamento facoltativo</p>' : `<div class="journey-progress" role="progressbar"
       aria-label="Avanzamento del percorso" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${position + 1}">
@@ -355,6 +357,7 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
          : ''}
     </nav>`;
   const save = () => {
+    if (storage) { storage.oldWrite(storageKey(id), progress); return; }
     try { localStorage.setItem(storageKey(id), JSON.stringify(progress)); } catch {}
   };
   const state = step.key ? progress[step.key] ||= {} : {};
@@ -387,7 +390,8 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId) {
     });
   }
   main.querySelector('.restart-path')?.addEventListener('click', () => {
-    try { localStorage.removeItem(storageKey(id)); } catch {}
+    if (storage) storage.oldRemove(storageKey(id));
+    else { try { localStorage.removeItem(storageKey(id)); } catch {} }
     location.hash = base;
   });
   save();

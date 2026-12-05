@@ -7,6 +7,7 @@ import { listPaths, renderPath, resumePath, pathPosition, clipCardHtml, bindClip
 import { clipQuestions } from './path-activities.js';
 import { riddleInputs } from './riddle-inputs.js';
 import { renderMateriali } from './materiali.js';
+import { adventureStore, leaveAdventure, renderAdventure } from './avventura.js';
 
 const ACCENT = { v1: '#F97316', v2: '#0284C7', v3: '#16A34A', v4: '#8B5CF6' };
 const DEEP = { v1: '#B45309', v2: '#075985', v3: '#15803D', v4: '#6D28D9' };
@@ -70,6 +71,7 @@ function vars(id) {
 }
 
 function buzz(pattern) {
+  if (!adventureStore.profile().settings.haptics || adventureStore.profile().settings.calm) return;
   try { navigator.vibrate?.(pattern); } catch { /* unsupported: fine */ }
 }
 
@@ -81,11 +83,9 @@ function toast(msg) {
 }
 
 function store(key, value) {
-  try {
-    if (value === undefined) return JSON.parse(localStorage.getItem(key) || 'null');
-    localStorage.setItem(key, JSON.stringify(value));
-    return value;
-  } catch { return null; }
+  if (value === undefined) return adventureStore.oldRead(key);
+  adventureStore.oldWrite(key, value);
+  return value;
 }
 
 function scoreAdd(video, ok) {
@@ -99,6 +99,7 @@ function scoreAdd(video, ok) {
 }
 
 function practiceTiming() {
+  if (adventureStore.profile().settings.calm) return 'untimed';
   const value = store(TIMING_KEY);
   return ['standard', 'extended', 'untimed'].includes(value) ? value : 'standard';
 }
@@ -248,6 +249,8 @@ function burst(x, y, { n = 80, power = 1 } = {}) {
 }
 
 function celebrateAt(el) {
+  const prefs = adventureStore.profile().settings;
+  if (!prefs.particles || prefs.calm || prefs.motion === 'off' || prefs.quality === 'low') return;
   if (!el) return;
   const r = el.getBoundingClientRect();
   burst(r.left + r.width / 2, r.top + r.height / 2, { n: 70, power: 0.9 });
@@ -296,7 +299,7 @@ function home() {
     <h2 id="path-heading" tabindex="-1">Scegli un percorso</h2>
     <section class="grid courses topic-paths" aria-label="Percorsi didattici">
       ${listPaths().map((p) => {
-        const resume = resumePath(p.id);
+        const resume = resumePath(p.id, adventureStore);
         return `<article class="card course" style="--accent:${p.color};--btn:${p.color};--on-accent:#fff;--tint:${p.color}18">
         <span class="badge">${esc(p.range)}</span><h3>${esc(p.title)}</h3><p>${esc(p.intro)}</p>
          <div class="actions"><a class="btn primary wide" href="#/percorso/${p.id}${resume ? `/${resume}` : ''}">${resume ? `Riprendi dal passo ${pathPosition(p, resume)}` : 'Inizia il percorso'}</a></div>
@@ -328,7 +331,7 @@ function home() {
 }
 
 function percorso(id, step = 0, optionalId) {
-  if (!renderPath(main, id, db.clips || [], step, optionalId)) home();
+  if (!renderPath(main, id, db.clips || [], step, optionalId, adventureStore)) home();
 }
 
 function eserciziario(id) {
@@ -1085,7 +1088,9 @@ function info() {
 /* ------------------------------- router --------------------------------- */
 
 const ROUTES = [
-  [/^\/?$/, home],
+  [/^\/?$/, () => renderAdventure(main, db)],
+  [/^\/avventura(?:\/([a-z]+)(?:\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?)?)?$/, (...parts) => renderAdventure(main, db, ...parts)],
+  [/^\/biblioteca$/, home],
   [/^\/percorso\/([a-z0-9-]+)(?:\/(?:(\d+)|extra\/([a-z0-9]+)))?$/, percorso],
   [/^\/corso\/(v\d)$/, corso],
   [/^\/gioca\/?(v\d)?$/, gioca],
@@ -1110,6 +1115,7 @@ function markTab(path) {
 
 function render() {
   if (stopRound) { stopRound(); stopRound = null; }
+  leaveAdventure();
   toastEl.classList.remove('show');
   const path = (location.hash || '#/').replace(/^#/, '');
   const exerciseScreen = /^\/(?:gioca\/v\d|ripasso\/v\d|indovinelli\/v\d)\/?$/.test(path);
@@ -1119,7 +1125,7 @@ function render() {
     const m = path.match(re);
     if (m) {
       fn(...m.slice(1));
-      (main.querySelector('#journey-step-title') || main).focus({ preventScroll: true });
+      (main.querySelector('#journey-step-title, .av-root h1[tabindex]') || main).focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }

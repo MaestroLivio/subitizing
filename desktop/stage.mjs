@@ -8,7 +8,11 @@ const source = path.resolve(here, '..');
 const entries = [
   'index.html', 'styles.css', 'app.js', 'art.js', 'sw.js',
   'paths.js', 'path-activities.js', 'path-play.js', 'path-figures.js',
-  'riddle-inputs.js', 'materiali.js', 'materiali-gioco.js', 'manifest.webmanifest', 'data', 'captions', 'icons',
+  'riddle-inputs.js', 'materiali.js', 'materiali-gioco.js', 'manifest.webmanifest',
+  'avventura.css', 'avventura.js', 'avventura-dati.js', 'avventura-stato.js',
+  'avventura-audio.js', 'avventura-prove.js', 'avventura-arte.js',
+  'avventura-allenamento.js', 'avventura-difficolta.js', 'avventura-storia.js',
+  'avventura-arcade.js', 'avventura-strategie.js', 'data', 'captions', 'icons',
   'clips', 'assets',
 ];
 

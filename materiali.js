@@ -230,7 +230,7 @@ function numeric(value) {
   return match && { value: Number(match[1].replace('−', '-').replace(',', '.')), unit: match[2]?.toLowerCase() };
 }
 
-function matches(field, entry) {
+export function matches(field, entry) {
   if (field.mode === 'choice') return compact(entry) === compact(field.answer);
   const expected = numeric(field.answer);
   const actual = numeric(entry);

@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Colpo d’occhio">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="avventura.css">
 </head>
 <body>
 <a class="skip" href="#main">Vai al contenuto</a>
@@ -33,7 +34,7 @@
 <main id="main" tabindex="-1"></main>
 
 <nav class="tabbar" aria-label="Sezioni">
-  <a href="#/" data-tab="home"><span class="ico" aria-hidden="true">▦</span><span>Percorsi</span></a>
+  <a href="#/" data-tab="home"><span class="ico" aria-hidden="true">▦</span><span>Avventura</span></a>
   <a href="#/gioca" data-tab="gioca"><span class="ico" aria-hidden="true">★</span><span>Gioca</span></a>
   <a href="#/materiali" data-tab="clip"><span class="ico" aria-hidden="true">&#9654;&#xFE0E;</span><span>Materiali</span></a>
   <a href="#/info" data-tab="info"><span class="ico" aria-hidden="true">?</span><span>Info</span></a>
@@ -46,6 +47,7 @@
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="av-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
