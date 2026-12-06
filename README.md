@@ -30,21 +30,25 @@ Apri **https://maestrolivio.github.io/subitizing/** da un browser aggiornato.
 - I percorsi guidati funzionano subito; pagine e giochi restano disponibili
   offline dopo il primo caricamento.
 - **Materiali** raccoglie tre video, 18 clip di spiegazione e 243 allenamenti
-  individuali, di cui 30 nuovi su tappa alla decina e bilancia. Puoi provare
-  salti sulla linea, segnare caselle e restringere un intervallo con la
-  bilancia interattiva.
+  individuali. Ogni scheda ha una versione sul banco che conserva consegna,
+  dati, campi e figura originali; la scheda di consultazione resta disponibile.
+- **Allenamenti**: le 243 schede sono divise in 27 tipologie e 42 gruppi
+  tipologia/difficoltà. «Nuova partita» mescola fino a cinque schede dello
+  stesso gruppo, con seme salvato: ricaricare non cambia i numeri. I conti
+  consegnati si ritrovano in «I miei progetti».
 - **Laboratorio**: ogni problema parte dalla descrizione. Il banco è vuoto:
-  il bambino prepara gli oggetti, li sposta, può superare il bersaglio e
-  correggersi, poi scrive l’equazione. Nessun completamento automatico.
+  il bambino posa gli oggetti con un tocco o un trascinamento, può superare il
+  bersaglio e correggersi, poi scrive l’equazione. Nessun completamento
+  automatico e nessun pulsante di preparazione.
 - **Missioni extra** propone sei serie graduate da dodici problemi,
   Arcade e strategie con lo stesso banco interattivo.
   La modalità LIM alterna progetto e spiegazione del lavoro.
-- La storia del vento Soffio accompagna le 24 missioni con scene interattive
-  e registrazioni italiane generate con VoiceStudio. Dalle impostazioni si
-  possono scaricare voci e musica per l’uso offline.
+- La storia del vento Soffio accompagna le 24 missioni con dialoghi in prima
+  persona, scelte che restano nel diario e due sentieri intermedi liberi.
+  Le 649 battute sono registrate in italiano con VoiceStudio e si possono
+  scaricare dalle impostazioni, insieme alle figure delle 243 schede.
 - La fluidità viene allenata con situazioni differenti e passaggi progressivi,
-  senza gare di velocità. Le 243 schede precedenti restano nella biblioteca:
-  non sono state tutte riscritte nel nuovo formato laboratoriale.
+  senza gare di velocità.
 - I video (lezioni, eserciziari e clip) richiedono la rete e non vengono
   scaricati in automatico: servono per risparmiare dati.
 - Su telefono puoi aggiungere il sito alla schermata Home dal menu del browser.

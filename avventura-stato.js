@@ -73,8 +73,9 @@ export function worldOpen(profile, world) {
 }
 export function levelOpen(profile, world, level) {
   if (!worldOpen(profile, world)) return false;
-  const main = world.levels.filter(item => !item.side);
-  const prerequisites = level.side ? [main[0]] : main.slice(0, main.indexOf(level));
+  if(profile.steps[sessionKey(world,level)]||profile.sessions[sessionKey(world,level)]?.started)return true;
+  const index=world.levels.indexOf(level);
+  const prerequisites=index===0?[]:level.boss?world.levels.slice(1,-1):[world.levels[0]];
   return prerequisites.every(item => profile.steps[sessionKey(world, item)]);
 }
 

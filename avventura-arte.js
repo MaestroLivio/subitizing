@@ -67,8 +67,8 @@ function landmark(type) {
 
 export function landscape(world, levels) {
   const points = levels.map(level => [level.x * 10, level.y * 5.9]);
-  const route = points.filter((_, i) => !levels[i].side);
-  const detours = points.filter((_, i) => levels[i].side);
+  const edges = levels.length===4?[[0,1],[0,2],[1,3],[2,3]]:points.slice(1).map((_,i)=>[i,i+1]);
+  const paths=edges.map(([a,b])=>`M${points[a].join(' ')}L${points[b].join(' ')}`);
   return `<svg class="av-landscape" viewBox="0 0 1000 590" preserveAspectRatio="none" role="presentation">
     <defs>
       <linearGradient id="av-sky" x2="0" y2="1"><stop stop-color="${world.theme[0]}"/><stop offset="1" stop-color="${world.theme[1]}"/></linearGradient>
@@ -89,9 +89,8 @@ export function landscape(world, levels) {
       <path d="M122 485h32m44-11h29m151 57h35m143-18h43m125-133h31m160-44h42"/>
     </g>
     ${landmark(world.symbol)}
-    <path d="${route.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')}" fill="none" stroke="${world.theme[0]}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${route.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')}" fill="none" stroke="${world.theme[3]}" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round" stroke-linejoin="round"/>
-    ${detours.map(point => `<path d="M${route[Math.max(0, route.length - 2)].join(' ')}L${point.join(' ')}" stroke="#eef8d3" opacity=".82" stroke-width="5" stroke-dasharray="4 12" fill="none"/>`).join('')}
+    ${paths.map(path=>`<path d="${path}" fill="none" stroke="${world.theme[0]}" stroke-width="18" stroke-linecap="round"/>
+      <path d="${path}" fill="none" stroke="${world.theme[3]}" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>`).join('')}
     <g opacity=".62" fill="#d5efbb">${[65, 110, 341, 456, 611, 881, 950].map((x, i) => {
       const y = 505 + (i % 3) * 22;
       return `<path d="M${x} ${y}q-19-24-26-8 4 16 26 16 15-3 20-25-14-2-20 17z"/>`;

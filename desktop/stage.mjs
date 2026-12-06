@@ -14,7 +14,8 @@ const entries = [
   'avventura-allenamento.js', 'avventura-difficolta.js', 'avventura-storia.js',
   'avventura-arcade.js', 'avventura-strategie.js', 'data', 'captions', 'icons',
   'avventura-curricolo.js', 'avventura-laboratorio.js', 'avventura-laboratorio.css',
-  'avventura-racconto.js', 'avventura-voci.js',
+  'avventura-racconto.js', 'avventura-voci.js', 'avventura-dialoghi.js',
+  'avventura-schede.js', 'avventura-voce-testi.js',
   'clips', 'assets',
 ];
 

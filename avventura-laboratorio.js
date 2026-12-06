@@ -1,235 +1,289 @@
 import { esc, moneyImage } from './path-play.js';
-import { tenBlocks } from './path-figures.js';
 import { balanceArt } from './avventura-arte.js';
 import { LAB_TOOLS } from './avventura-curricolo.js';
 
 const sum = pieces => pieces.reduce((n, p) => n + p.value, 0);
-const clone = value => JSON.parse(JSON.stringify(value));
-const supplies = (round, tool) => tool === 'monete' ? [1, 2, 5, 10, 20, 50, 100] : tool === 'bilancia' ? [1, 5, 10, 100] : [1, 2, 3, 4, 5, 10];
-export function equationTiles(round) {
-  // La massa ignota non entra mai nella tastiera: solo riferimenti pubblici.
-  const candidates = round.weigh ? [1, 5, 10, 20, 50, 100, 200, 3]
-    : [...new Set([round.a, round.b, round.target, Math.max(0, round.target - 1), round.target + 1, 10, 5, 1])];
-  const offset = [...round.id].reduce((n, c) => n + c.codePointAt(0), 0) % candidates.length;
-  return [...candidates.slice(offset), ...candidates.slice(0, offset)].map(String);
-}
+const supplies = tool => tool === 'monete' ? [1, 2, 5, 10, 20, 50, 100]
+  : tool === 'bilancia' ? [1, 5, 10, 100] : [1, 2, 3, 4, 5, 10];
 const btn = (label, cmd, value = '', extra = '') => `<button type="button" class="av-button" data-lab="${cmd}" data-value="${esc(value)}" ${extra}>${label}</button>`;
-export function labState(input) {
-  return input.lab ||= { tool: '', stage: 'setup', pieces: [], history: [], redo: [], equation: '', nextId: 0, color: 'orange', zone: 'a', selected: null };
+const toolFor = round => round.artifact || round.tools?.[0] || 'nido';
+const exchanges = { 2:[1,1], 5:[2,2,1], 10:[5,5], 20:[10,10], 50:[20,20,10], 100:[50,50] };
+function exactGroup(pieces, target, required) {
+  const first = pieces.find(p => p.id === required);
+  if (!first || first.value > target) return null;
+  const choices = new Map([[first.value, [first]]]);
+  for (const p of pieces) {
+    if (p === first) continue;
+    for (const [value, group] of [...choices]) {
+      const next = value + p.value;
+      if (next <= target && !choices.has(next)) choices.set(next, [...group, p]);
+    }
+  }
+  return choices.get(target);
 }
-const remember = state => {
-  state.history.push(clone({ ...state, history: [], redo: [] }));
-  if (state.history.length > 80) state.history.shift();
-  state.redo = [];
-};
+export function labState(input, round) {
+  const state = input.lab ||= { version: 2, pieces: [], equation: '', nextId: 0, selected: null, visited: [], keyboard: 'tiles' };
+  state.pieces ||= []; state.visited ||= [];
+  if (round) state.tool = toolFor(round);
+  return state;
+}
 export function labTotals(state) {
   return Object.fromEntries(['a', 'b', 'c'].map(zone => [zone, sum(state.pieces.filter(p => p.zone === zone))]));
 }
+export function equationTiles(round) {
+  const values = round.weigh ? [1, 5, 10, 20, 50, 100, 200, 3]
+    : [...new Set([round.a, round.b, round.target, Math.max(0, round.target - 1), round.target + 1, 10, 5, 1])];
+  const offset = [...round.id].reduce((n, c) => n + c.codePointAt(0), 0) % values.length;
+  return [...values.slice(offset), ...values.slice(0, offset)].map(String);
+}
 function expression(raw) {
-  const text = raw.replaceAll('−', '-').replaceAll(' ', '');
-  const sides = text.split('=');
+  const sides = raw.replaceAll('−', '-').replaceAll(' ', '').split('=');
   if (sides.length < 2 || sides.length > 4) return null;
-  const values = sides.map(side => {
-    if (!/^\d+(?:[+-]\d+)*$/.test(side)) return NaN;
-    return (side.match(/[+-]?\d+/g) || []).reduce((total, n) => total + Number(n), 0);
-  });
+  const values = sides.map(side => /^\d+(?:[+-]\d+)*$/.test(side)
+    ? side.match(/[+-]?\d+/g).reduce((n, term) => n + Number(term), 0) : NaN);
   return values.every(Number.isFinite) ? { sides, values, true: values.every(n => n === values[0]) } : null;
 }
 export function validateLab(round, state) {
-  if (!state.tool || !state.snapshot) return { correct: false, reason: 'setup', message: 'Prepara e conferma la scena della storia prima di consegnare.' };
   const total = labTotals(state);
-  const first = state.snapshot;
   if (round.weigh) {
-    if (!state.chest || total.c !== round.target) return { correct: false, reason: 'balance', message: 'Osserva i due piatti e confronta i pesetti. Il progetto resta modificabile.' };
+    if (!state.chest || total.c !== round.target) return { correct: false, reason: 'balance', message: 'Confronta i piatti e i pesetti. Puoi cambiare il progetto.' };
   } else {
-    if (first.a !== round.a || first.b !== (round.operation === '+' ? round.b : 0) || first.c !== 0 ||
-      first.orange !== round.a || first.blue !== (round.operation === '+' ? round.b : 0)) {
-      return { correct: false, reason: 'setup', message: 'Riascolta i dati: la scena iniziale che hai preparato non li rappresenta ancora. Torna a preparare il banco.' };
+    const orange = sum(state.pieces.filter(p => p.color !== 'blue'));
+    const blue = sum(state.pieces.filter(p => p.color === 'blue'));
+    if (orange !== round.a || blue !== (round.operation === '+' ? round.b : 0)) {
+      return { correct: false, reason: 'setup', message: 'Riascolta i dati: confrontali con il materiale arancione e blu che hai preso.' };
     }
-    if (round.operation === '+' ? total.c !== round.target || total.a !== 0 || total.b !== 0
-      : total.a !== round.target || total.b !== round.b || total.c !== 0) {
-      return { correct: false, reason: 'result', message: 'Confronta ciò che hai riunito o separato con la richiesta della storia.' };
+    // Riunire è possibile in qualunque carico, non soltanto nella zona C.
+    const reunited = Object.values(total).some(n => n === round.target) && Object.values(total).filter(n => n !== 0).length === 1;
+    if (round.operation === '+' ? !reunited : total.a !== round.target || total.b !== round.b || total.c !== 0) {
+      return { correct: false, reason: 'result', message: 'Confronta ciò che hai riunito o separato con la richiesta.' };
     }
-    if (round.via && !state.visited?.includes(round.via)) return { correct: false, reason: 'waypoint', message: 'Il totale è coerente. La consegna chiede anche di passare per la decina: riprova il trasferimento tra i carichi.' };
+    if (round.via && !state.visited.includes(round.via)) return { correct: false, reason: 'waypoint', message: 'Il totale va bene. Prova anche la tappa alla decina richiesta dalla storia.' };
   }
   const eq = expression(state.equation);
-  if (!eq) return { correct: false, reason: 'equation', message: 'Scrivi un’uguaglianza completa con numeri, segni e uguale.' };
-  if (!eq.true || eq.values[0] !== round.target) return { correct: false, reason: 'equation', message: 'Il conto e il materiale raccontano la stessa quantità? Puoi modificare entrambi.' };
-  if (!eq.sides.includes(String(round.target))) return { correct: false, reason: 'equation', message: 'Il conto descrive i gruppi. Scrivi anche la quantità che hai trovato, da sola in un membro dell’uguaglianza.' };
+  if (!eq) return { correct: false, reason: 'equation', message: 'Scrivi il conto completo, con il segno uguale.' };
+  if (!eq.true || eq.values[0] !== round.target || !eq.sides.includes(String(round.target))) {
+    return { correct: false, reason: 'equation', message: 'Il conto racconta la quantità che hai trovato? Confrontalo con il banco.' };
+  }
   if (!round.weigh) {
     const normal = `${round.a}${round.operation === '−' ? '-' : '+'}${round.b}`;
-    const reversed = `${round.b}+${round.a}`;
-    if (!eq.sides.some(side => side === normal || round.operation === '+' && side === reversed)) {
-      return { correct: false, reason: 'equation', message: 'Il conto è vero. Usa anche i due dati della storia per raccontare proprio questa azione.' };
+    if (!eq.sides.some(side => side === normal || round.operation === '+' && side === `${round.b}+${round.a}`)) {
+      return { correct: false, reason: 'equation', message: 'Il conto è vero. Usa anche i due dati della storia per raccontare questa azione.' };
     }
   } else {
-    const weights = state.pieces.filter(p => p.zone === 'c').map(p => p.value).sort((a, b) => a - b);
-    if (!eq.sides.some(side => !side.includes('-') && side.split('+').map(Number).sort((a, b) => a - b).join() === weights.join())) {
-      return { correct: false, reason: 'equation', message: 'Scrivi la composizione dei pesetti che hai usato sul piatto.' };
+    const weights = state.pieces.filter(p => p.zone === 'c').map(p => p.value).sort((a,b) => a-b).join();
+    if (!eq.sides.some(side => !side.includes('-') && side.split('+').map(Number).sort((a,b) => a-b).join() === weights)) {
+      return { correct: false, reason: 'equation', message: 'Scrivi la composizione dei pesetti che hai usato.' };
     }
   }
   return { correct: true };
 }
 export function labMove(round, input, cmd, value) {
-  const state = labState(input);
+  const state = labState(input, round);
   if (cmd === 'submit') return validateLab(round, state);
-  if (cmd === 'undo' || cmd === 'redo') {
-    const source = state[cmd === 'undo' ? 'history' : 'redo'];
-    const previous = source.pop();
-    if (!previous) return {};
-    const history = state.history, redo = state.redo;
-    (cmd === 'undo' ? redo : history).push(clone({ ...state, history: [], redo: [] }));
-    Object.assign(state, previous, { history, redo });
-    return {};
-  }
-  if (cmd === 'select') { state.selected = Number(value); return {}; }
-  if (cmd === 'color') { state.color = value; return {}; }
-  if (cmd === 'zone') {
-    if (state.selected != null) return labMove(round, input, 'move', value);
-    state.zone = value; return {};
+  if (cmd === 'equation') { state.equation = String(value).slice(0, 70); return {}; }
+  if (cmd === 'caret') {
+    const [start,end]=String(value).split(':').map(Number);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return {};
+    state.caret=Math.max(0,Math.min(state.equation.length,start));state.selectionEnd=Math.max(state.caret,Math.min(state.equation.length,end));return {};
   }
   if (cmd === 'key') {
-    if (!/^(?:\d{1,3}|[+−=])$/.test(value) || state.equation.length >= 70) return {};
-    remember(state); state.equation += value; return {};
+    if (/^(?:\d{1,3}|[+−=])$/.test(value)) {
+      const start=state.caret??state.equation.length,end=state.selectionEnd??start;
+      if (state.equation.length - (end-start) + String(value).length > 70) return {};
+      state.equation=state.equation.slice(0,start)+value+state.equation.slice(end);
+      state.caret=start+String(value).length;state.selectionEnd=state.caret;
+    }
+    return {};
   }
-  if (cmd === 'erase') { remember(state); state.equation = state.equation.slice(0, -1); return {}; }
-  if (cmd === 'clear') { remember(state); state.equation = ''; return {}; }
-  if (cmd === 'register') { state.register = !state.register; return {}; }
+  if (cmd === 'erase') {
+    const start=state.caret??state.equation.length,end=state.selectionEnd??start,from=end>start?start:Math.max(0,start-1);
+    state.equation=state.equation.slice(0,from)+state.equation.slice(end);state.caret=from;state.selectionEnd=from;return {};
+  }
   if (cmd === 'keyboard') { state.keyboard = value; return {}; }
-  if (cmd === 'tool') {
-    if (!round.tools.includes(value)) return {};
-    remember(state); state.tool = value; return {};
+  if (cmd === 'chest') { state.chest = !state.chest; return {}; }
+  if (cmd === 'release') { state.selected = null; return {}; }
+  if (cmd === 'grab') { state.selected=Number(value);return {}; }
+  if (cmd === 'select') {
+    // Secondo tocco sullo stesso pezzo: restituzione. Nessun tasto cancella.
+    if (state.selected === Number(value)) return labMove(round, input, 'return');
+    state.selected = Number(value); return {};
   }
-  if (cmd === 'chest') { remember(state); state.chest = !state.chest; return {}; }
-  if (cmd === 'start') {
-    remember(state);
-    state.snapshot = { ...labTotals(state),
-      orange: sum(state.pieces.filter(p => p.color === 'orange')),
-      blue: sum(state.pieces.filter(p => p.color === 'blue')) };
-    state.stage = 'work'; state.visited = []; return {};
-  }
-  if (cmd === 'setup') { remember(state); state.stage = 'setup'; state.snapshot = null; return {}; }
+  if (cmd === 'zone') return state.selected == null ? {} : labMove(round, input, 'move', value);
   if (cmd === 'add') {
-    // Magazzino identico per famiglia, indipendente dal bersaglio. Non blocca il superamento.
-    const allowed = supplies(round, state.tool);
-    if (!allowed.includes(Number(value))) return {};
-    if (state.pieces.length >= 180) return { message: 'Il tavolo contiene molti oggetti. Puoi raggruppare o rimettere materiale in magazzino.' };
-    if (state.stage !== 'setup' && !round.weigh) return { message: 'Per aggiungere materiale dal magazzino torna a preparare la scena. Durante il lavoro sposta i tuoi oggetti.' };
-    remember(state);
-    state.pieces.push({ id: ++state.nextId, value: Number(value), color: state.color, zone: round.weigh ? 'c' : state.zone });
+    const [color, raw] = String(value).split(':');
+    const n = Number(raw);
+    if (!['orange','blue'].includes(color) || color === 'blue' && (round.operation !== '+' || round.weigh) || !supplies(state.tool).includes(n)) return {};
+    if (state.pieces.length >= 180) return { message: 'Raggruppa il materiale o riportane una parte in magazzino.' };
+    state.pieces.push({ id: ++state.nextId, value: n, color, zone: round.weigh ? 'c' : color === 'blue' ? 'b' : 'a' });
+    state.selected = null; state.visited = []; return {};
+  }
+  const piece = state.pieces.find(p => p.id === state.selected);
+  if (!piece) return {};
+  if (cmd === 'return') {
+    state.pieces = state.pieces.filter(p => p.id !== piece.id); state.selected = null; state.visited = []; return {};
+  }
+  if (cmd === 'move' && ['a','b','c'].includes(value) && (!round.weigh || value === 'c')) {
+    piece.zone = value; state.selected = null;
+    if (piece.color === 'blue' && value === 'a' &&
+      sum(state.pieces.filter(p => p.color !== 'blue')) === round.a &&
+      sum(state.pieces.filter(p => p.color === 'blue')) === round.b) state.visited.push(labTotals(state).a);
     return {};
   }
-  if (cmd === 'move' || cmd === 'return' || cmd === 'split' || cmd === 'group') {
-    const piece = state.pieces.find(p => p.id === state.selected);
-    if (!piece) return { message: 'Scegli prima un oggetto o un gruppo.' };
-    remember(state);
-    if (cmd === 'return') {
-      if (state.stage !== 'setup' && !round.weigh) return { message: 'I pezzi del lavoro si conservano. Torna alla preparazione per cambiare il materiale iniziale.' };
-      state.pieces = state.pieces.filter(p => p.id !== piece.id);
-    }
-    if (cmd === 'move' && ['a', 'b', 'c'].includes(value)) piece.zone = value;
-    if (cmd === 'split' && piece.value > 1) {
-      state.pieces = state.pieces.filter(p => p.id !== piece.id);
-      const step = piece.value >= 100 ? 10 : 1;
-      for (let i = 0; i < piece.value / step; i++) state.pieces.push({ ...piece, id: ++state.nextId, value: step });
-    }
-    if (cmd === 'group') {
-      const same = state.pieces.filter(p => p.zone === piece.zone && p.color === piece.color && p.value <= 10);
-      if (sum(same) >= 10) {
-        let need = 10;
-        for (const part of same) {
-          if (!need) break;
-          const used = Math.min(need, part.value);
-          part.value -= used; need -= used;
-        }
-        state.pieces = state.pieces.filter(p => p.value > 0);
-        state.pieces.push({ ...piece, id: ++state.nextId, value: 10 });
+  if (cmd === 'split' && piece.value > 1) {
+    const step = piece.value >= 100 ? 10 : 1;
+    const parts = state.tool === 'monete' ? exchanges[piece.value] : Array(piece.value / step).fill(step);
+    if (!parts) return {};
+    if (state.pieces.length - 1 + parts.length > 180) return { message: 'Questo gruppo è grande. Sposta o restituisci prima altro materiale.' };
+    state.pieces = state.pieces.filter(p => p.id !== piece.id);
+    for (const value of parts) state.pieces.push({ ...piece, id: ++state.nextId, value });
+  }
+  if (cmd === 'group') {
+    if (['monete', 'bilancia'].includes(state.tool)) {
+      const same = state.pieces.filter(p => p.zone === piece.zone && p.color === piece.color);
+      for (const denomination of supplies(state.tool).filter(n => n > piece.value)) {
+        const group = exactGroup(same, denomination, piece.id);
+        if (!group) continue;
+        const ids = new Set(group.map(p => p.id));
+        state.pieces = state.pieces.filter(p => !ids.has(p.id));
+        state.pieces.push({ ...piece, id: ++state.nextId, value: denomination });
+        state.selected = null;
+        return {};
       }
+      return { message: 'Per questo cambio seleziona un gruppo di pezzi con lo stesso valore complessivo.' };
     }
-    state.selected = null;
-    if (state.stage === 'work') (state.visited ||= []).push(labTotals(state).a);
-    return {};
+    const same = state.pieces.filter(p => p.zone === piece.zone && p.color === piece.color && p.value < 10);
+    if (sum(same) >= 10) {
+      let need = 10;
+      for (const part of same) { const used = Math.min(need, part.value); part.value -= used; need -= used; if (!need) break; }
+      state.pieces = state.pieces.filter(p => p.value > 0);
+      state.pieces.push({ ...piece, id: ++state.nextId, value: 10 });
+    }
   }
+  state.selected = null;
   return {};
 }
-function pieceArt(piece, tool) {
-  if (tool === 'monete') return `${moneyImage(piece.value)}<span>${piece.value} €</span>`;
-  if (tool === 'bilancia') return `<span class="lab-weight">${piece.value}<small>g</small></span>`;
-  if (tool === 'nido' && piece.value < 100) return `<span class="lab-eggs">${Array.from({ length: piece.value }, () => '<i></i>').join('')}</span>`;
-  return tenBlocks(piece.value, { color: piece.color === 'blue' ? 'blue' : '' });
+function row(n, shape = 'dot', offset = 0) {
+  // La cinquina è un gruppo indivisibile nel layout, anche in un contenitore stretto.
+  return `<span class="lab-row" data-quantity="${n}">${Array.from({ length: Math.ceil(n / 5) }, (_, group) =>
+    `<span class="lab-five">${Array.from({ length: Math.min(5, n - group * 5) }, (_, i) =>
+      `<i class="lab-unit lab-${shape}${shape === 'bead' ? (Math.floor((offset + group*5+i)/5)%2 ? ' bead-green' : ' bead-yellow') : ''}"></i>`).join('')}</span>`).join('')}</span>`;
 }
-export function renderLab(round, input) {
-  const state = labState(input);
-  const total = labTotals(state);
-  const names = round.weigh ? { a: 'Cofanetto', b: 'Appoggio', c: 'Pesetti' }
-    : round.operation === '−' ? { a: 'Carico rimasto', b: 'Pezzi usati / prezzo', c: 'Appoggio libero' }
-    : { a: 'Primo carico', b: 'Secondo carico', c: 'Carico riunito' };
+export function pieceArt(piece, tool, offset = 0) {
+  const n = piece.value;
+  if (tool === 'monete') return `${moneyImage(n)}<span>${n} €</span>`;
+  if (tool === 'bilancia') return `<span class="lab-weight">${n}<small>g</small></span>`;
+  if (tool === 'abaco') return `<span class="lab-abacus-piece">${[[100,'C'],[10,'D'],[1,'U']].map(([base,label]) => {
+    const count = Math.floor(n/base)%10;
+    return count ? `<span><small>${label}</small>${row(count, 'dot')}</span>` : '';
+  }).join('')}</span>`;
+  if (tool === 'linea') return `<span class="lab-hop" aria-hidden="true">⌒<small>+${n}</small></span>`;
+  if (tool === 'frame') {
+    return `<span class="lab-frames">${Array.from({ length: Math.ceil(n/10) }, (_, index) =>
+      `<span class="lab-row lab-frame" data-quantity="${Math.min(10,n-index*10)}">${[0,1].map(group =>
+        `<span class="lab-five">${Array.from({length:5}, (_, i) =>
+          `<i class="lab-frame-slot">${index*10+group*5+i<n?'<i class="lab-unit lab-dot"></i>':''}</i>`).join('')}</span>`).join('')}</span>`).join('')}</span>`;
+  }
+  if (tool === 'cubi') {
+    const tens = Math.floor(n/10), units = n%10;
+    return `<span class="lab-blocks">${Array.from({length:tens}, () => '<i class="lab-ten-rod"></i>').join('')}${units ? row(units, tool === 'frame' ? 'dot' : 'cube') : ''}</span>`;
+  }
+  return row(n, { nido:'egg', cristalli:'crystal', pietre:'stone', componenti:'gear', collana:'bead' }[tool] || 'dot', offset);
+}
+function lineArt(state, zone) {
+  const total = labTotals(state)[zone], domain = Math.max(120,Math.ceil(total/10)*10),step=Math.ceil(domain/120)*10;
+  const x = n => 12 + Math.max(0,Math.min(domain,n))/domain*696;
+  let at = 0;
+  return `<svg class="lab-line" viewBox="0 0 720 64" aria-hidden="true"><path d="M12 38H708" stroke="#a9c5c6" stroke-width="2"/>
+    ${Array.from({length:Math.floor(domain/step)+1},(_,i) => `<path d="M${x(i*step)} 33v10" stroke="#a9c5c6"/><text x="${x(i*step)}" y="58" text-anchor="middle" fill="#e9f2da" font-size="12">${i*step}</text>`).join('')}
+    ${state.pieces.filter(p=>p.zone===zone).map(p=>{ const from=at;at+=p.value;return `<path d="M${x(from)} 30Q${(x(from)+x(at))/2} 0 ${x(at)} 30" fill="none" stroke="${p.color==='blue'?'#0284C7':'#F97316'}" stroke-width="3"/>`;}).join('')}
+    <circle cx="${x(total)}" cy="38" r="5" fill="#ffcd73"/></svg>`;
+}
+export function renderLab(round, input, options = {}) {
+  const state = labState(input, round), tool = state.tool, total = labTotals(state);
+  const colors = round.operation === '+' && !round.weigh ? ['orange','blue'] : ['orange'];
+  const zones = round.weigh ? ['c'] : round.operation === '−' ? ['a','b'] : ['a','b','c'];
+  const names = options.names || (round.weigh ? {c:'Pesetti'} : round.operation === '−' ? {a:'Rimangono',b:round.skillWorld==='mercato'?'Prezzo':'Usati'} : {a:'Arancioni',b:'Blu',c:'Insieme'});
   const outcome = total.c === round.target ? 'equal' : total.c < round.target ? 'low' : 'high';
-  return `<section class="lab" aria-label="Laboratorio">
-    <details class="lab-instruction"><summary>Come preparo la scena</summary><p>${esc(round.setup)}</p></details>
-    <div class="lab-tools" aria-label="Scegli un artefatto">${round.tools.map(tool => btn(LAB_TOOLS[tool], 'tool', tool, `aria-pressed="${state.tool === tool}"`)).join('')}</div>
-    ${!state.tool ? '<div class="lab-empty"><span aria-hidden="true">✦</span><p>Il banco è vuoto. Scegli tu lo strumento e prepara la storia.</p></div>' : `
-    <details class="lab-warehouse" ${state.stage === 'setup' || round.weigh ? 'open' : ''}><summary>Magazzino · prendi il materiale</summary><div class="lab-supply" aria-label="Magazzino">
-      ${round.weigh ? btn('Posa / riprendi il cofanetto', 'chest') : `<div class="lab-colors">${btn(`${round.skillWorld === 'officina' ? 'Viola' : 'Arancione'} · primo carico`, 'color', 'orange', `aria-pressed="${state.color === 'orange'}"`)}${round.operation === '+' ? btn('Blu · secondo carico', 'color', 'blue', `aria-pressed="${state.color === 'blue'}"`) : ''}</div>`}
-      <div class="lab-parts">${supplies(round, state.tool).map(value =>
-        btn(pieceArt({ value, color: state.color }, state.tool), 'add', value, `style="--piece-color:${state.color === 'blue' ? '#0284C7' : round.skillWorld === 'officina' ? '#8B5CF6' : '#F97316'}" aria-label="Prendi ${value}${state.tool === 'bilancia' ? ' grammi' : state.tool === 'monete' ? ' euro' : ' elementi'}" data-drag-source="${value}"`)).join('')}</div>
-    </div></details>
-    ${round.weigh && state.chest ? `<div class="lab-balance" role="img" aria-label="${outcome === 'equal' ? 'Piatti in equilibrio' : outcome === 'low' ? 'Scende il cofanetto' : 'Scendono i pesetti'}">${balanceArt('Cofanetto', outcome, null, esc, 'chest')}</div>` : ''}
-    <div class="lab-table">${['a', 'b', 'c'].filter(zone => !round.weigh || zone === 'c').map(zone => `<section class="lab-zone ${state.zone === zone ? 'lab-zone-active' : ''}" data-drop-zone="${zone}">
-      ${btn(names[zone], 'zone', zone, `aria-pressed="${state.zone === zone}"`)}
-      <div class="lab-items">${state.pieces.filter(p => p.zone === zone).map((piece, index) => btn(pieceArt(piece, state.tool), 'select', piece.id,
-        `tabindex="${state.selected === piece.id || state.selected == null && index === 0 ? 0 : -1}" aria-label="${piece.value}${state.tool === 'bilancia' ? ' grammi' : ' elementi'} ${round.skillWorld === 'officina' ? 'viola' : piece.color === 'blue' ? 'blu' : 'arancioni'}, ${names[zone]}" aria-pressed="${state.selected === piece.id}" data-piece-id="${piece.id}" style="--piece-color:${piece.color === 'blue' ? '#0284C7' : '#F97316'}"`)).join('')}</div>
-    </section>`).join('')}</div>
-    <div class="lab-actions">${btn('Apri il gruppo', 'split')}${state.tool !== 'monete' ? btn('Forma una decina', 'group') : ''}${btn('Rimetti in magazzino', 'return')}
-      ${btn('Annulla', 'undo')}${btn('Rifai', 'redo')}
-      ${state.stage === 'setup' ? btn('Ho preparato la scena: lavoro sui gruppi', 'start') : btn('Torna alla preparazione', 'setup')}
-      ${btn(state.register ? 'Torna al banco' : 'Scrivi il conto', 'register')}</div>
-    ${state.register ? `<section class="lab-register"><h2>Il cartellino del tuo lavoro</h2>
-      <output class="lab-equation" aria-label="Equazione scritta">${esc(state.equation) || '□'}</output>
-      <div class="lab-keypad">${[...(state.keyboard === 'digits' ? ['1','2','3','4','5','6','7','8','9','0'] : equationTiles(round)), '+','−','='].map(key => btn(key, 'key', key)).join('')}${btn('⌫', 'erase')}${btn('Svuota', 'clear')}${btn('Ascolta il conto', 'listen-equation')}</div>
-      ${btn(state.keyboard === 'digits' ? 'Usa tessere con numeri' : 'Usa tutte le cifre', 'keyboard', state.keyboard === 'digits' ? 'tiles' : 'digits')}</section>` : ''}
-    ${btn('Controlliamo insieme', 'submit')}
-    `}</section>`;
+  return `<section class="lab lab-direct" data-tool="${tool}" aria-label="${esc(LAB_TOOLS[tool])}">
+    ${options.workspace ?? `<div class="lab-workspace">
+      <div class="lab-warehouse" data-drop-zone="warehouse">
+        <button type="button" class="lab-stock-title" data-lab="return" aria-label="Magazzino: restituisci il pezzo selezionato">▣ <span>Magazzino</span></button>
+        <div class="lab-stock-content">${round.weigh ? btn('<span class="lab-chest">▰</span>', 'chest', '', 'aria-label="Posa o riprendi il cofanetto"') : ''}
+        ${colors.map(color => `<div class="lab-stock-row" style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':color==='blue'?'#0284C7':'#F97316'}">
+          ${supplies(tool).map(n=>btn(`${pieceArt({value:n,color},tool)}<small class="lab-stock-number">${colors.length===2?`<span aria-hidden="true">${color==='blue'?'◆':'●'}</span> `:''}${n}</small>`, 'add', `${color}:${n}`,
+            `aria-label="Prendi ${n} ${tool==='monete'?'euro':tool==='bilancia'?'grammi':color==='blue'?'elementi blu':round.skillWorld==='officina'?'componenti viola':'elementi arancioni'}" data-drag-source="${color}:${n}"`)).join('')}</div>`).join('')}</div>
+      </div>
+      ${round.weigh && state.chest ? `<div class="lab-balance" role="img" aria-label="${outcome==='equal'?'Piatti in equilibrio':outcome==='low'?'Scende il cofanetto':'Scendono i pesetti'}">${balanceArt('Cofanetto',outcome,null,esc,'chest')}</div>` : ''}
+      <div class="lab-table">${zones.map(zone=>{
+        let offset=0;
+        return `<section class="lab-zone" data-drop-zone="${zone}">
+          ${btn(names[zone],'zone',zone,`aria-label="Sposta qui il pezzo selezionato: ${names[zone]}"`)}
+          ${tool==='linea'?lineArt(state,zone):''}
+          <div class="lab-items">${state.pieces.filter(p=>p.zone===zone).map((p,i)=>{
+            const art=pieceArt(p,tool,offset); offset+=p.value;
+            return btn(`${colors.length===2?`<span class="lab-origin" aria-hidden="true">${p.color==='blue'?'◆':'●'}</span>`:''}${art}`,'select',p.id,`tabindex="${state.selected===p.id||state.selected==null&&i===0?0:-1}" aria-pressed="${state.selected===p.id}" data-piece-id="${p.id}" aria-label="${p.value} ${p.color==='blue'?'blu':round.skillWorld==='officina'?'viola':'arancioni'}, ${names[zone]}. Tocca due volte per restituire." style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':p.color==='blue'?'#0284C7':'#F97316'}"`);
+          }).join('')}</div></section>`;
+      }).join('')}</div>
+      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span>','split','','aria-label="Scomponi il gruppo selezionato" title="Scomponi"')}
+        ${btn(`<span aria-hidden="true">${tool==='monete'?'⇄':'⊞<sub>10</sub>'}</span>`,'group','',
+          `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Raggruppa una decina dello stesso colore'}"`)}
+        <span class="lab-tool-name">${esc(LAB_TOOLS[tool])}</span></div>
+      ${options.afterWorkspace || ''}
+    </div>`}
+    <section class="lab-register">${options.fields || ''}<label class="sr-only" for="lab-equation">Scrivi il conto</label>
+      <input id="lab-equation" class="lab-equation" type="text" inputmode="${options.text ? 'text' : 'none'}" maxlength="${options.text ? 512 : 70}" autocomplete="off" placeholder="Scrivi il conto" aria-label="Scrivi il conto" value="${esc(state.equation)}">
+      <div class="lab-keypad" aria-label="Tastiera matematica">${[...(state.keyboard==='digits'?['1','2','3','4','5','6','7','8','9','0']:options.values??equationTiles(round)), ...(options.signs || ['+','−','=']),...(options.keys || [])].map(key=>btn(esc(key),'key',key)).join('')}
+        ${btn('⌫','erase','','aria-label="Cancella l’ultimo simbolo"')}${btn('123','keyboard',state.keyboard==='digits'?'tiles':'digits','aria-label="Cambia tra cifre e tessere"')}
+        ${btn('♫','listen-equation','','aria-label="Ascolta il conto"')}</div>
+      ${btn('Controlliamo insieme','submit')}
+    </section>
+  </section>`;
 }
-// Puntatore unificato: mouse, dito e penna. Il tocco-tocco usa gli stessi comandi.
-export function bindLab(root, dispatch) {
-  let drag, ghost, suppress = false;
-  const clear = () => { ghost?.remove(); ghost = null; drag = null; };
-  root.addEventListener('keydown', event => {
-    if (!event.target.matches('[data-piece-id]') || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+export function bindLab(root, dispatch, saveEquation) {
+  let drag, ghost, suppress=false;
+  const clear=()=>{ghost?.remove();ghost=null;drag=null;};
+  root.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){dispatch([['release']]);return;}
+    if(!event.target.matches('[data-piece-id]')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Delete','Backspace'].includes(event.key))return;
     event.preventDefault();
-    const pieces = [...root.querySelectorAll('[data-piece-id]')];
-    const direction = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
-    pieces[(pieces.indexOf(event.target) + direction + pieces.length) % pieces.length]?.focus();
+    if(['Delete','Backspace'].includes(event.key)){dispatch([['grab',event.target.dataset.pieceId],['return']]);return;}
+    const pieces=[...root.querySelectorAll('[data-piece-id]')],dir=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1;
+    pieces[(pieces.indexOf(event.target)+dir+pieces.length)%pieces.length]?.focus();
   });
-  root.addEventListener('pointerdown', event => {
-    const item = event.target.closest('[data-piece-id], [data-drag-source]');
-    if (!item || event.button > 0) return;
-    drag = { item, id: item.dataset.pieceId, source: item.dataset.dragSource, x: event.clientX, y: event.clientY, pointer: event.pointerId };
+  root.querySelector('.lab-equation')?.addEventListener('input',event=>saveEquation?.(event.target.value,event.target.selectionStart,event.target.selectionEnd));
+  root.querySelector('.lab-equation')?.addEventListener('focus',()=>root.classList.add('lab-editing'));
+  root.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('.lab-register'))root.classList.remove('lab-editing');
+    const item=event.target.closest('[data-piece-id],[data-drag-source]');
+    if(!item||event.button>0)return;
+    drag={item,id:item.dataset.pieceId,source:item.dataset.dragSource,x:event.clientX,y:event.clientY,pointer:event.pointerId};
     item.setPointerCapture?.(event.pointerId);
   });
-  root.addEventListener('pointermove', event => {
-    if (!drag || drag.pointer !== event.pointerId || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 9 && !ghost) return;
+  root.addEventListener('pointermove',event=>{
+    if(!drag||drag.pointer!==event.pointerId||Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<9&&!ghost)return;
     event.preventDefault();
-    if (!ghost) {
-      ghost = drag.item.cloneNode(true); ghost.classList.add('lab-ghost'); ghost.setAttribute('aria-hidden', 'true'); document.body.append(ghost);
+    if(!ghost){ghost=drag.item.cloneNode(true);ghost.classList.add('lab-ghost');ghost.setAttribute('aria-hidden','true');document.body.append(ghost);}
+    ghost.style.left=`${event.clientX}px`;ghost.style.top=`${event.clientY}px`;
+  });
+  root.addEventListener('pointerup',event=>{
+    if(!drag)return;
+    if(ghost){
+      const zone=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone,saved=drag;
+      clear();suppress=true;
+      // I colori del magazzino hanno destinazioni proprie, anche se trascinati.
+      if(saved.source&&zone&&zone!=='warehouse')dispatch([['add',saved.source]]);
+      else if(saved.id&&zone)dispatch([['grab',saved.id],[zone==='warehouse'?'return':'move',zone]]);
+      setTimeout(()=>{suppress=false;},0);
+    }else clear();
+  });
+  root.addEventListener('pointercancel',clear);
+  root.addEventListener('click',event=>{
+    const control=event.target.closest('[data-lab]');
+    if(control&&!suppress){
+      const eq=root.querySelector('.lab-equation'),cmd=control.dataset.lab;
+      dispatch([...(eq&&['key','erase'].includes(cmd)?[['caret',`${eq.selectionStart}:${eq.selectionEnd}`]]:[]),[cmd,control.dataset.value]]);
     }
-    ghost.style.left = `${event.clientX}px`; ghost.style.top = `${event.clientY}px`;
-  });
-  root.addEventListener('pointerup', event => {
-    if (!drag) return;
-    if (ghost) {
-      const zone = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-drop-zone]')?.dataset.dropZone;
-      const saved = drag;
-      clear(); suppress = true;
-      if (zone) dispatch(saved.source ? [['zone', zone], ['add', saved.source]] : [['select', saved.id], ['move', zone]]);
-      setTimeout(() => { suppress = false; }, 0);
-    } else clear();
-  });
-  root.addEventListener('pointercancel', clear);
-  root.addEventListener('click', event => {
-    const control = event.target.closest('[data-lab]');
-    if (control && !suppress) dispatch([[control.dataset.lab, control.dataset.value]]);
   });
   return clear;
 }

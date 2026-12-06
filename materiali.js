@@ -198,7 +198,8 @@ function exerciseGallery(host, area, catalog) {
       <article class="card material-item">
         <span class="badge">${LEVELS[item.level]}</span>
         <h3>${escape(item.title)}</h3><p>${escape(item.prompt)}</p>
-        <a class="btn" href="${href('esercizio', item.id)}" aria-label="Inizia: ${escape(item.prompt)}">Inizia</a>
+        <a class="btn" href="#/avventura/allenamento/${item.id}" aria-label="Costruisci sul banco: ${escape(item.prompt)}">Inizia nel laboratorio</a>
+        <a class="btn" href="${href('esercizio', item.id)}">Scheda originale</a>
       </article>`).join('');
     host.querySelector('#material-more').hidden = limit >= sequence.length;
   }
@@ -272,6 +273,8 @@ function attempt(host, id, catalog) {
   const next = queue[queue.findIndex(entry => entry.id === id) + 1];
   const guide = catalog.guides[item.guide];
   host.innerHTML = `${nav(item.title, href('esercizi', area), 'Tutti gli esercizi')}
+    <p class="note">Questa è la versione precedente, conservata per consultazione.
+      <a class="btn primary" href="#/avventura/allenamento/${item.id}">Apri la versione con banco e registro</a></p>
     <section class="card material-practice">
       <p class="lead">${escape(item.prompt)}</p>
       ${figure(item.figure)}

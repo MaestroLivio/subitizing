@@ -1,5 +1,5 @@
 // Problemi nuovi, con dati espliciti: nessuna deduzione della consegna dal risultato.
-export const LAB_VERSION = 1;
+export const LAB_VERSION = 2;
 export const LAB_SKILLS = {
   foresta: ['cinquine', 'Comporre e riconoscere gruppi'],
   piazza: ['decine', 'Decine, unità e cambi'],
@@ -10,7 +10,17 @@ export const LAB_SKILLS = {
 };
 export const LAB_TOOLS = {
   nido: 'Nido e uova', cubi: 'Cubetti e barre', monete: 'Monete e banconote', bilancia: 'Bilancia e pesetti',
+  collana: 'Collana', frame: 'Schieramento', abaco: 'Abaco', linea: 'Linea dei numeri',
+  cristalli: 'Cristalli', pietre: 'Pietre del ponte', componenti: 'Componenti',
 };
+export function artifactFor(world, tier = 'base', phase = 0) {
+  const stage = tier === 'alta' ? 2 : tier === 'media' ? 1 : tier === 'auto' ? Math.min(2, Math.floor(phase / 4)) : 0;
+  return {
+    foresta: ['nido', 'collana', 'frame'], piazza: ['cristalli', 'cubi', 'abaco'],
+    ponti: ['pietre', 'cubi', 'linea'], officina: ['componenti', 'cubi', 'linea'],
+    mercato: ['monete', 'monete', 'monete'], misure: ['bilancia', 'bilancia', 'bilancia'],
+  }[world]?.[stage] || 'nido';
+}
 const sets = {
   foresta: [[5, 3], [5, 4], [6, 3], [7, 5], [8, 5], [9, 6], [7, 8], [8, 7], [9, 8], [6, 9], [8, 6], [9, 7]],
   piazza: [[12, 4], [21, 6], [32, 5], [18, 7], [26, 8], [37, 6], [28, 16], [36, 17], [47, 15], [38, 24], [46, 28], [57, 26]],
@@ -28,25 +38,36 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
   const weigh = world === 'misure' && b === 0;
   const op = subtract ? '−' : '+';
   const [skill, label] = LAB_SKILLS[world];
-  const story = world === 'foresta' ? `Olmo custodisce ${a} uova arancioni. Milo porta ${b} uova blu. Riunisci le uova nel nido del viaggio. Quante sono insieme?`
-    : world === 'piazza' ? `Il tram di Bit trasporta ${a} cristalli arancioni. Al deposito arrivano ${b} cristalli blu. Prepara il carico riunito. Quanti cristalli partono?`
-    : world === 'ponti' ? `Fiamma ha ${a} pietre arancioni e riceve ${b} pietre blu. Prepara il carico passando per la prossima decina. Quante pietre ha in tutto?`
-    : world === 'officina' ? `Nova ha ${a} componenti. Ne usa ${b} per il motore. Metti da parte quelli usati. Quanti componenti rimangono?`
-    : world === 'mercato' ? `Cora paga con ${a} euro. Il biglietto costa ${b} euro. Separa il prezzo dal denaro consegnato. Quanto resta?`
-    : weigh ? 'Pico ha un cofanetto di massa sconosciuta. Mettilo sulla bilancia e componi i pesetti sull’altro piatto. Trova la massa e scrivi la somma dei pesetti.'
-    : `Pico prepara due carichi: ${a} grammi e ${b} grammi. Componi i carichi e riuniscili. Qual è la massa complessiva?`;
+  const people = { foresta: 'Olmo', piazza: 'Bit', ponti: 'Fiamma', officina: 'Nova', mercato: 'Cora', misure: 'Pico' };
+  const first = world === 'foresta' ? `Ho ${a} uova arancioni nel mio nido.`
+    : world === 'piazza' ? `Ho ${a} cristalli arancioni per il tram.`
+    : world === 'ponti' ? `Ho ${a} pietre arancioni per il ponte.`
+    : world === 'officina' ? `Ho ${a} componenti. Me ne servono ${b} per il motore.`
+    : world === 'mercato' ? `Pago con ${a} euro. Il biglietto costa ${b} euro.`
+    : weigh ? 'Ho un cofanetto. Non conosco ancora la sua massa.'
+    : `Ho un carico di ${a} grammi e un altro di ${b} grammi.`;
+  const second = world === 'foresta' ? `Io porto ${b} uova blu. Riuniamole: quante sono insieme?`
+    : world === 'piazza' ? `Io porto ${b} cristalli blu. Quanti ne carichiamo insieme?`
+    : world === 'ponti' ? `Io porto ${b} pietre blu. Passiamo per la prossima decina: quante pietre abbiamo insieme?`
+    : world === 'officina' ? 'Ti aiuto a separare i componenti usati. Quanti ne rimangono?'
+    : world === 'mercato' ? 'Ti aiuto a separare il prezzo. Quanto resta del pagamento?'
+    : weigh ? 'Mettiamolo sulla bilancia. Posso scegliere io i pesetti e scrivere il conto?'
+    : 'Li riunisco io. Qual è la massa complessiva?';
+  const dialogue = [{ speaker: people[world], text: first }, { speaker: 'Milo', text: second }];
+  const story = dialogue.map(turn => `${turn.speaker}: «${turn.text}»`).join(' ');
   const setup = world === 'mercato'
-    ? 'Scegli il banco delle monete. Prepara il denaro del pagamento nel primo ripiano; durante il lavoro sposta il prezzo nel ripiano dei pezzi usati.'
-    : weigh ? 'Scegli la bilancia. Prendi il cofanetto e appoggialo sul piatto sinistro; prepara tu i pesetti sul piatto destro.'
-    : subtract ? 'Scegli un artefatto. Rappresenta il carico iniziale nel ripiano arancione. Durante il lavoro sposta nel ripiano dei pezzi usati ciò che serve al motore.'
-    : 'Scegli un artefatto. Rappresenta il primo carico in arancione e il secondo in blu. Con i cubetti usa barre per le decine e cubetti per le unità, mantenendo il colore di ogni carico. Poi lavora sui tuoi gruppi.';
+    ? 'Prendi il pagamento dal magazzino. Trascina il prezzo nel ripiano dei pezzi usati. Per cancellare, riporta il materiale in magazzino.'
+    : weigh ? 'Tocca il cofanetto e i pesetti nel magazzino: vanno sui loro piatti. Puoi restituire un pezzo trascinandolo nel magazzino.'
+    : subtract ? 'Prendi i componenti viola dal magazzino. Sposta quelli usati nel secondo ripiano. Per cancellare, riporta il materiale in magazzino.'
+    : 'Tocca il materiale arancione o blu: va nel proprio carico. Puoi unirlo subito trascinandolo. Le barre rappresentano le decine, i pezzi sciolti le unità. Per cancellare, trascina nel magazzino.';
   return {
     id: `lab-${scope}-${world}-${index}-${tier}`, kind: 'lab', labVersion: LAB_VERSION,
     skillWorld: world, skill, label, a, b, operation: op, weigh,
     target: weigh ? a : subtract ? a - b : a + b,
     via: world === 'ponti' ? Math.ceil(a / 10) * 10 : null,
-    tier, prompt: story, setup,
-    tools: world === 'mercato' ? ['monete'] : world === 'misure' ? ['bilancia'] : world === 'foresta' ? ['nido', 'cubi'] : ['cubi'],
+    tier, prompt: story, setup, dialogue,
+    artifact: artifactFor(world, tier, index),
+    tools: [artifactFor(world, tier, index)],
     hint: 'Confronta i dati della storia con i gruppi che hai preparato. Puoi cambiare idea, spostare troppo e tornare indietro.',
     explain: 'Il progetto e l’equazione raccontano la stessa storia. Il materiale rimane nel tuo diario.',
     voiceKey: `${world}-${shifted}`,

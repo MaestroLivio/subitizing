@@ -10,9 +10,11 @@ import { storyContext, storyShots, themedRound } from './avventura-storia.js';
 import { ARCADE, arcadeRounds } from './avventura-arcade.js';
 import { STRATEGIES, STRATEGY_SCENES, nextStrategyVariant, strategyFor, strategyRounds } from './avventura-strategie.js';
 import { labMissionRounds, labProblem, LAB_VERSION, recordLabEvidence, LAB_SKILLS } from './avventura-curricolo.js';
-import { labState, labMove, renderLab, bindLab } from './avventura-laboratorio.js';
-import { narrativeScene, soffioArt } from './avventura-racconto.js';
-import { recordedVoice } from './avventura-voci.js';
+import { labState, labMove, renderLab, bindLab, pieceArt } from './avventura-laboratorio.js';
+import { soffioArt } from './avventura-racconto.js';
+import { convertCard, catalogGroup, catalogPool, shuffledCards, renderCard, cardMove } from './avventura-schede.js';
+import { dialogueScene, selectStoryBranch, STORY_BRANCHES } from './avventura-dialoghi.js';
+import { recordedVoice, voiceCoverage } from './avventura-voci.js';
 import { bindClipCard, clipCardHtml } from './paths.js';
 import { esc } from './path-play.js';
 
@@ -99,8 +101,10 @@ function map(worldId, selected, previous) {
   const world = getWorld(worldId || profile.currentWorld) || WORLDS[0];
   if (world.id !== profile.currentWorld) adventureStore.update(player => { player.currentWorld = world.id; });
   const unlocked = worldOpen(profile, world);
-  const active = selected || world.levels.find(level => !level.side && levelOpen(profile, world, level) && !profile.steps[sessionKey(world, level)]) ||
-    world.levels.find(level => level.boss);
+  const available=world.levels.filter(level=>levelOpen(profile,world,level)&&!profile.steps[sessionKey(world,level)]);
+  const branch=STORY_BRANCHES[world.id].find(item=>item.id===profile.storyChoices?.[world.id]);
+  const preferred=world.levels[branch?.preferred??1];
+  const active = selected || (available.includes(preferred)?preferred:available[0]) || world.levels.find(level => level.boss);
   const completed = world.levels.filter(level => profile.steps[sessionKey(world, level)]).length;
   const pct = Math.round(completed / world.levels.length * 100);
   const accessible = levelOpen(profile, world, active);
@@ -126,11 +130,11 @@ function map(worldId, selected, previous) {
       <div class="av-pan">${button('−', 'zoom-out', '', false, 'aria-label="Riduci mappa"')}${button('+', 'zoom-in', '', false, 'aria-label="Ingrandisci mappa"')}${button('Centra', 'center', 'target')}</div>
     </div>
     <div class="av-map-caption"><div><p class="av-kicker">${active.boss ? 'Sfida del guardiano' : active.side ? 'Sentiero segreto' : 'Missione'}</p><h2>${esc(active.title)}</h2>
-      <p>${esc(accessible ? active.scene : unlocked ? 'Completa prima le tappe principali che la precedono.' : 'Completa la sfida finale del mondo precedente.')}</p></div>
+      <p>${esc(accessible ? active.scene : unlocked ? 'I due sentieri intermedi si possono esplorare in qualsiasi ordine. Poi raggiungi il guardiano.' : 'Completa la sfida finale del mondo precedente.')}</p></div>
       ${accessible ? link(profile.sessions[sessionKey(world, active)] && !profile.sessions[sessionKey(world, active)].finished ? 'Riprendi' : 'Entra', href('missione', world.id, active.id), 'arrow', true) : `<span class="av-locked">${icon('lock')} Da scoprire</span>`}</div>
     <div class="av-map-footer">
       ${profile.steps[sessionKey(world, boss)] && !profile.chests[world.id] ? button(`Forziere: ${REWARDS.chest} monete`, 'chest', 'chest', true) : link('Missioni extra', href('modalita'), 'spark')}
-      ${link('Diario', href('diario', world.id), 'video')}${link('Area adulti', href('adulti'), 'grid')}
+      ${link('Esplora e parla',href('esplora',world.id),'leaf')}${link('Diario', href('diario', world.id), 'video')}${link('Area adulti', href('adulti'), 'grid')}
     </div>`, 'map');
   host.querySelector('#av-world').onchange = event => { location.hash = href('mappa', event.target.value); };
   host.querySelectorAll('[data-level]').forEach(control => {
@@ -210,7 +214,7 @@ function map(worldId, selected, previous) {
   host.querySelector('[data-cmd="map-voice"]')?.addEventListener('click', event => {
     const control = event.currentTarget;
     voice.play('welcome').then(ok => {
-      if (!ok && control.isConnected) audio.speak('Ciao, sono Milo. Tocca una missione sulla mappa per cominciare il viaggio.');
+      if (!ok && control.isConnected) tell('Il pacchetto vocale di Milo non è ancora disponibile.');
     });
   });
   audio.world(world);
@@ -283,13 +287,116 @@ function legacyPracticeArchive(id) {
 }
 
 function practiceArchive(id) {
-  if (LAB_SKILLS[id]) return series(id);
-  layout(`${header('Costruisci la storia sul tuo banco', 'Allenamento laboratoriale')}
-    <p>Scegli un’abilità. Ogni problema parte dai dati narrati: prepari tu il materiale, lavori sui gruppi e scrivi il conto.</p>
-    <div class="av-card-grid">${WORLDS.map(world => `<article>${icon(world.symbol)}<h2>${esc(LAB_SKILLS[world.id][1])}</h2>
-      ${link('Apri il laboratorio', href('serie', world.id), 'play', true)}</article>`).join('')}</div>
-    <section class="av-panel-box"><h2>Biblioteca precedente</h2><p>Le 243 schede originali restano consultabili nella biblioteca. Non sono presentate come nuovi laboratori.</p>
-      ${link('Apri le schede originali', '#/materiali', 'video')}${id && !LAB_SKILLS[id] ? link('Apri la scheda richiesta', `#/materiali/esercizio/${encodeURIComponent(id)}`, 'video') : ''}</section>`);
+  layout(`${header('Tutte le schede, con banco e registro', 'Allenamento laboratoriale')}<p class="av-loading" role="status">Apro le 243 schede…</p>`);
+  const marker=host.querySelector('.av-loading');
+  bankRequest ||= fetch('data/materiali.json').then(r=>{if(!r.ok)throw Error('Catalogo non disponibile');return r.json();})
+    .catch(error=>{bankRequest=null;throw error;});
+  bankRequest.then(({items})=>{
+    if(!marker.isConnected)return;
+    if(id==='progetti'){
+      const projects=Object.values(current().catalogJournal||{});
+      layout(`${header('Conti e costruzioni che hai consegnato','I progetti delle schede',href('allenamento'),'Allenamenti')}
+        <div class="av-card-grid">${projects.map(project=>`<article><p class="av-kicker">${esc(project.type)} · ${esc(project.level)}</p>
+          <h2>${esc(project.variantId||project.sourceId)}</h2><p class="lab-equation">${esc(project.equation)}</p>
+          <p>${project.openReview?'Spiegazione da confrontare, non valutata automaticamente.':'Costruzione e registro verificati.'}</p>
+          ${link('Riapri la scheda di origine',href('allenamento',project.sourceId),'play')}</article>`).join('')||'<p>I progetti completati appariranno qui.</p>'}</div>`);
+      focusTitle();return;
+    }
+    if(id&&items.some(item=>item.id===id)||id?.startsWith('gruppo-'))return catalogPlay(items,id);
+    const groups=[...new Set(items.map(catalogGroup))];
+    layout(`${header('243 schede: stessi obiettivi, oggetti e relazioni', 'Allenamento laboratoriale')}
+      <p>Una partita mescola soltanto schede della stessa tipologia e difficoltà. I dati cambiano tra le partite; una pausa conserva la sequenza e il banco.</p>
+      <div class="av-actions">${link('Serie della campagna',href('serie'),'target')}${link('I miei progetti',href('allenamento','progetti'),'grid')}${link('Biblioteca originale','#/materiali','video')}</div>
+      <label>Tipologia e difficoltà <select class="catalog-filter"><option value="">Tutte</option>${groups.map(group=>`<option value="${esc(group)}">${esc(group.replace('|',' · '))}</option>`).join('')}</select></label>
+      <div class="catalog-random"></div><p class="catalog-count" role="status"></p><div class="av-card-grid catalog-list"></div>`);
+    const select=host.querySelector('.catalog-filter');
+    const draw=()=>{
+      const selected=select.value,list=items.filter(item=>!selected||catalogGroup(item)===selected);
+      host.querySelector('.catalog-count').textContent=`${list.length} schede`;
+      host.querySelector('.catalog-random').innerHTML=selected?link('Nuova partita con dati mescolati',href('allenamento',`gruppo-${selected.replace('|','--')}`),'play',true):'';
+      host.querySelector('.catalog-list').innerHTML=list.map(item=>`<article><p class="av-kicker">${esc(item.type)} · ${esc(item.level)}</p><h2>${esc(item.title)}</h2>
+        <p>${esc(item.prompt)}</p>${link('Costruisci questa scheda',href('allenamento',item.id),'play',true)}
+        ${link('Mescola questa tipologia',href('allenamento',`gruppo-${catalogGroup(item).replace('|','--')}`),'target')}</article>`).join('');
+    };
+    select.onchange=draw;draw();focusTitle();
+  }).catch(error=>{if(marker.isConnected)marker.textContent=error.message;});
+}
+
+function catalogPlay(items,id,action) {
+  dispose?.();dispose=null;
+  const isGroup=id.startsWith('gruppo-'),requested=items.find(item=>item.id===id);
+  const group=isGroup?id.slice(7).replace('--','|'):requested&&catalogGroup(requested);
+  const pool=catalogPool(items,group),key=`catalogo/${id}`;
+  if(!pool.length)return practiceArchive();
+  if(!current().catalogSessions?.[key]){
+    adventureStore.update(profile=>{
+      const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+      (profile.catalogSessions||={})[key]={version:1,seed,
+        ids:isGroup?shuffledCards(pool,seed).slice(0,5):[requested.id],index:0,input:{},attempts:0};
+    });
+  }
+  const run=current().catalogSessions[key],item=pool.find(x=>x.id===run.ids[run.index]);
+  if(!item){
+    layout(`${header('I progetti sono salvati', 'Partita conclusa',href('allenamento'),'Allenamenti')}
+      <p>Hai costruito ${run.ids.length} schede. Le spiegazioni aperte restano da confrontare con un adulto o un compagno.</p>
+      ${button('Nuova partita, stessa tipologia e difficoltà','catalog-again','play',true)}`);
+    host.querySelector('[data-cmd=catalog-again]').onclick=()=>{
+      adventureStore.update(profile=>{
+        const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+        profile.catalogSessions[key]={version:1,seed,ids:shuffledCards(pool,seed,run.ids).slice(0,isGroup?5:1),index:0,input:{},attempts:0};
+      });catalogPlay(items,id);
+    };return;
+  }
+  const round=convertCard(item),state=labState(run.input,round);
+  layout(`<section class="av-laboratory-arena catalog-arena" data-world="${round.skillWorld}">
+    <header class="lab-header"><div class="av-actions">${link('Pausa e allenamenti',href('allenamento'),'pause')}${button('Ascolta il conto','catalog-read','sound')}</div>
+      <p class="av-kicker">${esc(item.id)} · ${esc(item.type)} · ${esc(item.level)} · ${run.index+1}/${run.ids.length}</p>
+      <h1 tabindex="-1">${esc(round.prompt)}</h1></header>
+    ${run.waiting?`<section class="lab-completed"><h2>Progetto registrato</h2><p class="lab-equation">${esc(state.equation)}</p>
+      <p>Confronta anche la spiegazione, senza un voto automatico.</p>${button('Prossima scheda','catalog-next','arrow',true)}</section>`:renderCard(round,run.input)}
+    <p class="lab-feedback" role="status">${esc(run.feedback||'')}</p></section>`,'laboratory');
+  const root=host.querySelector('.catalog-arena');
+  const saveField=(cmd,value)=>adventureStore.update(profile=>{cardMove(round,profile.catalogSessions[key].input,cmd,value);});
+  let clear=()=>{};
+  const dispatch=commands=>{
+    if(commands.at(-1)[0]==='listen-equation')return voice.equation(state.equation).then(ok=>{if(!ok)tell('Il conto contiene simboli non ancora presenti nel pacchetto vocale.');});
+    let result={};
+    adventureStore.update(profile=>{
+      const session=profile.catalogSessions[key];
+      for(const [cmd,value] of commands)result=cardMove(round,session.input,cmd,value);
+      session.feedback=result.message||'';
+      if(result.correct===undefined)return;
+      session.attempts++;
+      if(result.correct){
+        session.waiting=true;
+        (profile.catalogJournal||={})[`${item.id}-${run.seed}`]={sourceId:item.originalId||item.id,variantId:item.id,type:item.type,level:item.level,
+          equation:state.equation,input:JSON.parse(JSON.stringify(session.input)),attempts:session.attempts,openReview:result.openReview||false};
+        const progress=(profile.catalogProgress||={})[item.id]||={completed:0};
+        progress.completed++;
+      }
+    });
+    clear();dispose=null;catalogPlay(items,id,commands.at(-1));
+  };
+  if(!run.waiting)clear=bindLab(root,dispatch,(value,start,end)=>{
+    saveField('equation',value);saveField('caret',`${start}:${end}`);
+  });
+  root.querySelectorAll('[data-card-field]').forEach(field=>field.addEventListener('change',()=>{
+    saveField('answer',`${field.dataset.cardField}:${field.value}`);
+  }));
+  root.querySelector('[data-card-hop]')?.addEventListener('input',event=>saveField('hop-draft',event.target.value));
+  root.querySelector('[data-cmd=catalog-read]').onclick=()=>voice.equation(state.equation).then(ok=>{if(!ok)tell('Alcuni simboli del conto non hanno ancora una registrazione.');});
+  root.querySelector('[data-cmd=catalog-next]')?.addEventListener('click',()=>{
+    adventureStore.update(profile=>{const s=profile.catalogSessions[key];s.index++;s.input={};s.waiting=false;s.feedback='';s.attempts=0;});
+    catalogPlay(items,id);
+  });
+  dispose=()=>{clear();voice.stop();};
+  if(action&&['key','erase','keyboard'].includes(action[0])){
+    const field=root.querySelector('#lab-equation');root.classList.add('lab-editing');field?.focus({preventScroll:true});
+    field?.setSelectionRange(state.caret??state.equation.length,state.selectionEnd??state.equation.length);
+  }else if(action&&action[0]!=='submit'){
+    const control=[...root.querySelectorAll('[data-lab]')].find(x=>x.dataset.lab===action[0]&&String(x.dataset.value)===String(action[1]));
+    (control||root.querySelector('h1'))?.focus({preventScroll:true});
+  }else focusTitle();
 }
 
 function backFrom(world, mode) {
@@ -510,41 +617,79 @@ function continueRun(world, level, mode, run) {
 }
 
 function storyScene(world, level, mode, run) {
-  const scene = narrativeScene(world, level, run.finished);
+  const scene = dialogueScene(world, level, run.finished, current().storyChoices);
   const between = run.index > 0 && !run.finished;
-  const speaker = between ? 'Milo' : scene.speaker;
-  const text = between ? 'La squadra prepara una nuova consegna. Scegli tu il materiale e costruisci la scena prima di lavorare sui gruppi.' : scene.text;
-  const line = between ? 'work' : `scene-${scene.id}-${run.finished ? 'end' : 'start'}`;
-  const actor = MASCOTS.find(item => item.name === (speaker === 'Milo' ? world.guide : speaker))?.id || 'zefiro';
+  const next = !run.finished && roundsFor(world,level,run.difficulty)[run.index];
+  const turns = between ? [
+    {id:'together',speaker:'Milo',text:'Vuoi provare un’altra strada? Io posso ascoltare il tuo ragionamento.'},
+    {id:`setup-${next.skillWorld}-${next.weigh?'unknown':'known'}`,speaker:world.guide,text:next.setup},
+  ] : scene.turns;
+  const choices = between ? [] : scene.choices;
+  const dialogueKey=between?`${scene.id}-round-${run.index}`:scene.id;
+  let cursor = Math.min(turns.length-1, run.dialogueCursor?.[dialogueKey] || 0);
   layout(`${header('Le sei lanterne · Il vento senza casa', run.finished ? 'Il mondo è cambiato' : 'Il viaggio continua', backFrom(world, mode))}
     <section class="av-story-theatre" style="--story-light:${world.theme?.[3] || '#ffcd73'}">
       <div class="av-story-land" aria-hidden="true">${landscape(world.id === 'libero' ? getWorld(level.strategy?.world || 'foresta') : world, [])}</div>
-      <div class="av-story-actors" aria-hidden="true">${mascotArt('milo', 'greet')}${speaker === 'Soffio' ? soffioArt() : mascotArt(actor, 'think')}</div>
-      <button class="av-story-hotspot av-button" data-scene-action aria-label="${esc(scene.action)}">${icon(scene.prop)}<span>${esc(scene.action)}</span></button>
-      <div class="av-dialogue"><p class="av-kicker">${esc(speaker)}</p><h2 tabindex="-1">${esc(text)}</h2>
-        <div class="av-actions">${button('Riascolta', 'scene-read', 'sound')}${button('Ferma la voce', 'scene-stop', 'pause')}</div>
-        <p class="av-scene-result" role="status"></p>
+      <div class="av-story-actors" aria-hidden="true"></div>
+      <button class="av-story-hotspot av-button" data-scene-action aria-label="Esplora questo luogo">${icon(scene.prop)}<span>Esplora</span></button>
+      <div class="av-dialogue"><p class="av-kicker av-speaker"></p><h2 tabindex="-1"></h2>
+        <div class="av-actions">${button('Riascolta', 'scene-read', 'sound')}${button('Altra battuta','scene-next','arrow')}${button('Ferma la voce', 'scene-stop', 'pause')}</div>
+        <div class="av-dialogue-choices">${choices.map(branch=>button(branch.label,'story-choice',branch.icon,false,
+          `data-branch="${branch.id}" aria-pressed="${scene.selected?.id===branch.id}"`)).join('')}</div>
+        <p class="av-story-inventory" role="status">${esc(current().storyInventory?.[scene.place]||'')}</p>
         <div class="av-actions">${button(run.finished ? 'Apri il diario della missione' : 'Prepara il laboratorio', 'story-skip', 'arrow', true)}</div>
+        <details><summary>Rileggi il dialogo</summary>${turns.map(turn=>`<p><b>${esc(turn.speaker)}:</b> ${esc(turn.text)}</p>`).join('')}</details>
       </div>
     </section>`);
   const sceneRoot = host.querySelector('.av-story-theatre');
-  const read = () => voice.play(line).then(ok => { if (!ok && sceneRoot.isConnected) audio.speak(text); });
-  host.querySelector('[data-cmd=scene-read]').onclick = read;
+  function show(turn) {
+    if(!sceneRoot.isConnected)return;
+    sceneRoot.querySelector('.av-speaker').textContent=turn.speaker;
+    sceneRoot.querySelector('h2').textContent=turn.text;
+    const other=turn.speaker==='Milo'?scene.guide:turn.speaker;
+    const actor=MASCOTS.find(item=>item.name===other)?.id||'zefiro';
+    sceneRoot.querySelector('.av-story-actors').innerHTML=`<span data-speaking="${turn.speaker==='Milo'}">${mascotArt('milo','greet')}</span><span data-speaking="${turn.speaker!=='Milo'}">${other==='Soffio'?soffioArt():mascotArt(actor,'think')}</span>`;
+  }
+  async function read(start=0) {
+    show(turns[start]);
+    const played=await voice.sequence(turns.slice(start).map(turn=>turn.id),i=>{
+      cursor=start+i;show(turns[cursor]);
+      adventureStore.update(profile=>{(profile.sessions[sessionKey(world,level)].dialogueCursor||={})[dialogueKey]=cursor;});
+    });
+    if(!played&&sceneRoot.isConnected)sceneRoot.querySelector('.av-story-inventory').textContent='Registrazione in preparazione: puoi leggere il dialogo o continuare.';
+  }
+  host.querySelector('[data-cmd=scene-read]').onclick = ()=>read(0);
+  host.querySelector('[data-cmd=scene-next]').onclick=()=>{
+    voice.stop();cursor=(cursor+1)%turns.length;show(turns[cursor]);
+    adventureStore.update(profile=>{(profile.sessions[sessionKey(world,level)].dialogueCursor||={})[dialogueKey]=cursor;});
+    voice.play(turns[cursor].id);
+  };
   host.querySelector('[data-cmd=scene-stop]').onclick = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
   host.querySelector('[data-scene-action]').onclick = event => {
     event.currentTarget.classList.toggle('av-prop-open');
-    const result = run.finished ? 'Il collegamento è nel diario. Puoi tornare a esplorare il mondo.' : 'Hai aperto il luogo di lavoro. Ora prepara tu gli oggetti della storia.';
-    host.querySelector('.av-scene-result').textContent = result;
     adventureStore.update(profile => { (profile.storyDiscoveries ||= {})[`${scene.id}-${run.finished ? 'end' : 'start'}`] = true; });
-    audio.speak(result);
+    read(turns.length-1);
   };
+  host.querySelectorAll('[data-branch]').forEach(control=>{
+    control.onfocus=()=>voice.play(`choice-${scene.place}-${control.dataset.branch}`);
+    control.onclick=()=>{
+      const branch=choices.find(item=>item.id===control.dataset.branch);
+      adventureStore.update(profile=>{selectStoryBranch(profile,scene.place,branch.id);});
+      sceneRoot.querySelectorAll('[data-branch]').forEach(item=>item.setAttribute('aria-pressed',String(item===control)));
+      sceneRoot.querySelector('.av-story-inventory').textContent=branch.item;
+      show({speaker:scene.guide,text:branch.reply});
+      voice.sequence([`choice-${scene.place}-${branch.id}`,`reply-${scene.place}-${branch.id}`],i=>show({
+        speaker:i?scene.guide:'Milo',text:i?branch.reply:branch.label,
+      }));
+    };
+  });
   host.querySelector('[data-cmd=story-skip]').onclick = () => {
     voice.stop(); globalThis.speechSynthesis?.cancel(); dispose = null;
     adventureStore.update(profile => { profile.sessions[sessionKey(world, level)].storyPending = false; });
     if (run.finished) summary(world, level, mode); else play(world, level, mode);
     focusTitle();
   };
-  read();
+  read(cursor);
   dispose = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
   focusTitle();
 }
@@ -553,8 +698,12 @@ function briefing(world, level, mode = '') {
   const key = sessionKey(world, level);
   if (current().sessions[key] && current().sessions[key].labVersion !== LAB_VERSION) {
     adventureStore.update(profile => {
-      (profile.legacySessions ||= {})[key] ||= profile.sessions[key];
-      profile.sessions[key] = { ...blankRun(), labVersion: LAB_VERSION };
+      const old=profile.sessions[key];
+      (profile.legacySessions ||= {})[`${key}@lab-${old.labVersion||0}`] ||= JSON.parse(JSON.stringify(old));
+      const previous=old.input?.lab;
+      profile.sessions[key]={...old,labVersion:LAB_VERSION,input:previous?{lab:{
+        version:LAB_VERSION,pieces:previous.pieces||[],equation:previous.equation||'',nextId:previous.nextId||0,selected:null,visited:previous.visited||[],keyboard:previous.keyboard||'tiles',
+      }}:old.input||{}};
     });
   }
   const session = current().sessions[key];
@@ -578,8 +727,8 @@ function briefing(world, level, mode = '') {
   const selector = host.querySelector('.av-difficulty select');
   host.querySelector('[data-cmd=briefing-read]').onclick = event => {
     const control = event.currentTarget;
-    const scene = narrativeScene(world, level);
-    voice.play(`scene-${scene.id}-start`).then(ok => { if (!ok && control.isConnected) audio.speak(scene.text); });
+    const scene = dialogueScene(world, level, false, current().storyChoices);
+    voice.sequence(scene.turns.map(turn=>turn.id));
   };
   if (selector) {
     const showDifficulty = () => {
@@ -607,7 +756,7 @@ function briefing(world, level, mode = '') {
         const n = Object.values(current().labMastery?.[LAB_SKILLS[item.id][0]]?.examples || {}).filter(value => value === 'independent').length;
         return [item.id, n >= 6 ? 'alta' : n >= 3 ? 'media' : 'base'];
       }));
-      run.storyPending = !level.arcade && !level.strategy && profile.settings.story;
+      run.storyPending = world.id !== 'libero' && profile.settings.story;
     });
     continueRun(world, level, mode, current().sessions[key]);
     sceneEntrance();
@@ -655,12 +804,11 @@ function briefing(world, level, mode = '') {
 function laboratoryPlay(world, level, mode, round, rounds, action) {
   dispose?.(); dispose = null;
   const key = sessionKey(world, level), run = current().sessions[key];
-  const state = labState(run.input);
-  const tier = round.tier === 'base' ? 'Scoperta e consolidamento' : round.tier === 'media' ? 'Collegamenti e strategie' : 'Trasferimento e fluidità';
+  const state = labState(run.input, round);
   layout(`<section class="av-laboratory-arena" data-world="${round.skillWorld}">
     <header class="lab-header"><div class="av-actions">${button('Pausa', 'lab-pause', 'pause')}
-      ${button('Ascolta la storia', 'lab-read', 'sound')}${button('Come preparo il banco?', 'lab-instructions', 'sound')}</div>
-      <p class="av-kicker">${esc(level.title)} · ${run.index + 1}/${rounds.length} · ${esc(round.phase)} · ${esc(tier)}</p>
+       ${button('Ascolta', 'lab-read', 'sound')}<details class="lab-help"><summary aria-label="Istruzioni">?</summary><p>${esc(round.setup)}</p>${button('Ascolta i gesti', 'lab-instructions', 'sound')}</details></div>
+      <p class="av-kicker">${esc(level.title)} · ${run.index + 1}/${rounds.length} · ${esc(round.phase)}</p>
       <h1 tabindex="-1">${esc(round.prompt)}</h1></header>
     ${run.waiting ? `<section class="lab-completed"><div class="av-mascot-stage">${portrait('happy')}</div>
       <h2>Il progetto e il conto sono nel diario</h2><p class="lab-equation">${esc(state.equation)}</p>
@@ -668,18 +816,17 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
       ${button(run.last ? 'Concludi la missione' : 'La prossima consegna', 'lab-next', 'arrow', true)}</section>` : renderLab(round, run.input)}
     <p class="lab-feedback" role="status">${esc(run.feedback || '')}</p>
     <dialog class="av-pause lab-pause"><h2>La squadra ti aspetta</h2><p>Il materiale e il conto rimangono qui.</p>
-      <div class="av-actions">${button('Riprendi', 'lab-resume', 'play', true)}${link('Torna alla mappa', backFrom(world, mode), 'map')}</div></dialog>
-    <footer class="lab-footer"><span>Nessun cronometro · puoi provare e correggere</span>
+      <div class="av-actions">${button('Riprendi', 'lab-resume', 'play', true)}${link('Torna alla mappa', backFrom(world, mode), 'map')}
       ${button(current().settings.soundtrack ? 'Musica: attiva' : 'Musica: spenta', 'lab-music', 'sound')}
-      ${button('Ferma la voce', 'lab-stop', 'pause')}</footer>
+      ${button('Ferma la voce', 'lab-stop', 'pause')}</div></dialog>
     </section>`, 'laboratory');
   const root = host.querySelector('.av-laboratory-arena');
   async function read(id, fallback) {
-    if (!await voice.play(id) && root.isConnected) audio.speak(fallback);
+    if (!await voice.play(id) && root.isConnected) tell('Questa registrazione è ancora in preparazione.');
   }
   const dispatch = commands => {
     const last = commands.at(-1)[0];
-    if (last === 'listen-equation') return audio.speak(state.equation || 'Il cartellino è ancora vuoto.');
+    if (last === 'listen-equation') return voice.equation(state.equation).then(ok=>{if(!ok)tell('Questa espressione non è ancora nel pacchetto vocale.');});
     let result = {};
     adventureStore.update(profile => {
       const session = profile.sessions[key];
@@ -692,22 +839,27 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
         recordLabEvidence(profile, round, session.itemErrors > 0 || session.itemHints > 0);
         const archive = profile.labJournal ||= {};
         archive[round.id] = { title: level.title, prompt: round.prompt, equation: state.equation,
-          tool: state.tool, skill: round.skill, a: round.a, b: round.b };
+          tool: state.tool, skill: round.skill, a: round.a, b: round.b,
+          pieces: state.pieces.map(p => ({ ...p })), chest: state.chest || false };
       }
       return events;
     });
     const selected = root.querySelector(`[data-lab="${last}"]`);
     const focus = selected?.getAttribute('data-lab');
-    dispose?.(); dispose = null;
+    // Smonta i gesti, non il parlato: si può lavorare ascoltando la consegna.
+    unbind(); dispose = null;
     laboratoryPlay(world, level, mode, round, rounds, { cmd: focus, value: commands.at(-1)[1] });
     if (result.correct !== undefined) read(result.correct ? 'success' : 'revision', result.message || round.explain);
-    else if (last === 'register') read('register', 'Scrivi il conto del tuo lavoro.');
-    else if (last === 'start') read('work', 'Ora lavora sui tuoi gruppi.');
-    else if (last === 'tool') read(`setup-${round.skillWorld}-${round.weigh ? 'unknown' : 'known'}`, round.setup);
     if (result.message) announce(result.message);
   };
-  const unbind = !run.waiting ? bindLab(root, dispatch) : () => {};
-  root.querySelector('[data-cmd=lab-read]').onclick = () => read(`problem-${round.voiceKey}`, round.prompt);
+  const unbind = !run.waiting ? bindLab(root, dispatch, (value,start,end) => {
+    adventureStore.update(profile=>{
+      labMove(round,profile.sessions[key].input,'equation',value);
+      labMove(round,profile.sessions[key].input,'caret',`${start}:${end}`);
+    });
+  }) : () => {};
+  const readProblem=()=>voice.sequence(round.dialogue.map((_,i)=>`problem-${round.voiceKey}-${i}`));
+  root.querySelector('[data-cmd=lab-read]').onclick = readProblem;
   root.querySelector('[data-cmd=lab-instructions]').onclick = () => read(`setup-${round.skillWorld}-${round.weigh ? 'unknown' : 'known'}`, round.setup);
   root.querySelector('[data-cmd=lab-stop]').onclick = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
   root.querySelector('[data-cmd=lab-music]').onclick = () => {
@@ -725,7 +877,7 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
     adventureStore.update(profile => {
       const session = profile.sessions[key];
       const events = advanceRun(profile, key, session);
-      session.storyPending = !level.arcade && !level.strategy && profile.settings.story;
+      session.storyPending = world.id !== 'libero' && profile.settings.story;
       return events;
     });
     continueRun(world, level, mode, current().sessions[key]); focusTitle();
@@ -741,11 +893,17 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
   dispose = () => { unbind(); voice.stop(); globalThis.speechSynthesis?.cancel(); };
   if (!action) {
     audio.world(getWorld(round.skillWorld));
-    read(`problem-${round.voiceKey}`, round.prompt);
+    readProblem();
     focusTitle();
   } else {
-    const control = [...root.querySelectorAll('[data-lab]')].find(item => item.dataset.lab === action.cmd && String(item.dataset.value) === String(action.value));
-    (control || root.querySelector('h1'))?.focus({ preventScroll: true });
+    if(['key','erase','keyboard','equation'].includes(action.cmd)){
+      const field=root.querySelector('.lab-equation');
+      root.classList.add('lab-editing');field?.focus({preventScroll:true});
+      field?.setSelectionRange(state.caret??state.equation.length,state.selectionEnd??state.equation.length);
+    }else{
+      const control = [...root.querySelectorAll('[data-lab]')].find(item => item.dataset.lab === action.cmd && String(item.dataset.value) === String(action.value));
+      (control || root.querySelector('h1'))?.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -939,13 +1097,13 @@ function play(world, level, mode = '', action) {
 function summary(world, level, mode) {
   const key = sessionKey(world, level);
   const run = current().sessions[key];
-  const remaining = world.levels.filter(item => !item.side);
+  const remaining = world.levels;
   const next = remaining[remaining.indexOf(level) + 1];
   const target = level.boss ? WORLDS[WORLDS.indexOf(world) + 1] : world;
   const nextTrack = level.arcade && ARCADE[ARCADE.indexOf(level.arcade) + 1];
   const onward = nextTrack ? link(`Prossima pista: ${nextTrack.title}`, href('arcade', nextTrack.id), 'arrow', true)
     : level.arcade ? link('Tutte le piste', href('arcade'), 'flag', true)
-      : !mode && !level.side && next ? link('Prosegui', href('missione', world.id, next.id), 'arrow', true)
+      : !mode && next ? link('Scegli il prossimo sentiero', href('mappa', world.id), 'arrow', true)
         : link(mode === 'allenamento' ? 'Scegli un’altra prova' : 'Prosegui', mode ? backFrom(world, mode) : href('mappa', target?.id || world.id), 'arrow', true);
   layout(`${header(level.arcade ? 'Pista completata' : level.boss ? 'Guardiano aiutato' : 'Missione compiuta', level.title,
     backFrom(world, mode), level.arcade ? 'Piste Arcade' : mode === 'serie' ? 'Tutte le serie' : undefined)}
@@ -962,7 +1120,7 @@ function summary(world, level, mode) {
     adventureStore.update(profile => {
       profile.sessions[key] = { ...blankRun(), started: true, rounds: profile.sessions[key].rounds, difficulty,
         labVersion: LAB_VERSION, labTier: run.labTier || 'base', labTiers: run.labTiers,
-        storyPending: !level.arcade && !level.strategy && profile.settings.story };
+        storyPending: world.id !== 'libero' && profile.settings.story };
     });
     continueRun(world, level, mode, current().sessions[key]);
     sceneEntrance();
@@ -1041,7 +1199,19 @@ function room() {
     <div><h2>${esc(profile.name)}</h2><p>${icon('coin')} ${profile.coins} monete</p>
     <div class="av-trophies">${WORLDS.filter(world => profile.chests[world.id]).map(world => `<span title="${esc(world.name)}">${icon(world.symbol)}<span class="sr-only">${esc(world.name)}</span></span>`).join('')}
     ${profile.decor.map(id => icon(ITEMS.find(item => item.id === id)?.icon)).join('')}</div></div></div>
+    <section class="av-panel-box"><h2>Gli oggetti che hai portato a casa</h2>
+      ${Object.entries(profile.storyInventory||{}).map(([place,item])=>{
+        const branch=STORY_BRANCHES[place]?.find(b=>b.id===profile.storyChoices?.[place]);
+        return `<article><h3>${esc(item)}</h3><p>${esc(branch?.recall||'')}</p>
+          ${button('Parliamone','room-story','sound',false,`data-place="${esc(place)}"`)}
+          ${link('Ritrova la squadra',href('esplora',place),'leaf')}</article>`;
+      }).join('')||'<p>I personaggi ti affideranno oggetti durante il viaggio.</p>'}</section>
     <h2>Mascotte e accessori</h2><div class="av-card-grid">${cards}</div><h2>Traguardi</h2><ul class="av-achievements">${goals}</ul>`);
+  host.querySelectorAll('[data-cmd=room-story]').forEach(control=>control.onclick=()=>{
+    const place=control.dataset.place,branch=profile.storyChoices?.[place];
+    if(branch)voice.play(`recall-${place}-${branch}`);
+  });
+  dispose=()=>voice.stop();
   host.querySelectorAll('[data-id]').forEach(control => { control.onclick = () => {
     audio.unlock();
     adventureStore.update(player => buyOrEquip(player, control.dataset.id));
@@ -1077,6 +1247,8 @@ function options() {
     <section class="av-panel-box"><h2>Voci e musica senza rete</h2><p>Le registrazioni ascoltate vengono conservate dal browser. Per avere tutte le voci VoiceStudio anche al primo ingresso in un capitolo, scarica il pacchetto completo.</p>
       ${button('Scarica voci e musica per offline', 'voice-download', 'sound')}
       <p class="av-voice-status" role="status"></p></section>
+    <section class="av-panel-box"><h2>Le 243 schede senza rete</h2><p>Scarica i dati e tutte le figure originali. Le nuove varianti numeriche sono costruite sul dispositivo. Questo pacchetto non aggiunge le voci delle consegne delle schede.</p>
+      ${button('Scarica le 243 schede per offline','cards-download','grid')}<p class="av-cards-status" role="status"></p></section>
     ${document.fullscreenEnabled ? `<div class="av-actions">${button(document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero', 'fullscreen', 'map')}</div>` : ''}`);
   host.querySelector('form').onchange = event => {
     const control = event.target;
@@ -1093,12 +1265,14 @@ function options() {
     const cancelDownload = () => controller.abort();
     dispose = cancelDownload;
     try {
-      const response = await fetch('data/avventura-voci.json', { signal: controller.signal });
+      const response = await fetch('data/avventura-voci-v2.json', { signal: controller.signal });
       if (!response.ok) throw new Error('Manifest vocale non disponibile');
       const manifest = await response.json();
-      const files = ['data/avventura-voci.json', ...Object.values(manifest.lines).map(line => line.file),
+      const coverage = voiceCoverage(manifest);
+      if (!coverage.complete) throw new Error(`Pacchetto in preparazione: ${coverage.available}/${coverage.expected} registrazioni disponibili.`);
+      const files = ['data/avventura-voci-v2.json', ...Object.values(manifest.lines).map(line => line.file),
         'assets/musica/carefree.mp3', 'assets/musica/life-of-riley.mp3', 'assets/musica/monkeys.mp3'];
-      const cache = await caches.open('colpo-occhio-v32');
+      const cache = await caches.open('colpo-occhio-v34');
       let done = 0;
       for (const file of files) {
         const url = new URL(file, location.href);
@@ -1111,6 +1285,26 @@ function options() {
       status.textContent = 'Voci e musica disponibili offline su questo browser. I progressi restano separati dai media.';
     } catch (error) { if (status.isConnected) status.textContent = error.name === 'AbortError' ? 'Download interrotto.' : `Download incompleto: ${error.message}`; }
     finally { if (control.isConnected) control.disabled = false; if (dispose === cancelDownload) dispose = null; }
+  };
+  host.querySelector('[data-cmd=cards-download]').onclick=async event=>{
+    const control=event.currentTarget,status=host.querySelector('.av-cards-status'),controller=new AbortController();
+    control.disabled=true;const cancel=()=>controller.abort();dispose=cancel;
+    try {
+      const response=await fetch('data/materiali.json',{signal:controller.signal});
+      if(!response.ok)throw Error('Catalogo non disponibile');
+      const data=await response.json();if(data.items.length!==243)throw Error('Catalogo non completo');
+      const cache=await caches.open('colpo-occhio-v34');
+      const files=['data/materiali.json',...new Set(data.items.map(item=>item.figure?.file).filter(Boolean))];
+      let done=0;
+      for(const file of files){
+        const url=new URL(file,location.href);if(url.origin!==location.origin)throw Error('Origine non ammessa');
+        const resource=await fetch(url,{signal:controller.signal});
+        if(!resource.ok||file.endsWith('.png')&&!resource.headers.get('content-type')?.startsWith('image/'))throw Error(`File non disponibile: ${file}`);
+        await cache.put(url,resource);status.textContent=`${++done}/${files.length} file salvati`;
+      }
+      status.textContent='Tutte le 243 schede e le loro figure sono disponibili offline. I progressi restano separati.';
+    }catch(error){if(status.isConnected)status.textContent=error.name==='AbortError'?'Download interrotto.':`Download incompleto: ${error.message}`;}
+    finally{if(control.isConnected)control.disabled=false;if(dispose===cancel)dispose=null;}
   };
   host.querySelector('[data-cmd="fullscreen"]')?.addEventListener('click', async () => {
     try {
@@ -1151,6 +1345,7 @@ function adults(lim = false) {
       <section class="av-panel-box"><h2>Padronanza e fluidità</h2><p>La fluidità non è una gara di velocità. Si osservano problemi diversi risolti con artefatti ed equazione, senza penalizzare le revisioni durante il lavoro.</p>
         ${Object.entries(profile.labMastery || {}).map(([skill, evidence]) => `<p><b>${esc(skill)}</b>: ${esc(evidence.stage)} · ${Object.values(evidence.examples).filter(value => value === 'independent').length} situazioni autonome differenti</p>`).join('') || '<p>Le evidenze compariranno dopo i primi laboratori.</p>'}
       </section>
+      <section class="av-panel-box" id="av-voice-audit"><h2>Ascolto e accenti delle voci</h2><p>Profili sintetici adolescenziali, lingua italiana. Ascolta i campioni: un controllo automatico non certifica accenti o recitazione.</p><div class="av-voice-samples">Apro i campioni disponibili…</div></section>
       <section class="av-panel-box"><h2>Competenze osservate</h2><p>${stats.steps} missioni · ${stats.stars} stelle. Il livello del personaggio è separato dagli apprendimenti.</p>
         ${skills.length ? `<div class="av-skill-list">${skills.map(([key, data]) => {
           const [world, kind] = key.split('/');
@@ -1181,6 +1376,24 @@ function adults(lim = false) {
   host.querySelector('[data-cmd="lim"]')?.addEventListener('click', () => {
     adventureStore.update(player => { player.settings.lim = true; });
     location.hash = href('mappa');
+  });
+  const samples=host.querySelector('.av-voice-samples');
+  if(samples)voice.load().then(manifest=>{
+    if(!samples.isConnected)return;
+    if(!manifest){samples.textContent='Il nuovo pacchetto vocale è ancora in preparazione.';return;}
+    const speakers=[...new Set(Object.values(manifest.lines).map(line=>line.speaker))];
+    samples.innerHTML=speakers.map(speaker=>{
+      const [id,line]=Object.entries(manifest.lines).find(([id,line])=>line.speaker===speaker&&id.startsWith('dialog-'))||[];
+      if(!line)return '';
+      return `<article><h3>${esc(speaker)}</h3><p>${esc(line.text)}</p><audio controls preload="none" lang="it" src="${esc(line.file)}"></audio>
+        <div class="av-actions"><button class="av-button" data-voice-check="ok" data-id="${id}">Questo campione è corretto</button>
+        <button class="av-button" data-voice-check="review" data-id="${id}">Accento o pronuncia da rivedere</button></div><p class="av-voice-check-result" role="status"></p></article>`;
+    }).join('');
+    samples.querySelectorAll('[data-voice-check]').forEach(control=>control.onclick=()=>{
+      const id=control.dataset.id,line=manifest.lines[id];
+      adventureStore.update(profile=>{(profile.voiceChecks||={})[id]={hash:line.hash,result:control.dataset.voiceCheck};});
+      control.closest('article').querySelector('.av-voice-check-result').textContent='Valutazione del campione salvata solo su questo dispositivo.';
+    });
   });
 }
 
@@ -1220,19 +1433,19 @@ function teamLIM(id, scene) {
     if (!reasoning) dispose = bindLab(panel, commands => {
       let result = {};
       for (const [cmd, value] of commands) {
-        if (cmd === 'listen-equation') { audio.speak(labState(input).equation || 'Cartellino vuoto'); return; }
+        if (cmd === 'listen-equation') { voice.equation(labState(input).equation); return; }
         result = labMove(round, input, cmd, value);
       }
       reasoning = result.correct === true;
       feedback = result.message || '';
-      draw({ cmd: 'team-read', value: '' });
+      draw({ lab: commands.at(-1)[0], value: commands.at(-1)[1] });
       if (result.correct !== undefined) voice.play(result.correct ? 'success' : 'revision');
-    });
+    },(value,start,end)=>{labMove(round,input,'equation',value);labMove(round,input,'caret',`${start}:${end}`);});
     panel.onclick = event => {
       const control = event.target.closest('button[data-cmd]');
       if (!control) return;
       const { cmd, value } = control.dataset;
-      if (cmd === 'team-read') { voice.play(`problem-${round.voiceKey}`).then(ok => { if (!ok) audio.speak(round.prompt); }); return; }
+      if (cmd === 'team-read') { voice.sequence(round.dialogue.map((_,i)=>`problem-${round.voiceKey}-${i}`)); return; }
       if (cmd === 'team-next') { index++; reasoning = false; input = {}; feedback = ''; }
       else if (cmd === 'team-hint') feedback = round.hint;
       else {
@@ -1243,8 +1456,11 @@ function teamLIM(id, scene) {
       draw(reasoning || cmd === 'team-next' ? null : control.dataset);
       if (feedback) announce(feedback);
     };
-    const selector = focus && `[data-cmd="${focus.cmd}"][data-value="${CSS.escape(focus.value || '')}"]`;
-    (selector && panel.querySelector(selector) || panel.querySelector('h2')).focus({ preventScroll: true });
+    const selector = focus && !focus.lab && `[data-cmd="${focus.cmd}"][data-value="${CSS.escape(focus.value || '')}"]`;
+    const eq=panel.querySelector('.lab-equation');
+    if(eq&&focus?.lab&&['key','erase','keyboard'].includes(focus.lab)){
+      eq.focus({preventScroll:true});eq.setSelectionRange(labState(input).caret??eq.value.length,labState(input).selectionEnd??eq.value.length);
+    }else (selector && panel.querySelector(selector) || panel.querySelector('h2')).focus({ preventScroll: true });
   }
   draw();
 }
@@ -1268,6 +1484,58 @@ function creative() {
   draw();
 }
 
+function exploration(id) {
+  const world=getWorld(id||current().currentWorld)||WORLDS[0];
+  if(!worldOpen(current(),world))return map(world.id);
+  const choices=STORY_BRANCHES[world.id];
+  const saved=current().explorationPositions?.[world.id]||{x:48,y:70};
+  layout(`${header(world.name,'Esplora e parla',href('mappa',world.id))}
+    <p class="av-kicker">Scegli dove andare · nessun conto alla rovescia</p>
+    <section class="av-explore-stage" tabindex="0" aria-label="Muovi Milo con le frecce o toccando il sentiero">
+      <div class="av-story-land" aria-hidden="true">${landscape(world,[])}</div>
+      <div class="av-explore-milo" style="left:${saved.x}%;top:${saved.y}%" aria-hidden="true">${mascotArt('milo','walk')}</div>
+      ${choices.map((branch,i)=>`<button class="av-button av-explore-point" data-explore="${branch.id}" style="left:${i?72:22}%;top:${i?40:56}%;"
+        aria-label="${esc(branch.label)}">${icon(branch.icon)}<span>${esc(branch.label)}</span></button>`).join('')}
+    </section>
+    <section class="av-dialogue"><p class="av-kicker av-explore-speaker">Milo</p><h2 class="av-explore-caption">«Vuoi esplorare con me? Possiamo scegliere da quale sentiero cominciare.»</h2>
+      <p class="av-story-inventory">${esc(current().storyInventory?.[world.id]||'')}</p>
+      <div class="av-actions">${button('Riascolta','explore-read','sound')}${link('Scegli una missione',href('mappa',world.id),'map')}</div></section>`);
+  const stage=host.querySelector('.av-explore-stage');
+  let position={...saved},last=choices.find(branch=>branch.id===current().storyChoices?.[world.id])||choices[0];
+  function moveTo(x,y){
+    position={x:Math.min(88,Math.max(12,x)),y:Math.min(78,Math.max(30,y))};
+    const hero=stage.querySelector('.av-explore-milo');hero.style.left=`${position.x}%`;hero.style.top=`${position.y}%`;
+    adventureStore.update(profile=>{(profile.explorationPositions||={})[world.id]={...position};});
+  }
+  function converse(branch){
+    last=branch;
+    adventureStore.update(profile=>{selectStoryBranch(profile,world.id,branch.id);});
+    host.querySelector('.av-story-inventory').textContent=branch.item;
+    const panel=host.querySelector('.av-dialogue');
+    voice.sequence([`choice-${world.id}-${branch.id}`,`reply-${world.id}-${branch.id}`,`recall-${world.id}-${branch.id}`],i=>{
+      if(!panel.isConnected)return;
+      panel.querySelector('.av-explore-speaker').textContent=i===1?world.guide:'Milo';
+      panel.querySelector('.av-explore-caption').textContent=[branch.label,branch.reply,branch.recall][i];
+    });
+    // Testo sempre disponibile, anche durante la preparazione del pacchetto vocale.
+    panel.querySelector('.av-explore-caption').textContent=`Milo: «${branch.label}» ${world.guide}: «${branch.reply}»`;
+  }
+  stage.onclick=event=>{
+    const branch=choices.find(item=>item.id===event.target.closest('[data-explore]')?.dataset.explore);
+    const box=stage.getBoundingClientRect();
+    moveTo((event.clientX-box.left)/box.width*100,(event.clientY-box.top)/box.height*100);
+    if(branch)converse(branch);
+  };
+  stage.onkeydown=event=>{
+    const delta={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[event.key];
+    if(!delta||event.target!==stage)return;
+    event.preventDefault();moveTo(position.x+delta[0],position.y+delta[1]);
+  };
+  host.querySelector('[data-cmd=explore-read]').onclick=()=>converse(last);
+  dispose=()=>voice.stop();
+  focusTitle();
+}
+
 function journal(id) {
   const world = getWorld(id || current().currentWorld) || WORLDS[0];
   const links = [
@@ -1279,8 +1547,15 @@ function journal(id) {
   layout(`${header(world.name, 'Diario di viaggio', href('mappa', world.id))}
     <p>Rivedi una scoperta o fai pratica. Puoi usare la biblioteca anche senza sbloccare i mondi.</p>
     <div class="av-actions">${links.map(([label, url]) => link(label, url, 'video')).join('')}</div>
+    <section class="av-panel-box"><h2>Gli oggetti della tua storia</h2>${Object.entries(current().storyInventory||{}).map(([place,item])=>
+      `<p>${esc(item)} · ${link('Ritrova il personaggio',href('esplora',place),'leaf')}</p>`).join('')||'<p>Scegli un sentiero parlando con i personaggi.</p>'}
+      ${link('Esplora questo mondo',href('esplora',world.id),'leaf')}</section>
     <section class="av-panel-box"><h2>I tuoi progetti</h2>${Object.values(current().labJournal || {}).filter(item => item.skill === LAB_SKILLS[world.id]?.[0]).map(item =>
-      `<article><h3>${esc(item.title)}</h3><p>${esc(item.prompt)}</p><p class="lab-equation">${esc(item.equation)}</p></article>`).join('') || '<p>Ogni conto consegnato resterà qui.</p>'}</section>`);
+      `<article><h3>${esc(item.title)}</h3><p>${esc(item.prompt)}</p>
+        ${item.pieces?`<div class="lab-saved-project" aria-label="Materiale del progetto consegnato">${['a','b','c'].map(zone=>`<div>${item.pieces.filter(p=>p.zone===zone).map(p=>`<span style="--piece-color:${p.color==='blue'?'#0284C7':world.id==='officina'?'#8B5CF6':'#F97316'}" role="img" aria-label="${p.value} ${p.color==='blue'?'blu':'primo carico'}">${pieceArt(p,item.tool)}</span>`).join('')}</div>`).join('')}</div>`:''}
+        <p class="lab-equation">${esc(item.equation)}</p>${button('Ascolta il conto','journal-equation','sound',false,`data-equation="${esc(item.equation)}"`)}</article>`).join('') || '<p>Ogni conto consegnato resterà qui.</p>'}</section>`);
+  host.querySelectorAll('[data-cmd=journal-equation]').forEach(control=>control.onclick=()=>voice.equation(control.dataset.equation));
+  dispose=()=>voice.stop();
 }
 
 export function leaveAdventure() {
@@ -1315,6 +1590,7 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
   else if (route === 'adulti' || route === 'lim') adults(route === 'lim');
   else if (route === 'crea') creative();
   else if (route === 'diario') journal(id);
+  else if (route === 'esplora') exploration(id);
   else if (route === 'allenamento') practiceArchive(id);
   else if (route === 'serie') series(id);
   else if (route === 'strategie') strategies(id, levelId);
