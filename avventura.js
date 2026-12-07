@@ -739,6 +739,16 @@ function fiabaScene(id) {
   layout(`${header('La storia dell’Atlante', chapter.title, href('mappa'), 'Mappa')}
     ${fiabaNav(profile, chapter)}
     <section class="av-fiaba" data-art="${esc(chapter.art)}">
+      <section class="av-panel-box av-fiaba-film">
+        <h2>Guarda il capitolo animato</h2>
+        <p>Un fumetto da guardare e ascoltare. Alla fine scegli tu come continuare.
+          Il video richiede una connessione; puoi sempre usare le battute qui sotto.</p>
+        <video controls playsinline preload="none" aria-label="${esc(chapter.title)} — capitolo animato"
+          src="manga/${esc(chapter.id)}.mp4">
+          <track kind="captions" src="manga/${esc(chapter.id)}.it.vtt" srclang="it" label="Italiano (bozza)" default>
+        </video>
+        <p class="av-fiaba-film-status" role="status"></p>
+      </section>
       <div class="av-fiaba-stage">
         <div class="av-fiaba-art" aria-hidden="true">${fiabaArt(chapter.art)}</div>
         <div class="av-fiaba-caption"><p class="av-kicker">${esc(chapter.kicker)} · ${index + 1} di ${FIABA.length}</p>
@@ -771,6 +781,21 @@ function fiabaScene(id) {
       <section class="av-fiaba-met"><p class="av-kicker">Compagni di viaggio</p><div></div></section>
     </section>`);
   const root = host.querySelector('.av-fiaba');
+  const film = root.querySelector('.av-fiaba-film video');
+  const filmStatus = root.querySelector('.av-fiaba-film-status');
+  film.onplay = () => { voice.stop(); audio.video(true); };
+  film.onpause = () => audio.video(false);
+  film.onerror = () => { audio.video(false); filmStatus.textContent = 'Video non disponibile. Puoi leggere o ascoltare le battute qui sotto.'; };
+  film.onended = () => {
+    audio.video(false);
+    adventureStore.update(player => {
+      beats.forEach(beat => { if (beat.introduces) fiabaMeet(player, beat.introduces); });
+      markFiabaSeen(player, chapter.id);
+    });
+    show(beats.length - 1);
+    filmStatus.textContent = 'Ora scegli la tua strada usando i pulsanti sotto le battute.';
+    root.querySelector('.av-fiaba-prompt').scrollIntoView({ block: 'center' });
+  };
   const speaker = root.querySelector('.av-fiaba-speaker');
   const text = root.querySelector('.av-fiaba-text');
   const progress = root.querySelector('.av-fiaba-progress');
@@ -814,10 +839,12 @@ function fiabaScene(id) {
     metStrip();
   }
   async function read(start = 0) {
+    film.pause();
     const ok = await voice.sequence(beats.slice(start).map((_, i) => `fiaba-${chapter.id}-${start + i}`), i => show(start + i));
     if (!ok && root.isConnected) tell('Registrazione in preparazione: puoi leggere le battute o continuare.');
   }
   function selected(option, speak = false) {
+    film.pause();
     let choice;
     adventureStore.update(player => { choice = fiabaChoose(player, chapter.id, option.id); });
     if (!choice) return;
@@ -833,10 +860,10 @@ function fiabaScene(id) {
   }
   host.querySelector('[data-cmd=fiaba-read]').onclick = () => read(cursor);
   host.querySelector('[data-cmd=fiaba-stop]').onclick = () => voice.stop();
-  host.querySelector('[data-cmd=fiaba-prev]').onclick = () => { voice.stop(); show(cursor - 1); };
-  host.querySelector('[data-cmd=fiaba-next]').onclick = () => { voice.stop(); show(cursor + 1); };
+  host.querySelector('[data-cmd=fiaba-prev]').onclick = () => { film.pause(); voice.stop(); show(cursor - 1); };
+  host.querySelector('[data-cmd=fiaba-next]').onclick = () => { film.pause(); voice.stop(); show(cursor + 1); };
   root.querySelectorAll('[data-option]').forEach(control => {
-    control.onfocus = () => voice.play(`fiaba-choice-${chapter.id}-${control.dataset.option}`);
+    control.onfocus = () => { film.pause(); voice.play(`fiaba-choice-${chapter.id}-${control.dataset.option}`); };
     control.onclick = () => selected(chapter.choice.options.find(option => option.id === control.dataset.option), true);
   });
   show(cursor);
@@ -844,7 +871,7 @@ function fiabaScene(id) {
     reply.hidden = false;
     reply.innerHTML = `<p><b>${esc(savedChoice.speaker)}:</b> ${esc(savedChoice.reply)}</p>`;
   }
-  dispose = () => voice.stop();
+  dispose = () => { film.pause(); film.removeAttribute('src'); film.load(); voice.stop(); audio.video(false); };
   focusTitle();
 }
 

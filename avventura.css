@@ -381,6 +381,8 @@ body.av-active {
 @media (prefers-reduced-motion: reduce) { .av-root * { animation: none !important; transition: none !important; } }
 [data-av-motion="off"] .av-button:active { transform: none; }
 @media (prefers-reduced-motion: reduce) { .av-button:active { transform: none; } }
+.av-fiaba-film video { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #12212f; border-radius: 12px; }
+.av-fiaba-film-status:empty { display: none; }
 [data-av-motion="off"] .av-story-arrived .av-story-hero { left: 50%; }
 @media (prefers-reduced-motion: reduce) {
   .av-story-image .av-story-hero { left: 18%; }

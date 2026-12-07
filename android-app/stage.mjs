@@ -12,7 +12,7 @@ const entries = [
   'avventura.css', 'avventura.js', 'avventura-dati.js', 'avventura-stato.js',
   'avventura-audio.js', 'avventura-prove.js', 'avventura-arte.js',
   'avventura-allenamento.js', 'avventura-difficolta.js', 'avventura-storia.js',
-  'avventura-arcade.js', 'avventura-strategie.js', 'data', 'captions', 'icons', 'clips', 'assets',
+  'avventura-arcade.js', 'avventura-strategie.js', 'data', 'captions', 'icons', 'clips', 'assets', 'manga',
   'avventura-curricolo.js', 'avventura-laboratorio.js', 'avventura-laboratorio.css',
   'avventura-racconto.js', 'avventura-voci.js', 'avventura-dialoghi.js',
   'avventura-schede.js', 'avventura-voce-testi.js', 'avventura-fiaba.js',
