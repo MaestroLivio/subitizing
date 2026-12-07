@@ -1,5 +1,24 @@
 # Il colpo d’occhio v1.6.0 — Il libro delle lucciole
 
+## Otto capitoli animati
+
+- Prologo, Foresta, Piazza, Ponti, Officina, Mercato, Misure ed Epilogo:
+  otto fumetti animati originali, circa 11 minuti complessivi, con voci del cast
+  e sottotitoli italiani in bozza.
+- Il player è nella pagina del capitolo, rispetta gli sblocchi della storia
+  e lascia le scelte al bambino. Nessuna riproduzione automatica.
+- Video e lettura delle battute non si sovrappongono; le battute testuali
+  restano disponibili come alternativa.
+- I film manga sono inclusi nei pacchetti desktop e Android. Sul sito
+  richiedono rete e non vengono scaricati automaticamente.
+- Rigenerati 141 cue segnalati e un ulteriore tentativo per `v3m1-grid`,
+  approvato all'ascolto; rimontati i sette video didattici interessati.
+  QC automatico dei master superato.
+
+I controlli tecnici su picchi, volume e validità dei file non certificano la
+qualità recitativa né l'intelligibilità: l'ascolto umano integrale dei film
+manga resta da completare.
+
 ## Una storia che tiene insieme il viaggio
 
 L’Atlante ha ora una storia di sfondo completa, non più soltanto gli intermezzi
