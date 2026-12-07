@@ -201,7 +201,7 @@ export function validateCard(round,state){
     const unit=String(value).trim().match(/(cm|g|€)$/)?.[1],expectedUnit=f.answer.trim().match(/(cm|g|€)$/)?.[1];
     const valid=f.mode==='number'?Math.abs(numericValue(value)-numericValue(f.answer))<1e-8&&
       (!unit||unit===expectedUnit)&&(!f.label.includes('con segno')||/^\s*[+−-]/.test(value)):normal(value)===normal(f.answer);
-    if(!valid)return fail(`Confronta «${f.label}» con i dati e con il tuo progetto.`);
+    if(!valid)return {...fail(`Confronta «${f.label}» con i dati e con il tuo progetto.`), field:i};
   }
   if(['combine','subtract'].includes(t.mode)){
     const result=validateLab({...round,via:round.via||null},state);

@@ -383,6 +383,9 @@ body.av-active {
 @media (prefers-reduced-motion: reduce) { .av-button:active { transform: none; } }
 .av-fiaba-film video { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #12212f; border-radius: 12px; }
 .av-fiaba-film-status:empty { display: none; }
+.av-map-return { position: sticky; top: 0; z-index: 20; display: flex; padding: .3rem; background: #12212f; border-radius: .6rem; }
+.av-map-return a { min-height: 44px; }
+.av-answer-error { outline: 3px dashed #EF4444 !important; outline-offset: 3px; box-shadow: 0 0 0 5px #fff4de !important; }
 [data-av-motion="off"] .av-story-arrived .av-story-hero { left: 50%; }
 @media (prefers-reduced-motion: reduce) {
   .av-story-image .av-story-hero { left: 18%; }

@@ -60,6 +60,13 @@ export function createGameStore(storage) {
       commit();
     },
     oldRead(key) { try { return JSON.parse(storage.getItem(legacyKey(key))); } catch { return null; } },
+    resetProgress() {
+      const profile = active();
+      const fresh = defaultProfile(profile.id, profile.name);
+      fresh.settings = { ...profile.settings };
+      state.profiles[state.profiles.indexOf(profile)] = fresh;
+      commit();
+    },
     oldWrite(key, value) { try { storage.setItem(legacyKey(key), JSON.stringify(value)); } catch {} },
     oldRemove(key) { try { storage.removeItem(legacyKey(key)); } catch {} },
   };
@@ -178,6 +185,7 @@ export function advanceRun(profile, key, session) {
   session.waiting = false;
   session.feedback = '';
   session.input = {};
+  session.answerError = false; session.errorReason = null; session.errorField = null;
   session.itemErrors = 0;
   session.itemHints = 0;
   session.index++;

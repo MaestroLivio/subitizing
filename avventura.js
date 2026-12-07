@@ -10,7 +10,7 @@ import { storyContext, storyShots, themedRound } from './avventura-storia.js';
 import { ARCADE, arcadeRounds } from './avventura-arcade.js';
 import { STRATEGIES, STRATEGY_SCENES, nextStrategyVariant, strategyFor, strategyRounds } from './avventura-strategie.js';
 import { labMissionRounds, labProblem, LAB_VERSION, recordLabEvidence, LAB_SKILLS } from './avventura-curricolo.js';
-import { labState, labMove, renderLab, bindLab, pieceArt } from './avventura-laboratorio.js';
+import { labState, labMove, renderLab, bindLab, pieceArt, answerHint } from './avventura-laboratorio.js';
 import { soffioArt } from './avventura-racconto.js';
 import { convertCard, catalogGroup, catalogPool, shuffledCards, renderCard, cardMove } from './avventura-schede.js';
 import { dialogueScene, selectStoryBranch, STORY_BRANCHES } from './avventura-dialoghi.js';
@@ -65,10 +65,23 @@ function refreshPrefs() {
 function layout(body, kind = 'panel') {
   refreshPrefs();
   host.className = `av-root av-${kind}`;
-  host.innerHTML = `${body}<p class="av-notice" role="status" ${toastText ? '' : 'hidden'}>${esc(toastText)}</p>`;
+  host.innerHTML = `<nav class="av-map-return" aria-label="Ritorno alla mappa">${link('Torna alla mappa', href('mappa'), 'map')}</nav>${body}<p class="av-notice" role="status" ${toastText ? '' : 'hidden'}>${esc(toastText)}</p>`;
 }
 
 const sceneEntrance = () => host.classList.add('av-slide');
+
+function markAnswerError(root, run) {
+  if (!run.answerError || run.waiting) return;
+  const selector = run.errorField != null ? `[data-card-field="${run.errorField}"]`
+    : ['setup', 'result', 'balance', 'waypoint'].includes(run.errorReason) ? '.lab-table'
+      : '.lab-equation, [data-edit], .av-entry, .av-code, .av-choices, .av-round-body';
+  const field = root.querySelector(selector === '.lab-equation, [data-edit], .av-entry, .av-code, .av-choices, .av-round-body'
+    ? '.lab-equation, [data-edit], .av-entry, .av-code, .av-choices' : selector) || root.querySelector('.av-round-body');
+  if (!field) return;
+  field.classList.add('av-answer-error');
+  if (field.matches('input, select, textarea')) field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', root.querySelector('.lab-feedback') ? 'answer-feedback' : 'round-feedback');
+}
 
 function tell(label) {
   const notice = host?.querySelector('.av-notice');
@@ -362,8 +375,9 @@ function catalogPlay(items,id,action) {
       <h1 tabindex="-1">${esc(round.prompt)}</h1></header>
     ${run.waiting?`<section class="lab-completed"><h2>Progetto registrato</h2><p class="lab-equation">${esc(state.equation)}</p>
       <p>Confronta anche la spiegazione, senza un voto automatico.</p>${button('Prossima scheda','catalog-next','arrow',true)}</section>`:renderCard(round,run.input)}
-    <p class="lab-feedback" role="status">${esc(run.feedback||'')}</p></section>`,'laboratory');
+    <p class="lab-feedback" id="answer-feedback" role="status">${esc(run.feedback||'')}</p></section>`,'laboratory');
   const root=host.querySelector('.catalog-arena');
+  markAnswerError(root, run);
   const saveField=(cmd,value)=>adventureStore.update(profile=>{cardMove(round,profile.catalogSessions[key].input,cmd,value);});
   let clear=()=>{};
   const dispatch=commands=>{
@@ -375,6 +389,10 @@ function catalogPlay(items,id,action) {
       session.feedback=result.message||'';
       if(result.correct===undefined)return;
       session.attempts++;
+      session.answerError = !result.correct;
+      session.errorField = result.field;
+      session.errorReason = result.reason;
+      if (!result.correct && session.attempts >= 3) session.feedback += ` Suggerimento: ${answerHint(round)}`;
       if(result.correct){
         session.waiting=true;
         (profile.catalogJournal||={})[`${item.id}-${run.seed}`]={sourceId:item.originalId||item.id,variantId:item.id,type:item.type,level:item.level,
@@ -394,7 +412,7 @@ function catalogPlay(items,id,action) {
   root.querySelector('[data-card-hop]')?.addEventListener('input',event=>saveField('hop-draft',event.target.value));
   root.querySelector('[data-cmd=catalog-read]').onclick=()=>voice.equation(state.equation).then(ok=>{if(!ok)tell('Alcuni simboli del conto non hanno ancora una registrazione.');});
   root.querySelector('[data-cmd=catalog-next]')?.addEventListener('click',()=>{
-    adventureStore.update(profile=>{const s=profile.catalogSessions[key];s.index++;s.input={};s.waiting=false;s.feedback='';s.attempts=0;});
+    adventureStore.update(profile=>{const s=profile.catalogSessions[key];s.index++;s.input={};s.waiting=false;s.feedback='';s.attempts=0;s.answerError=false;s.errorField=null;s.errorReason=null;});
     catalogPlay(items,id);
   });
   dispose=()=>{clear();voice.stop();};
@@ -995,13 +1013,14 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
       <h2>Il progetto e il conto sono nel diario</h2><p class="lab-equation">${esc(state.equation)}</p>
       <p>Hai costruito, controllato e raccontato la situazione.</p>
       ${button(run.last ? 'Concludi la missione' : 'La prossima consegna', 'lab-next', 'arrow', true)}</section>` : renderLab(round, run.input)}
-    <p class="lab-feedback" role="status">${esc(run.feedback || '')}</p>
+    <p class="lab-feedback" id="answer-feedback" role="status">${esc(run.feedback || '')}</p>
     <dialog class="av-pause lab-pause"><h2>La squadra ti aspetta</h2><p>Il materiale e il conto rimangono qui.</p>
-      <div class="av-actions">${button('Riprendi', 'lab-resume', 'play', true)}${link('Torna alla mappa', backFrom(world, mode), 'map')}
+       <div class="av-actions">${button('Riprendi', 'lab-resume', 'play', true)}${link('Torna alla mappa', href('mappa'), 'map')}
       ${button(current().settings.soundtrack ? 'Musica: attiva' : 'Musica: spenta', 'lab-music', 'sound')}
       ${button('Ferma la voce', 'lab-stop', 'pause')}</div></dialog>
     </section>`, 'laboratory');
   const root = host.querySelector('.av-laboratory-arena');
+  markAnswerError(root, run);
   async function read(id, fallback) {
     if (!await voice.play(id) && root.isConnected) tell('Questa registrazione è ancora in preparazione.');
   }
@@ -1014,8 +1033,15 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
       for (const [cmd, value] of commands) result = labMove(round, session.input, cmd, value);
       session.feedback = result.message || '';
       if (result.correct === undefined) return;
+      session.answerError = !result.correct;
+      session.errorField = null;
+      session.errorReason = result.reason;
       const events = submitAnswer(profile, key, session, { correct: result.correct, world: round.skillWorld, round,
         final: session.index === rounds.length - 1, review: mode === 'ripasso', combo: false, reason: result.reason });
+      if (!result.correct && session.itemErrors >= 3) {
+        session.feedback += ` Suggerimento: ${answerHint(round)}`;
+        if (!session.itemHints) { session.itemHints++; session.hints++; }
+      }
       if (result.correct) {
         recordLabEvidence(profile, round, session.itemErrors > 0 || session.itemHints > 0);
         const archive = profile.labJournal ||= {};
@@ -1117,12 +1143,12 @@ function play(world, level, mode = '', action) {
       <h1 tabindex="-1" aria-describedby="av-story-goal">${esc(round.prompt)}</h1>${round.sub ? `<p class="av-model-caption">Trova: ${esc(round.sub)}</p>` : ''}</div></div>
     <div class="av-round-body">${renderRound(round, session.input, session.waiting, session.toolOutput)}</div>
     <div class="av-round-bottom">
-      <p class="av-response">${esc(session.feedback || (support ? round.hint : ''))}</p>
+      <p class="av-response" id="round-feedback" role="status">${esc(session.feedback || (support ? round.hint : ''))}</p>
       <div class="av-support">${session.waiting ? button(session.last ? 'Risultati' : level.arcade ? 'Prossimo varco' : 'Prossima prova', 'next', 'arrow', true) :
         `${button('Aiuto', 'hint', 'spark')}${session.itemHints > 1 && round.guide ? button('Esempio', 'example', 'grid') : ''}${button('Ascolta', 'read', 'sound')}`}</div>
     </div>
     <dialog class="av-pause"><h2>Pausa</h2><p>La missione riprenderà da qui.</p><div class="av-actions">
-      ${button('Continua', 'resume', 'play', true)} ${link(mode ? 'Esci dalla prova' : 'Torna alla mappa', backFrom(world, mode), 'map')}</div></dialog>
+      ${button('Continua', 'resume', 'play', true)} ${link('Torna alla mappa', href('mappa'), 'map')}</div></dialog>
     ${round.guide ? `<dialog class="av-example av-pause"><h2>Un esempio con altri dati</h2><p>${esc(round.guide.prompt)}</p>
       ${round.guide.figure ? `<img src="${esc(round.guide.figure.file)}" alt="${esc(round.guide.figure.alt)}" loading="lazy">` : ''}
       <p>${esc(round.guide.explanation)}</p>${button('Torna alla prova', 'close-example', 'arrow', true)}</dialog>` : ''}
@@ -1139,6 +1165,7 @@ function play(world, level, mode = '', action) {
     dispose = () => observer.disconnect();
   }
   const arena = host.querySelector('.av-arena');
+  markAnswerError(arena, session);
   arena.oninput = event => {
     const { edit } = event.target.dataset;
     if (!edit) return;
@@ -1213,6 +1240,12 @@ function play(world, level, mode = '', action) {
         result.correct ? (level.arcade ? 'Varco aperto!' : run.itemErrors ? 'Hai trovato la soluzione!' : 'Funziona!') : `Riprova. ${help}`;
       const events = submitAnswer(player, key, run, { correct: result.correct, world: round.skillWorld || world.id, round,
         final: run.index === rounds.length - 1, review: mode === 'ripasso', combo, graded: result.graded, reason: result.reason });
+      run.answerError = !result.correct && result.graded !== false;
+      run.errorField = null; run.errorReason = result.reason;
+      if (run.answerError && run.itemErrors >= 3) {
+        run.feedback += ` Suggerimento: ${answerHint(round)}`;
+        if (!run.itemHints) { run.itemHints++; run.hints++; }
+      }
       if (result.twoWays) {
         run.feedback = 'Hai trovato due vie valide!';
         events.push(...unlockStrategyItem(player, 'strategia-due-vie'));
@@ -1438,7 +1471,23 @@ function options() {
       <p class="av-voice-status" role="status"></p></section>
     <section class="av-panel-box"><h2>Le 243 schede senza rete</h2><p>Scarica i dati e tutte le figure originali. Le nuove varianti numeriche sono costruite sul dispositivo. Questo pacchetto non aggiunge le voci delle consegne delle schede.</p>
       ${button('Scarica le 243 schede per offline','cards-download','grid')}<p class="av-cards-status" role="status"></p></section>
+    <section class="av-panel-box"><h2>Ricomincia da capo</h2>
+      <p>Azzera missioni, storia, monete, premi e allenamenti di ${esc(current().name)}. Nome e preferenze restano; gli altri giocatori non cambiano.</p>
+      ${button('Azzera i miei progressi', 'reset-progress', 'undo')}
+      <dialog class="av-pause av-reset"><h2>Azzerare i progressi di ${esc(current().name)}?</h2>
+        <p>Ripartirai dalla prima missione. Questa operazione elimina i progressi del profilo attivo e non si può annullare.</p>
+        <div class="av-actions">${button('Annulla', 'reset-cancel', 'arrow', true)}${button('Sì, ricomincia da capo', 'reset-confirm', 'undo')}</div>
+      </dialog></section>
     ${document.fullscreenEnabled ? `<div class="av-actions">${button(document.fullscreenElement ? 'Esci da schermo intero' : 'Schermo intero', 'fullscreen', 'map')}</div>` : ''}`);
+  const resetDialog = host.querySelector('.av-reset');
+  host.querySelector('[data-cmd=reset-progress]').onclick = () => resetDialog.showModal();
+  host.querySelector('[data-cmd=reset-cancel]').onclick = () => resetDialog.close();
+  host.querySelector('[data-cmd=reset-confirm]').onclick = () => {
+    voice.stop(); audio.video(false);
+    adventureStore.resetProgress();
+    resetDialog.close();
+    location.hash = href('mappa');
+  };
   host.querySelector('form').onchange = event => {
     const control = event.target;
     adventureStore.update(profile => { profile.settings[control.name] = control.type === 'checkbox' ? control.checked :
