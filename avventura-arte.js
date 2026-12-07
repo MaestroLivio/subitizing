@@ -134,7 +134,7 @@ export function balanceArt(name, outcome, weight, escaped, theme) {
   return `<svg class="av-balance" viewBox="0 0 360 135" role="img" aria-label="${outcome === 'low' ? 'Scende l’oggetto' : outcome === 'high' ? 'Scendono i pesetti' : outcome === 'equal' ? 'I piatti sono in equilibrio' : 'Bilancia da provare'}">
     <path d="M180 31v87m-37 3h74" stroke="#30455b" stroke-width="7" stroke-linecap="round"/>
     <path d="M78 ${36 + shift}L282 ${36 - shift}" stroke="#397587" stroke-width="8" stroke-linecap="round"/><circle cx="180" cy="36" r="9" fill="#f8bd59"/>
-    <path d="M78 ${36 + shift}l-62 51h124zm204 ${36 - shift}l-62 51h124z" fill="#d1e8e3" stroke="#397587" stroke-width="3"/>
+    <path d="M78 ${36 + shift}l-62 51h124z M282 ${36 - shift}l-62 51h124z" fill="#d1e8e3" stroke="#397587" stroke-width="3"/>
     ${theme === 'chest' ? `<g transform="translate(78 ${64 + shift})">
       <path d="M-17 8v-9q0-9 10-9H7q10 0 10 9v9z" fill="#9e6346" stroke="#674554" stroke-width="2"/>
       <path d="M-17 0h34M-6 2l6-5 6 5-6 5z" fill="#70d6cf" stroke="#f8ce83" stroke-width="2"/></g>` : ''}

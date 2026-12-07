@@ -1,6 +1,6 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v38';
+const CACHE = 'colpo-occhio-v41';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
   './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
@@ -13,8 +13,19 @@ const SHELL = [
   './avventura-storia.js', './avventura-fiaba.js',
   './avventura-arcade.js',
   './avventura-strategie.js',
-  './avventura-curricolo.js', './avventura-laboratorio.js', './avventura-laboratorio.css',
+  './avventura-curricolo.js', './avventura-laboratorio.js', './avventura-laboratorio.css', './avventura-lezioni.js',
+  './avventura-lavagna.js', './avventura-lavagna.css',
   './avventura-racconto.js', './avventura-dialoghi.js', './avventura-voci.js', './avventura-voce-testi.js', './data/avventura-voci-v2.json',
+  // Gli esempi sul banco sono piccoli e fanno parte del percorso: si possono
+  // guardare anche senza rete. I capitoli manga restano online.
+  './tutorial/foresta.mp4', './tutorial/foresta.it.vtt',
+  './tutorial/complemento.mp4', './tutorial/complemento.it.vtt',
+  './tutorial/piazza.mp4', './tutorial/piazza.it.vtt',
+  './tutorial/ponti.mp4', './tutorial/ponti.it.vtt',
+  './tutorial/officina.mp4', './tutorial/officina.it.vtt',
+  './tutorial/mercato.mp4', './tutorial/mercato.it.vtt',
+  './tutorial/misure.mp4', './tutorial/misure.it.vtt',
+  './tutorial/equilibrio.mp4', './tutorial/equilibrio.it.vtt',
   './assets/musica/CREDITS.md',
   './materiali.js', './materiali-gioco.js', './data/materiali.json', './data/materiali-media.json',
   './assets/euro/ATTRIBUTION.md',

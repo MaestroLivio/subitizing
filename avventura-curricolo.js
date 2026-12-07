@@ -1,7 +1,7 @@
 // Problemi nuovi, con dati espliciti: nessuna deduzione della consegna dal risultato.
 // Il materiale e la situazione cambiano a ogni variante; i numeri restano ancorati
 // ad alcuni fatti da ricordare e variano per difficoltà.
-export const LAB_VERSION = 2;
+export const LAB_VERSION = 3;
 export const LAB_SKILLS = {
   foresta: ['cinquine', 'Comporre e riconoscere gruppi'],
   piazza: ['decine', 'Decine, unità e cambi'],
@@ -67,114 +67,129 @@ const ANCHORS = {
 };
 
 const SETS = {
-  foresta: [[5, 3], [4, 4], [5, 5], [6, 3], [7, 5], [8, 4], [9, 6], [6, 7], [8, 7], [9, 8], [7, 9], [10, 5]],
-  piazza: [[10, 5], [20, 10], [25, 25], [12, 8], [21, 6], [32, 5], [18, 7], [28, 16], [36, 17], [47, 15], [38, 24], [50, 50]],
+  foresta: [[5, 3], [5, 2], [5, 1], [4, 4], [5, 4], [5, 5], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8]],
+  piazza: [[10, 5], [20, 10], [20, 4], [12, 6], [21, 6], [32, 5], [31, 7], [24, 13], [36, 13], [42, 15], [33, 24], [50, 50]],
   ponti: [[8, 5], [9, 4], [7, 6], [18, 7], [27, 8], [36, 9], [28, 17], [37, 18], [46, 19], [48, 27], [56, 28], [67, 25]],
   officina: [[15, 5], [18, 6], [19, 7], [32, 8], [43, 7], [54, 9], [47, 29], [62, 29], [74, 38], [100, 50], [80, 40], [60, 30]],
   mercato: [[10, 6], [10, 7], [20, 12], [20, 13], [20, 16], [50, 27], [50, 28], [50, 36], [50, 39], [100, 64], [100, 73], [100, 86]],
-  misure: [[12, 5], [21, 6], [32, 4], [38, 7], [46, 8], [57, 6], [68, 17], [76, 18], [85, 16], [142, 0], [168, 0], [204, 0]],
+  misure: [[10, 5], [21, 6], [32, 4], [38, 7], [46, 8], [57, 6], [68, 17], [71, 18], [82, 16], [17, 0], [42, 0], [64, 0]],
 };
 
-// Quattro o sei motivi per mondo, combinati con i materiali in rotazione.
-// Ogni motivo è una funzione (a, b, materiale) => [battuta del personaggio, risposta di Milo].
-const MOTIVES = {
-  foresta: [
-    (a, b, m) => [`Sto preparando i nidi per la notte. Ho ${a} ${m.many} ${m.colorA} nel mio ${m.container}.`, `Io porto ${b} ${m.many} ${m.colorB}. Quante ne custodiamo insieme?`],
-    (a, b, m) => [`La ${m.container} del sentiero ha ${a} ${m.many} ${m.colorA}.`, `Io ne ho ${b} ${m.colorB}. Quante ne servono per completare la ${m.container}?`],
-    (a, b, m) => [`Per la festa del bosco ho disposto ${a} ${m.many} ${m.colorA}.`, `Io aggiungo ${b} ${m.many} ${m.colorB}. Quante saranno in tutto?`],
-    (a, b, m) => [`Il piccolo drago ha fame: nel ${m.container} ci sono ${a} ${m.many} ${m.colorA}.`, `Io porto ${b} ${m.many} ${m.colorB}. Quante ne avrà la sua famiglia?`],
-    (a, b, m) => [`Ho contato ${a} ${m.many} ${m.colorA} vicino al muschio.`, `Dall'altra parte del sentiero ne ho trovate ${b} ${m.colorB}. Quante sono in tutto?`],
-    (a, b, m) => [`Per la mappa delle lucciole ho ${a} ${m.many} ${m.colorA}.`, `Io porto ${b} ${m.many} ${m.colorB}. Quante ne useremo per il nuovo sentiero?`],
-  ],
-  piazza: [
-    (a, b, m) => [`Ho ${a} ${m.many} ${m.colorA} per il tram.`, `Io carico ${b} ${m.many} ${m.colorB}. Quanti ne portiamo alla fermata?`],
-    (a, b, m) => [`Nel deposito ci sono ${a} ${m.many} ${m.colorA}.`, `Io ho trovato ${b} ${m.many} ${m.colorB} nella torre. Quanti ne abbiamo in tutto?`],
-    (a, b, m) => [`La torre ha bisogno di ${a} ${m.many} ${m.colorA}.`, `Io ne preparo altri ${b}, ${m.colorB}. Quanti saranno?`],
-    (a, b, m) => [`Ho sistemato ${a} ${m.many} ${m.colorA} sul carrello.`, `Io aggiungo ${b} ${m.many} ${m.colorB}. Quanti pezzi partono con noi?`],
-    (a, b, m) => [`Per i lampioni nuovi ho ${a} ${m.many} ${m.colorA}.`, `Bit ne ha ${b} ${m.colorB}. Quanti lampioni possiamo accendere?`],
-    (a, b, m) => [`La facciata ha già ${a} ${m.many} ${m.colorA}.`, `Io porto ${b} ${m.many} ${m.colorB}. Quanti posti riempiamo?`],
-  ],
-  ponti: [
-    (a, b, m) => [`Ho ${a} ${m.many} ${m.colorA} per il primo arco.`, `Io porto ${b} ${m.many} ${m.colorB}. Quante ne servono per arrivare alla prossima decina?`],
-    (a, b, m) => [`La ${m.container} ha ${a} ${m.many} ${m.colorA}.`, `Io ne ho ${b} ${m.colorB}. Quante ne avremo dopo la sosta?`],
-    (a, b, m) => [`Per attraversare il fiume ho preparato ${a} ${m.many} ${m.colorA}.`, `Fiamma ne aggiunge ${b} ${m.colorB}. Quante ne porteremo sull'altra riva?`],
-    (a, b, m) => [`Il ponte vecchio ha ${a} ${m.many} ${m.colorA}.`, `Io ne trovo ${b} ${m.colorB} vicino alla porta. Quante ne possiamo riusare?`],
-    (a, b, m) => [`Ho disposto ${a} ${m.many} ${m.colorA} sulla riva.`, `Io porto ${b} ${m.many} ${m.colorB}. Quante tappe avremo prima della decina?`],
-    (a, b, m) => [`La zattera parte con ${a} ${m.many} ${m.colorA}.`, `Io aggiungo ${b} ${m.many} ${m.colorB}. Quante ne caricheremo insieme?`],
-  ],
-  officina: [
-    (a, b, m) => [`Ho ${a} ${m.many} sul banco. Ne uso ${b} per il motore.`, `Quanti ${m.many} restano nel ${m.container}?`],
-    (a, b, m) => [`La ${m.container} contiene ${a} ${m.many}. Nova ne toglie ${b} per la riparazione.`, `Quanti ne rimangono?`],
-    (a, b, m) => [`Ho preparato ${a} ${m.many} per il carrello. Ne partono ${b} verso le rotaie.`, `Quanti restano al deposito?`],
-    (a, b, m) => [`Il motore aveva ${a} ${m.many}. Io ne sposto ${b} nel vassoio dei pezzi usati.`, `Quanti ne restano da controllare?`],
-    (a, b, m) => [`Sul binario ci sono ${a} ${m.many} da sistemare. Ne sistemo ${b}.`, `Quanti ne mancano ancora?`],
-    (a, b, m) => [`Ho ${a} ${m.many} nella cassetta. Ne tolgo ${b} per la galleria.`, `Quanti ne tornano nel ${m.container}?`],
-  ],
-  mercato: [
-    (a, b, m) => [`Pago con ${a} euro. Il biglietto costa ${b} euro.`, `Quanto resto ricevo?`],
-    (a, b, m) => [`Ho ${a} euro nel portamonete. La mappa costa ${b} euro.`, `Quanto mi resta?`],
-    (a, b, m) => [`La spesa è di ${b} euro. Porgo ${a} euro al banco.`, `Quanto resto devo ricevere?`],
-    (a, b, m) => [`Per il pane ho ${a} euro. Il pane costa ${b} euro.`, `Quanto denaro resta nel mio portamonete?`],
-    (a, b, m) => [`Il quaderno costa ${b} euro. Io pago con ${a} euro.`, `Quanto resto mi spetta?`],
-    (a, b, m) => [`Ho ${a} euro per il battello. Il posto costa ${b} euro.`, `Quanto mi rimane per il viaggio?`],
-  ],
-  misure: [
-    (a, b, m) => [`Ho un carico di ${a} grammi e un altro di ${b} grammi.`, `Qual è la massa complessiva?`],
-    (a, b, m) => [`La cassetta pesa ${a} grammi. Il coperchio ne pesa ${b}.`, `Quanto pesano insieme?`],
-    (a, b, m) => [`Ho ${a} grammi di sabbia e ${b} grammi di semi.`, `Quanto pesa il sacchetto completo?`],
-    (a, b, m) => [`Il pacco grande pesa ${a} grammi. Quello piccolo ${b} grammi.`, `Quanto segna la bilancia con tutti e due?`],
-    (a, b, m) => [`La tanica vuota pesa ${a} grammi. Il liquido ne aggiunge ${b}.`, `Quanto pesa la tanica piena?`],
-    (a, b, m) => [`Ho pesato ${a} grammi di farina e ${b} grammi di zucchero.`, `Quanto pesa il composto?`],
-  ],
+// Ogni materiale ha la sua storia: il testo nomina solo cose che possono
+// stare davvero in quel contenitore. La linea dei numeri non è un mucchio di
+// oggetti: racconta un percorso da un passo al successivo, così i salti e le
+// cifre restano leggibili e la situazione ha senso.
+// Ogni storia è una funzione (a, b, via) => [battuta del personaggio, risposta di Milo].
+const STORIES = {
+  nido: (a, b) => [`Nel nido ci sono ${a} uova arancioni.`, `Io ne porto ${b} blu dal prato. Quante uova custodiamo insieme?`],
+  collana: (a, b) => [`Sulla collana ho già infilato ${a} perline arancioni.`, `Io aggiungo ${b} perline blu. Quante perline avrà la collana?`],
+  frame: (a, b) => [`Nel vassoio ho disposto ${a} tessere arancioni.`, `Io ne metto ${b} blu. Quante tessere formano la figura?`],
+  cristalli: (a, b) => [`Per accendere la piazza ho ${a} cristalli arancioni.`, `Io ne porto ${b} blu dalla torre. Quanti cristalli si illuminano?`],
+  cubi_piazza: (a, b) => [`Sul carro ho caricato ${a} cubetti arancioni.`, `Io ne aggiungo ${b} blu. Quanti cubetti arrivano in piazza?`],
+  abaco: (a, b) => [`Alla biglietteria ho contato ${a} gettoni arancioni.`, `Io ne infilo ${b} blu nell’abaco. Quanti gettoni segna l’abaco?`],
+  pietre: (a, b) => [`Nel mucchio arancione ci sono ${a} pietre.`, `Nel mucchio blu ce ne sono ${b}. Quante pietre useremo per il ponte?`],
+  cubi_ponti: (a, b) => [`Nel mucchio arancione ci sono ${a} assi.`, `Nel mucchio blu ce ne sono ${b}. Quante assi servono per la passerella?`],
+  linea_ponti: (a, b, via) => [`Sono al passo ${a} del sentiero che porta al ponte.`, `Devo ancora percorrere ${b} passi, passando per ${via}. A che passo arrivo?`],
+  componenti: (a, b) => [`Nel vassoio ci sono ${a} ingranaggi.`, `Io ne uso ${b} per il motore. Quanti ingranaggi restano?`],
+  cubi_officina: (a, b) => [`Nella cassetta ci sono ${a} bulloni.`, `Io ne avvito ${b} sulla macchina. Quanti bulloni restano?`],
+  linea_officina: (a, b) => [`Sono al passo ${a} del binario.`, `Torno indietro di ${b} passi per controllare il tratto. A che passo arrivo?`],
 };
+
+// Il mercato vende oggetti veri, con prezzi che stanno nei numeri della tappa.
+const MARKET_ITEMS = [
+  'Il taccuino', 'La lanterna', 'La mappa', 'Il pranzo', 'Il libro', 'Il biglietto del battello',
+  'Il posto in carrozza', 'L’attrezzo', 'La gita al faro', 'La lanterna grande', 'La riparazione', 'Il mantello',
+];
+
+// Una massa piccola ma credibile per ogni tappa: sacchetti, pacchetti, scatole.
+const MEASURE_STORIES = [
+  (a, b) => [`Un sacchetto di semi pesa ${a} grammi.`, `Io ho un sacchetto di sale da ${b} grammi. Quanto pesano insieme?`],
+  (a, b) => [`Il pacchetto di spezie pesa ${a} grammi.`, `Il pacchetto di tè ne pesa ${b}. Quanto pesano insieme?`],
+  (a, b) => [`Ho ${a} grammi di sabbia.`, `Io ho ${b} grammi di semi. Quanto pesa il sacchetto completo?`],
+  (a, b) => [`Il pacco grande pesa ${a} grammi.`, `Quello piccolo ne pesa ${b}. Quanto segna la bilancia con tutti e due?`],
+  (a, b) => [`La boccetta vuota pesa ${a} grammi.`, `Il liquido che ci verso ne aggiunge ${b}. Quanto pesa la boccetta piena?`],
+  (a, b) => [`Ho pesato ${a} grammi di farina.`, `Io ne peso ${b} di zucchero. Quanto pesa il composto?`],
+  (a, b) => [`Il sacco di farina pesa ${a} grammi.`, `Io aggiungo ${b} grammi di zucchero. Quanto pesa il composto?`],
+  (a, b) => [`La scatola di latta pesa ${a} grammi.`, `Il contenuto ne pesa ${b}. Quanto pesa la scatola chiusa?`],
+  (a, b) => [`Ho ${a} grammi di sabbia.`, `Io ne aggiungo ${b} di ghiaia. Quanto pesa il mucchio?`],
+  null, null, null,
+];
+
+function storyFor(artifact, a, b, via, index) {
+  if (artifact === 'monete') return [`${MARKET_ITEMS[index]} costa ${b} euro.`, `Pago con ${a} euro. Quanto resto devo ricevere?`];
+  if (artifact === 'bilancia') return MEASURE_STORIES[index](a, b);
+  return STORIES[artifact](a, b, via);
+}
 
 function hash(text) {
   let value = 2166136261;
   for (const char of String(text)) value = Math.imul(value ^ char.codePointAt(0), 16777619);
   return (value >>> 0).toString(36);
 }
-function setupFor(world, material, weigh, subtract) {
-  if (world === 'mercato') return 'Prendi il pagamento dal magazzino. Trascina il prezzo nel ripiano dei pezzi usati. Per cancellare, riporta il materiale in magazzino.';
+function setupFor(world, material, weigh, subtract, complement) {
+  if (world === 'mercato') return 'Prendi il pagamento. Scomponi la banconota se serve. Sposta nel ripiano «Prezzo» una parte che abbia il valore del biglietto.';
   if (weigh) return 'Tocca il cofanetto e i pesetti nel magazzino: vanno sui loro piatti. Puoi restituire un pezzo trascinandolo nel magazzino.';
-  if (subtract) return `Prendi ${material.many} ${material.colorA} dal magazzino. Sposta quelli usati nel secondo ripiano. Per cancellare, riporta il materiale in magazzino.`;
-  return `Tocca ${material.many} ${material.colorA} o ${material.colorB}: ognuno va nel proprio carico. Puoi unirli subito trascinandoli. Le barre rappresentano le decine, i pezzi sciolti le unità. Per cancellare, trascina nel magazzino.`;
+  if (complement) return 'Prendi tanti posti quanti ne ha la collana intera. Sposta nel ripiano «Occupati» un posto per ogni perlina già presente. Quanti posti restano liberi?';
+  if (material.tool === 'linea') return 'La linea dei numeri segna il passo di partenza. Prendi i gruppi dal magazzino e spostali nel ripiano giusto: la linea disegna ogni salto, con i numeri ben leggibili.';
+  if (subtract) return 'Prendi la quantità iniziale. Sposta i pezzi usati nel secondo ripiano. Per annullare una presa, riporta il materiale nel magazzino.';
+  if (world === 'ponti') return 'Prepara le due quantità. Seleziona un gruppo blu e usa «Scomponi» se serve. Sposta solo la parte che porta gli arancioni alla decina indicata. Poi riunisci tutto.';
+  return 'Prendi le due quantità nel magazzino. Tocca un gruppo, poi tocca «Insieme» per spostarlo. Ripeti per ogni gruppo. Scrivi il calcolo e premi «Controlliamo insieme».';
 }
 function explainFor(world, material) {
   if (world === 'mercato') return 'Il pagamento, il prezzo e il resto raccontano la stessa storia. Il materiale rimane nel tuo diario.';
   if (world === 'misure') return 'La bilancia e i pesetti raccontano la stessa massa. Il progetto rimane nel tuo diario.';
   if (world === 'officina') return 'Il progetto e il conto raccontano la stessa sottrazione. Il materiale rimane nel tuo diario.';
+  if (material.tool === 'linea') return 'Il percorso e il conto raccontano la stessa storia. I salti restano nel tuo diario.';
   return `Il progetto e il conto raccontano la stessa storia. ${material.many.charAt(0).toUpperCase() + material.many.slice(1)} e gruppi rimangono nel tuo diario.`;
 }
 
-export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna') {
+export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna', example) {
   world = LAB_SKILLS[world] ? world : 'foresta';
   const index = ((variant % 12) + 12) % 12;
-  const shifted = tier === 'base' ? index % 3 : tier === 'media' ? 3 + index % 6 : tier === 'alta' ? 6 + index % 6 : index;
-  const [a, b] = SETS[world][shifted];
-  const material = materialFor(world, index);
-  const subtract = ['officina', 'mercato'].includes(world);
-  const weigh = world === 'misure' && b === 0;
+  const complement = world === 'foresta' && index >= 6;
+  const weigh = world === 'misure' && index >= 9;
+  let shifted = tier === 'base' ? index % 3 : tier === 'media' ? 3 + index % 6 : tier === 'alta' ? 6 + index % 6 : index;
+  if (world === 'foresta') shifted = (complement ? 6 : 0) + index % 3 + (tier === 'media' || tier === 'alta' || tier === 'auto' && index % 6 >= 3 ? 3 : 0);
+  if (world === 'misure') shifted = weigh ? index : Math.min(shifted, 8);
+  const [a, b] = example ?? SETS[world][shifted];
+  const artifact = (ARTIFACTS[world] || ARTIFACTS.foresta)[index];
+  const material = complement ? MATERIALS.collana : MATERIALS[artifact];
+  const subtract = complement || ['officina', 'mercato'].includes(world);
+  const via = world === 'ponti' ? Math.ceil(a / 10) * 10 : null;
   const op = subtract ? '−' : '+';
-  const [skill, label] = LAB_SKILLS[world];
+  const [skill, label] = complement ? ['complemento', 'Trovare quanto manca'] : weigh ? ['equilibrio', 'Pesare per equilibrio'] : LAB_SKILLS[world];
+  const lesson = complement ? 'complemento' : weigh ? 'equilibrio' : world;
   const people = { foresta: 'Olmo', piazza: 'Bit', ponti: 'Fiamma', officina: 'Nova', mercato: 'Cora', misure: 'Pico' };
-  const motive = MOTIVES[world][index % MOTIVES[world].length];
-  const [first, second] = weigh
-    ? ['Ho un cofanetto. Non conosco ancora la sua massa.', 'Mettiamolo sulla bilancia. Posso scegliere io i pesetti e scrivere il conto?']
-    : motive(a, b, material);
+  let [first, second] = weigh ? ['', ''] : storyFor(artifact, a, b, via, index);
+  if (complement) {
+    first = `La collana completa ha ${a} posti. Ho già infilato ${b} perline.`;
+    second = 'Quante perline mancano per riempire i posti liberi?';
+  } else if (weigh) {
+    first = 'Ho un cofanetto sigillato e non conosco la sua massa.';
+    second = 'Quanti grammi servono per portare i due piatti in equilibrio?';
+  } else if (via && artifact !== 'linea_ponti') {
+    // La tappa alla decina è la strategia della storia: va detta, ma il
+    // materiale resta quello che il banco disegna davvero.
+    second = `${second.replace(/\?$/, '')}, portando prima gli arancioni a ${via} nel ripiano «Arancioni»?`;
+  }
   const dialogue = [{ speaker: people[world], text: first }, { speaker: 'Milo', text: second }];
   const story = dialogue.map(turn => `${turn.speaker}: «${turn.text}»`).join(' ');
-  const setup = setupFor(world, material, weigh, subtract);
+  const setup = setupFor(world, material, weigh, subtract, complement);
   const fact = `${a}${subtract ? '-' : '+'}${b}`;
+  const hint = material.tool === 'linea'
+    ? `Guarda la linea dei numeri: parte dal passo ${a} e mostra ogni salto. ${subtract ? 'Torna indietro' : 'Avanza'} solo della quantità indicata.`
+    : 'Confronta i dati della storia con il materiale e i gruppi che hai preparato. Puoi scomporre, ricomporre e cambiare idea.';
   return {
     id: `lab-${scope}-${world}-${index}-${shifted}-${tier}`, kind: 'lab', labVersion: LAB_VERSION,
-    skillWorld: world, skill, label, a, b, operation: op, weigh,
+    skillWorld: world, skill, label, lesson, a, b, operation: op, weigh, complement,
     target: weigh ? a : subtract ? a - b : a + b,
-    via: world === 'ponti' ? Math.ceil(a / 10) * 10 : null,
+    via,
     tier, prompt: story, setup, dialogue, material: material.tool,
     anchor: ANCHORS[world].includes(fact),
     artifact: material.tool,
     tools: [material.tool],
-    hint: `Confronta i dati della storia con ${material.many} e i gruppi che hai preparato. Puoi scomporre, ricomporre e cambiare idea.`,
+    line: material.tool === 'linea' ? { start: a, direction: subtract ? -1 : 1, via } : null,
+    hint,
     explain: explainFor(world, material),
     voiceKey: `${world}-${hash(story)}`,
     setupKey: `setup-${world}-${hash(setup)}`,
@@ -183,6 +198,7 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
 }
 export function labMissionRounds(world, level, tier = 'auto') {
   const position = Math.max(0, world.levels?.findIndex(item => item.id === level.id) ?? 0);
+  if (world.id === 'foresta') tier = 'auto';
   return Array.from({ length: 3 }, (_, i) => labProblem(world.id, position * 3 + i, tier));
 }
 // Distinte evidenze per dati e contesto, mai padronanza ottenuta ripetendo un ID.

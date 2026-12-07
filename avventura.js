@@ -10,14 +10,15 @@ import { storyContext, storyShots, themedRound } from './avventura-storia.js';
 import { ARCADE, arcadeRounds } from './avventura-arcade.js';
 import { STRATEGIES, STRATEGY_SCENES, nextStrategyVariant, strategyFor, strategyRounds } from './avventura-strategie.js';
 import { labMissionRounds, labProblem, LAB_VERSION, recordLabEvidence, LAB_SKILLS } from './avventura-curricolo.js';
+import { LAB_LESSONS, lessonExample } from './avventura-lezioni.js';
 import { labState, labMove, renderLab, bindLab, pieceArt, answerHint } from './avventura-laboratorio.js';
+import { bindLavagna, renderLavagna } from './avventura-lavagna.js';
 import { soffioArt } from './avventura-racconto.js';
 import { convertCard, catalogGroup, catalogPool, shuffledCards, renderCard, cardMove } from './avventura-schede.js';
 import { dialogueScene, selectStoryBranch, STORY_BRANCHES } from './avventura-dialoghi.js';
 import { FIABA, FIABA_CAST, ensureFiaba, fiabaChapter, fiabaChoose, fiabaForWorld, fiabaIndexOf, fiabaMeet, fiabaMet,
   fiabaNextChapter, fiabaUnlocked, firstFiabaChapter, markFiabaSeen } from './avventura-fiaba.js';
 import { recordedVoice, voiceCoverage } from './avventura-voci.js';
-import { bindClipCard, clipCardHtml } from './paths.js';
 import { esc } from './path-play.js';
 
 let storage;
@@ -123,6 +124,7 @@ function map(worldId, selected, previous) {
   const completed = world.levels.filter(level => profile.steps[sessionKey(world, level)]).length;
   const pct = Math.round(completed / world.levels.length * 100);
   const accessible = levelOpen(profile, world, active);
+  const lesson = LAB_LESSONS[labMissionRounds(world, active)[0].lesson];
   const stage = world.levels.map((level, i) => {
     const complete = profile.steps[sessionKey(world, level)];
     const open = levelOpen(profile, world, level);
@@ -151,11 +153,11 @@ function map(worldId, selected, previous) {
       <div class="av-pan">${button('−', 'zoom-out', '', false, 'aria-label="Riduci mappa"')}${button('+', 'zoom-in', '', false, 'aria-label="Ingrandisci mappa"')}${button('Centra', 'center', 'target')}</div>
     </div>
     <div class="av-map-caption"><div><p class="av-kicker">${active.boss ? 'Sfida del guardiano' : active.side ? 'Sentiero segreto' : 'Missione'}</p><h2>${esc(active.title)}</h2>
-      <p>${esc(accessible ? active.scene : unlocked ? 'I due sentieri intermedi si possono esplorare in qualsiasi ordine. Poi raggiungi il guardiano.' : 'Completa la sfida finale del mondo precedente.')}</p></div>
+      <p>${esc(accessible ? lesson.title : unlocked ? 'I due sentieri intermedi si possono esplorare in qualsiasi ordine. Poi raggiungi il guardiano.' : 'Completa la sfida finale del mondo precedente.')}</p></div>
       ${accessible ? link(profile.sessions[sessionKey(world, active)] && !profile.sessions[sessionKey(world, active)].finished ? 'Riprendi' : 'Entra', href('missione', world.id, active.id), 'arrow', true) : `<span class="av-locked">${icon('lock')} Da scoprire</span>`}</div>
     <div class="av-map-footer">
       ${profile.steps[sessionKey(world, boss)] && !profile.chests[world.id] ? button(`Forziere: ${REWARDS.chest} monete`, 'chest', 'chest', true) : link('Missioni extra', href('modalita'), 'spark')}
-      ${link('La storia',href('storia'),'spark')}${link('Esplora e parla',href('esplora',world.id),'leaf')}${link('Diario', href('diario', world.id), 'video')}${link('Area adulti', href('adulti'), 'grid')}
+      ${link('La storia',href('storia'),'spark')}${link('Esplora e parla',href('esplora',world.id),'leaf')}${link('Lavagna libera',href('lavagna'),'grid')}${link('Diario', href('diario', world.id), 'video')}${link('Area adulti', href('adulti'), 'grid')}
     </div>`, 'map');
   host.querySelector('#av-world').onchange = event => { location.hash = href('mappa', event.target.value); };
   host.querySelectorAll('[data-level]').forEach(control => {
@@ -648,7 +650,7 @@ function storyScene(world, level, mode, run) {
   const next = !run.finished && roundsFor(world,level,run.difficulty)[run.index];
   const turns = between ? [
     {id:'together',speaker:'Milo',text:'Vuoi provare un’altra strada? Io posso ascoltare il tuo ragionamento.'},
-    {id:`setup-${next.skillWorld}-${next.weigh?'unknown':'known'}`,speaker:world.guide,text:next.setup},
+    {id:next.setupKey,speaker:world.guide,text:next.setup},
   ] : scene.turns;
   const choices = between ? [] : scene.choices;
   const dialogueKey=between?`${scene.id}-round-${run.index}`:scene.id;
@@ -897,32 +899,29 @@ function briefing(world, level, mode = '') {
   const key = sessionKey(world, level);
   if (current().sessions[key] && current().sessions[key].labVersion !== LAB_VERSION) {
     adventureStore.update(profile => {
-      const old=profile.sessions[key];
-      (profile.legacySessions ||= {})[`${key}@lab-${old.labVersion||0}`] ||= JSON.parse(JSON.stringify(old));
-      const previous=old.input?.lab;
-      profile.sessions[key]={...old,labVersion:LAB_VERSION,input:previous?{lab:{
-        version:LAB_VERSION,pieces:previous.pieces||[],equation:previous.equation||'',nextId:previous.nextId||0,selected:null,visited:previous.visited||[],keyboard:previous.keyboard||'tiles',
-      }}:old.input||{}};
+      const old = profile.sessions[key];
+      (profile.legacySessions ||= {})[`${key}@lab-${old.labVersion || 0}`] ||= structuredClone(old);
+      profile.sessions[key] = old.finished ? { ...old, labVersion: LAB_VERSION } : blankRun();
     });
   }
   const session = current().sessions[key];
   if (session?.finished || session?.index || session?.started) return continueRun(world, level, mode, session);
-  const isClip = Boolean(level.clip || level.materialClip);
   const guide = MASCOTS.find(item => item.name === world.guide)?.id || current().mascot;
-  const adjustable = mode === 'serie' || level.arcade || !mode;
-  const initialDifficulty = current().settings.difficulty;
+  const forestCampaign = world.id === 'foresta' && !mode;
+  const adjustable = !forestCampaign && (mode === 'serie' || level.arcade || !mode);
+  const initialDifficulty = forestCampaign ? 'auto' : current().settings.difficulty;
+  const firstLesson = LAB_LESSONS[roundsFor(world, level, initialDifficulty)[0].lesson];
   layout(`${header(level.arcade ? level.arcade.track : level.boss ? 'Guardiano del mondo' : world.name, level.title,
     backFrom(world, mode), level.arcade ? 'Piste Arcade' : mode === 'serie' ? 'Tutte le serie' : undefined)}
     <div class="av-brief"><div class="av-brief-art">${mascotArt(guide, 'greet')}</div>
-      <div><p class="av-kicker">${esc(world.guide)} ti affida una missione</p><h2>${esc(level.scene)}</h2>
-      <p>${level.arcade ? 'La lucciola raggiunge la bandiera quando apri tutti i varchi.' : esc(storyContext(world, level).setup)}</p>
+      <div><p class="av-kicker">${esc(world.guide)} ti affida una missione</p><h2>${esc(firstLesson.title)}</h2>
+      <p>${level.arcade ? 'La lucciola raggiunge la bandiera quando apri tutti i varchi. Cominciamo con un esempio.' : 'Prima segui l’esempio. Poi sarai tu a costruire la soluzione sul banco.'}</p>
       <p><span class="av-round-count">${roundsFor(world, level, initialDifficulty).length}</span> prove · Nessun cronometro</p>
       ${adjustable ? `${difficultySelect(initialDifficulty)}<p class="av-difficulty-help"></p>` : ''}
-        <div class="av-actions">${button(level.arcade ? 'Parti' : 'Inizia la missione', 'start', 'arrow', true)}${button('Ascolta la missione', 'briefing-read', 'sound')}
-        ${isClip ? button('Guarda il briefing', 'video', 'video') : ''}</div>
+        <div class="av-actions">${button('Inizia la missione', 'start', 'arrow', true)}${button('Ascolta la storia', 'briefing-read', 'sound')}</div>
         ${level.original ? `<p><a href="#/materiali/esercizio/${level.original}">Apri la scheda originale</a></p>` :
           world.path ? `<p><a href="#/percorso/${world.path}">Apri il percorso originale</a></p>` : ''}
-      </div></div><div class="av-brief-media"></div>`);
+      </div></div>`);
   const selector = host.querySelector('.av-difficulty select');
   host.querySelector('[data-cmd=briefing-read]').onclick = event => {
     const control = event.currentTarget;
@@ -961,43 +960,80 @@ function briefing(world, level, mode = '') {
     sceneEntrance();
     focusTitle();
   };
-  host.querySelector('[data-cmd="video"]')?.addEventListener('click', async event => {
-    const open = event.currentTarget;
-    open.disabled = true;
-    const box = host.querySelector('.av-brief-media');
-    try {
-      const clip = level.clip ? catalog.clips.find(item => item.id === level.clip) :
-        (await mediaCatalog()).clips.find(item => item.id === level.materialClip);
-      if (!clip || !box.isConnected) return;
-      const card = level.clip ? clipCardHtml(clip, level.clip) : null;
-      box.innerHTML = `<section class="av-video"><h2>Il messaggio di ${esc(world.guide)}</h2>
-        ${clip.question ? `<p>${esc(clip.question)} Prima pensa a come risponderesti.</p>` : ''}
-        <p>Guarda come si fa: ti servirà per la missione.</p>
-        ${card?.html || `<video aria-label="${esc(clip.title)}" playsinline controls preload="metadata" src="${esc(clip.file)}" ${
-          current().settings.mute ? 'muted' : ''}>
-          ${clip.captions ? `<track kind="captions" srclang="it" label="Italiano" src="${esc(clip.captions)}">` : ''}
-        </video>`}<p class="av-video-result" role="status"></p></section>`;
-      if (card) bindClipCard(box, 0, {}, () => {});
-      const video = box.querySelector('video');
-      video.setAttribute('aria-label', clip.title);
-      video.muted = current().settings.mute;
-      video.volume = current().settings.voice * current().settings.master / 10000;
-      dispose = () => { video.pause(); audio.video(false); };
-      video.addEventListener('play', () => audio.video(true));
-      video.addEventListener('pause', () => audio.video(false));
-      video.addEventListener('ended', () => {
+}
+
+function laboratoryLesson(id, resume, chapter, reviewing = false) {
+  const lesson = LAB_LESSONS[id];
+  if (!lesson) {
+    layout(`${header('Atlante delle Lucciole', 'Missioni d’esempio')}
+      <div class="av-card-grid">${Object.entries(LAB_LESSONS).map(([key, item]) =>
+        `<article><h2>${esc(item.title)}</h2>${link('Apri l’esempio', href('tutorial', key), 'video', true)}</article>`).join('')}</div>`);
+    return;
+  }
+  const example = lessonExample(lesson);
+  const standalone = !resume;
+  let step = -1;
+  function draw() {
+    dispose?.();
+    const input = {};
+    for (const [, ...commands] of lesson.steps.slice(0, step + 1)) {
+      for (const [command, value] of commands) labMove(example, input, command, value);
+    }
+    const finished = step === lesson.steps.length;
+    const text = finished ? 'Il progetto e il calcolo raccontano la stessa cosa.' :
+      step < 0 ? 'Guarda come i personaggi risolvono questo esempio. Poi toccherà a te, con altri dati.' : lesson.steps[step][0];
+    const result = finished && labMove(example, input, 'submit').correct;
+    layout(`<section class="av-laboratory-arena lab-lesson" data-world="${example.skillWorld}">
+      <header class="lab-header">
+        <p class="av-kicker">Missione d’esempio${step >= 0 && !finished ? ` · Passo ${step + 1} di ${lesson.steps.length}` : ''}</p>
+        <h1 tabindex="-1">${esc(lesson.title)}</h1>
+        <p class="lab-lesson-prompt">${esc(example.dialogue.map(turn => turn.text).join(' '))}</p>
+      </header>
+      ${chapter && step < 0 ? `<details class="av-panel-box" open><summary>Prima, la storia: ${esc(chapter.title)}</summary>
+        <p>${esc(chapter.summary)}</p>
+        <video controls playsinline preload="none" aria-label="${esc(chapter.title)}" src="manga/${esc(chapter.id)}.mp4">
+          <track kind="captions" src="manga/${esc(chapter.id)}.it.vtt" srclang="it" label="Italiano" default>
+        </video><p>${link('Leggi il capitolo', href('storia', chapter.id), 'leaf')}</p></details>` : ''}
+      ${step < 0 ? `<details class="av-panel-box"><summary>Guarda la missione d’esempio in video</summary>
+        <video controls playsinline preload="none" aria-label="${esc(lesson.title)}" src="tutorial/${id}.mp4">
+          <track kind="captions" src="tutorial/${id}.it.vtt" srclang="it" label="Italiano" default>
+        </video>
+        <details><summary>Leggi la narrazione</summary><p>${esc(lesson.narration)}</p></details>
+        <p>Puoi anche seguire gli stessi passaggi sul banco qui sotto.</p></details>` : ''}
+      <section class="av-panel-box lab-lesson-instruction">
+        <p tabindex="-1" data-lesson-text>${esc(text)}</p>
+        <div class="av-actions">
+        ${step >= 0 ? button('Passo precedente', 'lesson-prev', 'arrow') : ''}
+        ${!finished ? button(step < 0 ? 'Mostra il primo passo sul banco' : step === lesson.steps.length - 1 ? 'Controlla l’esempio' : 'Mostra il prossimo passo', 'lesson-next', 'arrow', true) :
+          standalone ? button('Rivedi l’esempio', 'lesson-restart', 'arrow') : !reviewing ? button('Ora prova tu', 'lesson-done', 'arrow', true) : ''}
+        ${reviewing ? button('Torna alla prova', 'lesson-done', 'arrow', true) : ''}
+        </div>
+      </section>
+      ${result ? '<p class="lab-feedback" role="status">Esempio completato: il calcolo è corretto.</p>' : ''}
+      <div inert>${renderLab(example, input)}</div>
+    </section>`, 'laboratory');
+    const root = host.querySelector('.lab-lesson');
+    const films = [...root.querySelectorAll('video')];
+    for (const film of films) {
+      film.muted = current().settings.mute;
+      film.volume = current().settings.voice * current().settings.master / 10000;
+      film.addEventListener('play', () => { films.filter(other => other !== film).forEach(other => other.pause()); audio.video(true); });
+      film.addEventListener('pause', () => audio.video(false));
+      film.addEventListener('ended', () => {
         audio.video(false);
-        gameEvents.dispatchEvent(new CustomEvent('VIDEO_COMPLETED', { detail: clip.id }));
-        box.querySelector('.av-video-result').textContent = 'Hai ricevuto il messaggio. Ora prova tu nella missione.';
-        host.querySelector('[data-cmd="start"]').classList.add('av-ready');
+        gameEvents.dispatchEvent(new CustomEvent('VIDEO_COMPLETED', { detail: film.getAttribute('src') }));
+        if (film.getAttribute('src').startsWith('tutorial/')) { step = lesson.steps.length; draw(); }
       });
-      const target = card ? box.querySelector('.clip-play') : video;
-      target.focus({ preventScroll: true });
-      const staticView = document.body.dataset.avMotion === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-      target.scrollIntoView({ block: 'nearest', behavior: staticView ? 'instant' : 'smooth' });
-    } catch { if (box.isConnected) box.textContent = 'Il video non è disponibile. Puoi iniziare lo stesso.'; }
-    finally { open.disabled = false; }
-  });
+    }
+    root.querySelector('[data-cmd=lesson-next]')?.addEventListener('click', () => { step++; draw(); });
+    root.querySelector('[data-cmd=lesson-prev]')?.addEventListener('click', () => { step--; draw(); });
+    root.querySelector('[data-cmd=lesson-restart]')?.addEventListener('click', () => { step = -1; draw(); });
+    root.querySelector('[data-cmd=lesson-done]')?.addEventListener('click', () => resume(true));
+    dispose = () => { films.forEach(film => film.pause()); audio.video(false); };
+    if (step < 0) focusTitle();
+    else root.querySelector('[data-lesson-text]').focus({ preventScroll: true });
+  }
+  draw();
 }
 
 function laboratoryPlay(world, level, mode, round, rounds, action) {
@@ -1008,7 +1044,9 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
     <header class="lab-header"><div class="av-actions">${button('Pausa', 'lab-pause', 'pause')}
        ${button('Ascolta', 'lab-read', 'sound')}<details class="lab-help"><summary aria-label="Istruzioni">?</summary><p>${esc(round.setup)}</p>${button('Ascolta i gesti', 'lab-instructions', 'sound')}</details></div>
       <p class="av-kicker">${esc(level.title)} · ${run.index + 1}/${rounds.length} · ${esc(round.phase)}</p>
-      <h1 tabindex="-1">${esc(round.prompt)}</h1></header>
+      <p class="lab-lesson-prompt">${esc(round.dialogue[0].text)}</p>
+      <h1 tabindex="-1">${esc(round.dialogue[1].text)}</h1>
+      ${button('Rivedi l’esempio', 'lab-lesson', 'video')}</header>
     ${run.waiting ? `<section class="lab-completed"><div class="av-mascot-stage">${portrait('happy')}</div>
       <h2>Il progetto e il conto sono nel diario</h2><p class="lab-equation">${esc(state.equation)}</p>
       <p>Hai costruito, controllato e raccontato la situazione.</p>
@@ -1021,6 +1059,10 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
     </section>`, 'laboratory');
   const root = host.querySelector('.av-laboratory-arena');
   markAnswerError(root, run);
+  root.querySelector('[data-cmd=lab-lesson]').onclick = () => {
+    dispose?.(); dispose = null;
+    laboratoryLesson(round.lesson, () => play(world, level, mode), null, true);
+  };
   async function read(id, fallback) {
     if (!await voice.play(id) && root.isConnected) tell('Questa registrazione è ancora in preparazione.');
   }
@@ -1045,7 +1087,7 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
       if (result.correct) {
         recordLabEvidence(profile, round, session.itemErrors > 0 || session.itemHints > 0);
         const archive = profile.labJournal ||= {};
-        archive[round.id] = { title: level.title, prompt: round.prompt, equation: state.equation,
+        archive[`${round.id}@${LAB_VERSION}`] = { title: level.title, prompt: round.prompt, equation: state.equation,
           tool: state.tool, skill: round.skill, a: round.a, b: round.b,
           pieces: state.pieces.map(p => ({ ...p })), chest: state.chest || false };
       }
@@ -1066,8 +1108,10 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
     });
   }) : () => {};
   const readProblem=()=>voice.sequence(round.dialogue.map((_,i)=>`problem-${round.voiceKey}-${i}`));
-  root.querySelector('[data-cmd=lab-read]').onclick = readProblem;
-  root.querySelector('[data-cmd=lab-instructions]').onclick = () => read(`setup-${round.skillWorld}-${round.weigh ? 'unknown' : 'known'}`, round.setup);
+  root.querySelector('[data-cmd=lab-read]').onclick = async () => {
+    if (!await readProblem() && root.isConnected) tell('L’audio di questa consegna è in preparazione. Puoi leggerla sul banco.');
+  };
+  root.querySelector('[data-cmd=lab-instructions]').onclick = () => read(round.setupKey);
   root.querySelector('[data-cmd=lab-stop]').onclick = () => { voice.stop(); globalThis.speechSynthesis?.cancel(); };
   root.querySelector('[data-cmd=lab-music]').onclick = () => {
     adventureStore.update(profile => { profile.settings.soundtrack = !profile.settings.soundtrack; });
@@ -1121,7 +1165,19 @@ function play(world, level, mode = '', action) {
   if (!session || session.finished) return briefing(world, level, mode);
   const rounds = roundsFor(world, level, session.difficulty);
   const round = themedRound(rounds[session.index], world);
-  if (round.kind === 'lab') return laboratoryPlay(world, level, mode, round, rounds, action);
+  if (round.kind === 'lab') {
+    if (!session.waiting && !session.lessons?.[round.lesson]) {
+      const position = world.levels?.findIndex(item => item.id === level.id);
+      const chapterId = position === 0 ? (world.id === 'foresta' ? 'prologo' : world.id) :
+        world.id === 'foresta' && round.complement ? 'foresta' : null;
+      const chapter = profile.settings.story && session.index === 0 && chapterId ? fiabaChapter(chapterId) : null;
+      return laboratoryLesson(round.lesson, () => {
+        adventureStore.update(next => { (next.sessions[key].lessons ||= {})[round.lesson] = true; });
+        play(world, level, mode);
+      }, chapter);
+    }
+    return laboratoryPlay(world, level, mode, round, rounds, action);
+  }
   const context = storyContext(world, level, rounds[session.index], session.index);
   const combo = profile.settings.combo && mode !== 'relax' && !profile.settings.calm;
   const support = profile.settings.support === 'guided' &&
@@ -1315,7 +1371,9 @@ function summary(world, level, mode) {
   const next = remaining[remaining.indexOf(level) + 1];
   const target = level.boss ? WORLDS[WORLDS.indexOf(world) + 1] : world;
   const nextTrack = level.arcade && ARCADE[ARCADE.indexOf(level.arcade) + 1];
-  const onward = nextTrack ? link(`Prossima pista: ${nextTrack.title}`, href('arcade', nextTrack.id), 'arrow', true)
+  const epilogue = !mode && world.id === 'misure' && level.boss && current().settings.story;
+  const onward = epilogue ? link('Guarda l’epilogo', href('storia', 'epilogo'), 'video', true)
+    : nextTrack ? link(`Prossima pista: ${nextTrack.title}`, href('arcade', nextTrack.id), 'arrow', true)
     : level.arcade ? link('Tutte le piste', href('arcade'), 'flag', true)
       : !mode && next ? link('Scegli il prossimo sentiero', href('mappa', world.id), 'arrow', true)
         : link(mode === 'allenamento' ? 'Scegli un’altra prova' : 'Prosegui', mode ? backFrom(world, mode) : href('mappa', target?.id || world.id), 'arrow', true);
@@ -1327,7 +1385,7 @@ function summary(world, level, mode) {
         ${run.best > 1 ? `<span>${icon('star')} Serie migliore: ${run.best}${run.newRecord ? ' · Nuovo record' : ''}</span>` : ''}</div>
       <div class="av-actions">${onward}
         ${button('Riprova', 'retry', 'play')}${link('Ricompense', href('stanza'), 'chest')}${link('Torna alla mappa', href('mappa', world.id === 'libero' ? current().currentWorld : world.id), 'map')}
-      </div>${mode === 'serie' || level.arcade || !mode ? difficultySelect(run.difficulty || 'auto', 'retry-difficulty', 'Difficoltà per riprovare') : ''}</section>
+      </div>${mode === 'serie' || level.arcade || !mode && world.id !== 'foresta' ? difficultySelect(run.difficulty || 'auto', 'retry-difficulty', 'Difficoltà per riprovare') : ''}</section>
     ${practiceSuggestion(level, run, world)}`);
   host.querySelector('[data-cmd="retry"]').onclick = () => {
     const difficulty = host.querySelector('[name="retry-difficulty"]')?.value || run.difficulty || 'auto';
@@ -1344,7 +1402,7 @@ function summary(world, level, mode) {
 
 function modes() {
   layout(`${header('Scegli come giocare', 'Missioni extra')}<div class="av-actions">${link('Serie per tipologia', href('serie'), 'target', true)}
-    ${link('Mappa delle strategie', href('strategie'), 'grid', true)}</div>
+    ${link('Mappa delle strategie', href('strategie'), 'grid', true)}${link('Missioni d’esempio', href('tutorial'), 'video')}</div>
     <div class="av-card-grid">${MODES.map(([, title, description, url, symbol]) =>
     `<article>${icon(symbol)}<h2>${esc(title)}</h2><p>${esc(description)}</p>${link(`Apri ${title}`, url, 'arrow')}</article>`).join('')}</div>
     <h2>Piccoli traguardi facoltativi</h2>${rotations()}`);
@@ -1649,9 +1707,14 @@ function teamLIM(id, scene) {
   const variant = /^[1-3]$/.test(scene) ? Number(scene) - 1 : 0;
   const rounds = Array.from({ length: 3 }, (_, i) => labProblem(world.id, variant * 3 + i, 'auto', `lim-${strategy.id}`));
   let index = 0, input = {}, reasoning = false, feedback = '';
+  const taught = new Set();
   function draw(focus) {
     dispose?.(); dispose = null;
     const round = rounds[index];
+    if (round && !taught.has(round.lesson)) return laboratoryLesson(round.lesson, () => {
+      taught.add(round.lesson);
+      draw();
+    });
     const team = index % 2 ? ['B', 'A'] : ['A', 'B'];
     layout(`${header(`LIM · ${strategy.title}`, round ? `Turno ${index + 1} di ${rounds.length}` : 'Sfida condivisa completata',
       href('lim', 'squadre'), 'Turni di squadra')}
@@ -1703,9 +1766,17 @@ function teamLIM(id, scene) {
   draw();
 }
 
+function lavagna() {
+  layout(`${header('Senza obiettivi e senza risposte giuste', 'Lavagna libera', href('modalita'), 'Missioni extra')}
+    <p class="av-kicker">Gli artefatti del banco su un foglio tutto tuo: trascina, duplica, ruota, ingrandisci e conta.</p>
+    ${renderLavagna()}`);
+  dispose = bindLavagna(host.querySelector('.lav'), { tell });
+}
+
 function creative() {
   let amount = 0, weight = 100, load = 100;
   layout(`${header('Senza obiettivi e senza timer', 'Laboratorio creativo')}
+    <div class="av-actions">${link('Apri la lavagna libera', href('lavagna'), 'grid', true)}</div>
     <div class="av-card-grid"><article><h2>Costruisci con le decine</h2><div class="av-free-grid"></div>
       <div class="av-actions">${button('Togli una decina', 'less')}${button('Aggiungi una decina', 'more')}</div></article>
       <article><h2>Prova i due piatti</h2><div class="av-free-balance"></div>
@@ -1825,11 +1896,13 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
     briefing(world, level);
   } else if (route === 'modalita') modes();
   else if (route === 'storia') fiabaScene(id);
+  else if (route === 'tutorial') laboratoryLesson(id);
   else if (route === 'stanza') room();
   else if (route === 'opzioni') options();
   else if (route === 'lim' && id) teamLIM(id, levelId);
   else if (route === 'adulti' || route === 'lim') adults(route === 'lim');
   else if (route === 'crea') creative();
+  else if (route === 'lavagna') lavagna();
   else if (route === 'diario') journal(id);
   else if (route === 'esplora') exploration(id);
   else if (route === 'allenamento') practiceArchive(id);

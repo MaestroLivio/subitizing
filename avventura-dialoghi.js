@@ -1,8 +1,21 @@
 // Battute in prima persona. Il narratore non sostituisce mai i personaggi.
-export const TEEN_CAST = {
-  Milo: '7631e3d7', Luce: 'c1a54415', Olmo: 'e366d4eb', Bit: 'a8bcb81e', Fiamma: '4a92cc79',
-  Nova: '4fa8a557', Cora: '53608b44', Pico: '1eebebe4', Soffio: '54f7f757', Zefiro: '260c1254',
+// Timbri ascoltati e scelti nell'audizione OmniVoice (scelte-voci.json):
+// il seed ripete la variante approvata, la voce ne fissa il timbro.
+export const ATLAS_CAST = {
+  Milo: { voice: '932a5934', seed: 7 },
+  Luce: { voice: 'd2ea86f8', seed: 7 },
+  Olmo: { voice: '1c2dae0b', seed: 42 },
+  Bit: { voice: '7a8a937b', seed: 7 },
+  Fiamma: { voice: 'd2ea86f8', seed: 42 },
+  Nova: { voice: 'f6929cc9', seed: 42 },
+  Cora: { voice: 'd2ea86f8', seed: 42 },
+  Pico: { voice: '1c2dae0b', seed: 42 },
+  Soffio: { voice: '7a8a937b', seed: 7 },
+  Zefiro: { voice: '932a5934', seed: 42 },
+  Narratore: { voice: '472c6ad0', seed: 42 },
 };
+export const TEEN_CAST = Object.fromEntries(
+  Object.entries(ATLAS_CAST).map(([name, cast]) => [name, cast.voice]));
 const script = {
   foresta: [
     ['Olmo, perché il sentiero non brilla?', 'Il vento ha sparso i collegamenti. Mi aiuti a preparare i nidi per il viaggio?', 'Ora il nido è al sicuro. Ti affido questa piuma luminosa.', 'La terrò con me. Voglio capire chi è passato di qui.'],

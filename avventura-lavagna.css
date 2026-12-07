@@ -1,0 +1,136 @@
+/* La lavagna libera: gli stessi artefatti del banco, ma senza compito.
+   Il foglio è quadrettato, i pezzi si posano dove si vuole e il totale
+   resta in basso, fuori dalla superficie di lavoro. */
+
+.av-active #main:has(.lav) { width: 100%; }
+.lav { max-width: none; display: grid; gap: .6rem; }
+
+/* --- barra dei comandi ---------------------------------------------------- */
+.lav-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+  padding: .45rem .55rem; border: 1px solid #8ba9a6; border-radius: .9rem; background: #24404c;
+}
+.lav-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.lav-bar .av-button { min-height: 44px; padding: .3rem .65rem; font-size: .9rem; }
+.lav-icon-btn { min-width: 44px; font-size: 1.2rem; padding: .2rem; }
+.lav-toggle {
+  display: inline-flex; align-items: center; gap: .4rem; margin-left: auto;
+  min-height: 44px; padding: .2rem .4rem; font-size: .85rem; color: #dbead8;
+}
+.lav-toggle input { width: 20px; height: 20px; accent-color: #ffcd73; }
+
+/* --- corpo: cassetta a sinistra, foglio a destra -------------------------- */
+/* Nel DOM il foglio viene prima della cassetta: su telefono si apre sul
+   foglio e la cassetta sta sotto, dove si arriva scorrendo. Da 860 px in su
+   la cassetta torna a sinistra con una disposizione esplicita. */
+.lav-body {
+  display: grid; grid-template-columns: clamp(210px, 22vw, 290px) minmax(0, 1fr);
+  gap: .6rem; align-items: start;
+}
+.lav-palette { grid-column: 1; grid-row: 1; }
+.lav-stage { grid-column: 2; grid-row: 1; }
+
+.lav-palette {
+  display: grid; gap: .45rem; min-width: 0;
+  padding: .45rem; border: 1px solid #8ba9a6; border-radius: 1rem; background: #29444f;
+}
+.lav-tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lav-tab {
+  min-height: 44px; padding: .25rem .55rem; border: 1px solid #7d9996; border-radius: .7rem;
+  background: #1f3a46; color: #f2f8e8; font: inherit; font-size: .82rem; font-weight: 760;
+  cursor: pointer;
+}
+.lav-tab[aria-pressed="true"] { background: #ffcd73; border-color: #ffe4a8; color: #172f40; }
+.lav-shelf {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: .35rem; max-height: 52dvh; overflow: auto; padding: .15rem;
+  scrollbar-width: thin;
+}
+.lav-item {
+  display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 0;
+  min-height: 76px; padding: .35rem .2rem; border: 2px solid #527a75; border-radius: .7rem;
+  background: #173341; color: #f4f8ea; font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.lav-item:hover { border-color: #ffcd73; background: #1d3d4c; }
+.lav-item-art { display: grid; place-items: center; height: 40px; }
+.lav-item-label { font-size: .66rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+
+.lav-colors { display: flex; flex-wrap: wrap; gap: .35rem; padding-top: .15rem; }
+.lav-color {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 2px solid #6d8c88; border-radius: 50%; background: #173341; cursor: pointer;
+}
+.lav-color > span { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--swatch); }
+.lav-color[aria-pressed="true"] { border-color: #ffcd73; box-shadow: 0 0 0 2px #ffcd7344; }
+
+/* --- il foglio ------------------------------------------------------------ */
+.lav-stage { min-width: 0; display: grid; gap: .4rem; }
+.lav-board {
+  position: relative; min-height: clamp(320px, 56dvh, 70dvh); width: 100%;
+  border: 2px solid #6d8c88; border-radius: 1rem;
+  background-color: #fbf6e4;
+  background-image:
+    radial-gradient(circle at 1px 1px, #b4c4bb 1.4px, transparent 1.5px);
+  background-size: 22px 22px;
+  overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.lav-board:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
+
+.lav-empty {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: .35rem;
+  margin: 0; padding: 1rem; text-align: center; color: #5a6b66; font-weight: 700;
+}
+.lav-empty small { font-weight: 600; font-size: .8rem; }
+.lav-only-small { display: none; }
+
+.lav-piece {
+  position: absolute; display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: .35rem; background: transparent; box-shadow: none;
+  color: inherit; cursor: grab; touch-action: none;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  filter: drop-shadow(0 2px 1px #0000002e);
+}
+.lav-piece:active, .lav-piece.dragging { cursor: grabbing; }
+.lav-piece.selected { z-index: 2; outline: 3px solid #0284C7; outline-offset: 4px; background: #0284c714; }
+.lav-piece.dragging { z-index: 3; }
+.lav-art { display: grid; place-items: center; pointer-events: none; }
+.lav-svg { display: block; width: var(--size, 64px); height: auto; }
+.lav-five { display: inline-flex; gap: 3px; align-items: center; }
+.lav-art img.money-image { width: var(--size, 56px); height: auto; }
+.lav-art .lab-unit { pointer-events: none; }
+
+.lav-total {
+  margin: 0; min-height: 1.6em; font-size: .92rem; font-weight: 760; color: #ffe4ac;
+  font-variant-numeric: tabular-nums;
+}
+.lav-live { position: absolute; }
+
+/* --- adattamenti --------------------------------------------------------- */
+@media (max-width: 860px) {
+  .lav-body { grid-template-columns: 1fr; }
+  .lav-palette, .lav-stage { grid-column: 1; grid-row: auto; }
+  .lav-only-small { display: block; }
+  /* La barra resta su due righe: i comandi di modifica scorrono in orizzontale
+     invece di impilarsi e di mangiare mezza schermata. */
+  .lav-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; align-items: center; }
+  .lav-bar-group { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-block: 2px; scrollbar-width: thin; }
+  .lav-bar-group > .av-button { flex: none; }
+  .lav-bar-edit { grid-column: 1 / -1; }
+  .lav-toggle { margin-left: 0; grid-column: 2; grid-row: 1; white-space: nowrap; }
+  .lav-shelf {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82px;
+    max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: .3rem;
+  }
+  .lav-toggle { margin-left: 0; }
+  .lav-bar-group { width: 100%; }
+  .lav-board { min-height: clamp(300px, 48dvh, 60dvh); }
+}
+
+@media (max-width: 520px) {
+  .lav-bar .av-button { font-size: .82rem; padding: .25rem .5rem; }
+  .lav-tab { font-size: .76rem; padding: .2rem .45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lav-piece, .lav-item, .lav-tab, .lav-color { transition: none; }
+}

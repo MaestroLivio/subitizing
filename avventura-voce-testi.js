@@ -1,22 +1,27 @@
-import { dialogueVoiceLines, TEEN_CAST } from './avventura-dialoghi.js';
+import { dialogueVoiceLines, TEEN_CAST, ATLAS_CAST } from './avventura-dialoghi.js';
 import { fiabaVoiceLines } from './avventura-fiaba.js';
 import { labProblem } from './avventura-curricolo.js';
 import { WORLDS } from './avventura-dati.js';
 
 // Evita il prestito inglese "file": nei testi didattici significa righe.
 export const italianSpeech = text => String(text).normalize('NFC').replace(/\bfile\b/gi, 'righe');
+
+// Forme approvate nell’ascolto OmniVoice. La grafia del dialogo resta in `text`.
+export const italianPronunciation = text => italianSpeech(text)
+  .replace(/(?<![\p{L}\p{N}])I(?=\s+\p{L})/gu, 'Ì')
+  .replace(/\blucciol([ae])\b/gi, (word, ending) => `${word[0] === 'L' ? 'L' : 'l'}ùcciol${ending}`)
+  .replace(/\bMilo\b/g, 'Mìlo')
+  .replace(/\bLuce\b/g, 'Lùce');
+
 export function atlasVoiceLines() {
   const lines = [...dialogueVoiceLines(WORLDS), ...fiabaVoiceLines()];
   for (const world of WORLDS) {
-    for (let i = 0; i < 12; i++) {
-      const round = labProblem(world.id, i);
+    for (const tier of ['auto', 'base', 'media', 'alta']) for (let i = 0; i < 12; i++) {
+      const round = labProblem(world.id, i, tier);
       lines.push(...round.dialogue.map((turn, n) => ({
         id: `problem-${round.voiceKey}-${n}`, ...turn, voice: TEEN_CAST[turn.speaker],
       })));
-    }
-    for (const i of [0, 11]) {
-      const round = labProblem(world.id, i);
-      lines.push({ id: `setup-${world.id}-${round.weigh ? 'unknown' : 'known'}`,
+      lines.push({ id: round.setupKey,
         speaker: world.guide, text: round.setup, voice: TEEN_CAST[world.guide] });
     }
   }
@@ -37,5 +42,9 @@ export function atlasVoiceLines() {
   for (const [id, text] of Object.entries(common)) lines.push({ id, text, speaker: 'Milo', voice: TEEN_CAST.Milo });
   // Dominio dei problemi attivi. Fuori dominio non si inventano registrazioni.
   for (let n = 0; n <= 350; n++) lines.push({ id: `number-${n}`, text: String(n), speaker: 'Milo', voice: TEEN_CAST.Milo });
-  return [...new Map(lines.map(line => [line.id, { ...line, spokenText: italianSpeech(line.text), language: 'it' }])).values()];
+  return [...new Map(lines.map(line => {
+    const cast = ATLAS_CAST[line.speaker] || ATLAS_CAST.Milo;
+    return [line.id, { ...line, voice: cast.voice, seed: cast.seed,
+      spokenText: italianSpeech(line.text), language: 'it' }];
+  })).values()];
 }

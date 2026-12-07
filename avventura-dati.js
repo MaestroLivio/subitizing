@@ -190,6 +190,7 @@ export const MODES = [
   ['record', 'Sfida personale', 'Prova a migliorare il tuo record, senza cronometro.', '#/avventura/sfida/record', 'star'],
   ['maratona', 'Maratona', 'Una spedizione attraverso i mondi. Puoi interromperla e riprenderla.', '#/avventura/sfida/maratona', 'leaf'],
   ['crea', 'Laboratorio creativo', 'Costruisci quantità o prova la bilancia, senza risposte giuste.', '#/avventura/crea', 'balance'],
+  ['lavagna', 'Lavagna libera', 'Gli artefatti del banco su un foglio interattivo: trascina, duplica, ruota e conta.', '#/avventura/lavagna', 'grid'],
   ['relax', 'Relax', 'Suoni ed effetti ridotti, senza combo.', '#/avventura/sfida/relax', 'heart'],
   ['lim', 'LIM', 'Comandi grandi e cambio giocatore fra una tappa e l’altra.', '#/avventura/lim', 'bridge'],
 ];

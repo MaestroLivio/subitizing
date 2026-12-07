@@ -35,7 +35,9 @@ export function labTotals(state) {
 export function answerHint(round) {
   const fields = round.task?.fields?.filter(f => f.mode !== 'review');
   if (fields?.length) return fields.map(f => `${f.label}: ${f.answer}`).join('; ');
-  if (round.kind === 'lab') return round.weigh ? `Massa da raggiungere: ${round.target} g.`
+  if (round.via) return `Sposta dagli elementi blu solo il gruppo che porta gli arancioni da ${round.a} a ${round.via}. Poi unisci anche ciò che rimane.`;
+  if (round.complement) return 'Parti da tutti i posti, separa quelli occupati e guarda quanti rimangono liberi.';
+  if (round.kind === 'lab') return round.weigh ? 'Se scende il piatto del cofanetto, aggiungi peso. Se scende quello dei pesetti, togli peso. Fermati quando i piatti sono alla stessa altezza.'
     : `${round.a} ${round.operation} ${round.b} = ${round.target}. Ricostruisci anche il passaggio sul banco.`;
   const answer = round.field?.answer ?? round.answer ?? round.target ?? round.spec?.target ?? round.spec?.to ?? round.goal;
   return answer != null ? `Risposta: ${Array.isArray(answer) ? answer.join(' → ') : answer}.`
@@ -132,7 +134,7 @@ export function validateLab(round, state) {
     const orange = sum(state.pieces.filter(p => p.color !== 'blue'));
     const blue = sum(state.pieces.filter(p => p.color === 'blue'));
     if (orange !== round.a || blue !== (round.operation === '+' ? round.b : 0)) {
-      return { correct: false, reason: 'setup', message: 'Riascolta i dati: confrontali con il materiale arancione e blu che hai preso.' };
+      return { correct: false, reason: 'setup', message: 'Confronta i dati della consegna con il materiale che hai preso dal magazzino.' };
     }
     // Riunire è possibile in qualunque carico, non soltanto nella zona C.
     const reunited = Object.values(total).some(n => n === round.target) && Object.values(total).filter(n => n !== 0).length === 1;
@@ -160,7 +162,7 @@ export function validateLab(round, state) {
       const removed = state.pieces.filter(piece => piece.zone === 'b');
       if (!match || Number(match[1]) !== round.a || !subtrahends ||
         subtrahends.reduce((n, value) => n + value, 0) !== round.b || !canFormTerms(removed, subtrahends, [round.b, round.via, ...Object.values(total)])) {
-        return { correct: false, reason: 'equation', message: 'Il conto è vero. Usa il pagamento e i pezzi che hai davvero spostato, anche a più passaggi.' };
+        return { correct: false, reason: 'equation', message: 'Il conto è vero. Parti dalla quantità iniziale e sottrai i pezzi che hai spostato.' };
       }
     }
   } else {
@@ -283,7 +285,10 @@ export function pieceArt(piece, tool, offset = 0) {
     const count = Math.floor(n/base)%10;
     return count ? `<span><small>${label}</small>${row(count, 'dot')}</span>` : '';
   }).join('')}</span>`;
-  if (tool === 'linea') return `<span class="lab-hop" aria-hidden="true">⌒<small>+${n}</small></span>`;
+  if (tool === 'linea') {
+    const sign = piece.color === 'blue' ? '+' : piece.zone === 'b' ? '−' : '';
+    return `<span class="lab-hop" aria-hidden="true">⌒<small>${sign}${n}</small></span>`;
+  }
   if (tool === 'frame') {
     return `<span class="lab-frames">${Array.from({ length: Math.ceil(n/10) }, (_, index) =>
       `<span class="lab-row lab-frame" data-quantity="${Math.min(10,n-index*10)}">${[0,1].map(group =>
@@ -296,42 +301,107 @@ export function pieceArt(piece, tool, offset = 0) {
   }
   return row(n, { nido:'egg', cristalli:'crystal', pietre:'stone', componenti:'gear', collana:'bead' }[tool] || 'dot', offset);
 }
-function lineArt(state, zone) {
-  const total = labTotals(state)[zone], domain = Math.max(120,Math.ceil(total/10)*10),step=Math.ceil(domain/120)*10;
-  const x = n => 12 + Math.max(0,Math.min(domain,n))/domain*696;
-  let at = 0;
-  return `<svg class="lab-line" viewBox="0 0 720 64" aria-hidden="true"><path d="M12 38H708" stroke="#a9c5c6" stroke-width="2"/>
-    ${Array.from({length:Math.floor(domain/step)+1},(_,i) => `<path d="M${x(i*step)} 33v10" stroke="#a9c5c6"/><text x="${x(i*step)}" y="58" text-anchor="middle" fill="#e9f2da" font-size="12">${i*step}</text>`).join('')}
-    ${state.pieces.filter(p=>p.zone===zone).map(p=>{ const from=at;at+=p.value;return `<path d="M${x(from)} 30Q${(x(from)+x(at))/2} 0 ${x(at)} 30" fill="none" stroke="${p.color==='blue'?'#0284C7':'#F97316'}" stroke-width="3"/>`;}).join('')}
-    <circle cx="${x(total)}" cy="38" r="5" fill="#ffcd73"/></svg>`;
+function lineDomain(round, state) {
+  const direction = round.operation === '−' ? -1 : 1, start = round.a;
+  let steps;
+  if (direction === 1) {
+    // I salti seguono l'ordine dei ripiani: prima la parte che tocca la
+    // decina, poi il resto. Così la tappa richiesta dalla storia si vede.
+    if (round.via && state.visited.includes(round.via)) {
+      steps = [round.via - start, round.target - round.via].filter(value => value > 0);
+    } else {
+      const rank = { a: 0, c: 1, b: 2 };
+      steps = state.pieces.filter(p => p.color === 'blue')
+        .sort((p, q) => rank[p.zone] - rank[q.zone]).map(p => p.value);
+    }
+  } else {
+    steps = state.pieces.filter(p => p.zone === 'b').map(p => p.value);
+  }
+  const points = [start];
+  let at = start;
+  for (const value of steps) { at += direction * value; points.push(at); }
+  const low = Math.min(...points), high = Math.max(...points);
+  const from = Math.max(0, Math.floor(low / 10) * 10);
+  let to = Math.ceil(high / 10) * 10;
+  if (to <= from) to = from + 20;
+  return { direction, start, steps, from, to, step: to - from <= 20 ? 5 : 10 };
+}
+function lineArt(round, state) {
+  const { direction, start, steps, from, to, step } = lineDomain(round, state);
+  const span = to - from, x = n => 18 + (n - from) / span * 324;
+  const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => from + i * step);
+  // Passi singoli consecutivi: sono un solo tratto da leggere. Il numero di
+  // archi non cambia ciò che è successo, l'etichetta resta vera.
+  const runs = [];
+  for (const value of steps) {
+    const last = runs.at(-1);
+    if (value === 1 && last?.unit) last.count++;
+    else runs.push({ value, count: 1, unit: value === 1 });
+  }
+  // I salti piccoli hanno etichette larghe quanto l'arco: due file di
+  // etichette, assegnate senza sovrapporsi, le tengono leggibili.
+  const label = value => `${direction === 1 ? '+' : '−'}${value}`;
+  const rows = [[], []];
+  let at = start;
+  const hops = runs.map(run => {
+    const value = run.value * run.count, begin = at; at += direction * value;
+    const left = x(Math.min(begin, at)), right = x(Math.max(begin, at)), cx = (left + right) / 2;
+    const rise = Math.min(36, (right - left) * .55 + 12), apex = 82 - rise;
+    const text = label(value), half = 4 + text.length * 6.2;
+    const free = rows.findIndex(row => row.every(cell => Math.abs(cx - cell.cx) >= half + cell.half + 2));
+    const row = free === -1 ? rows.reduce((best, cells, index) => {
+      const gap = Math.max(...cells.map(cell => Math.abs(cx - cell.cx) - half - cell.half));
+      return !best || gap > best.gap ? { index, gap } : best;
+    }, null).index : free;
+    rows[row].push({ cx, half });
+    // Le tappe intermedie restano visibili come punti: quattro passi da uno
+    // sono quattro appoggi, anche se l'etichetta dice «−4».
+    const landings = Array.from({ length: run.count - 1 }, (_, i) =>
+      `<circle cx="${x(begin + direction * run.value * (i + 1))}" cy="82" r="3.5" fill="#a9c5c6"/>`).join('');
+    return `<path d="M${left} 82Q${cx} ${apex} ${right} 82" fill="none"
+      stroke="${direction === 1 ? '#0284C7' : '#EF4444'}" stroke-width="5"${direction === 1 ? '' : ' stroke-dasharray="10 7"'}/>
+      ${landings}<text x="${cx}" y="${apex - (row ? 28 : 6)}" text-anchor="middle" fill="${direction === 1 ? '#a9d8f5' : '#ffb3a7'}" font-size="20" font-weight="800">${text}</text>`;
+  }).join('');
+  return `<svg class="lab-line" viewBox="0 0 360 132" role="img"
+    aria-label="Linea dei numeri da ${from} a ${to}. Partenza al passo ${start}.">
+    <path d="M18 82H342" stroke="#a9c5c6" stroke-width="4"/>
+    ${ticks.map(n => `<path d="M${x(n)} 75v14" stroke="#a9c5c6" stroke-width="3"/><text x="${x(n)}" y="116" text-anchor="middle" fill="#e9f2da" font-size="24" font-weight="800">${n}</text>`).join('')}
+    ${hops}<circle cx="${x(start)}" cy="82" r="8" fill="#ffcd73" stroke="#173341" stroke-width="2"/></svg>`;
 }
 export function renderLab(round, input, options = {}) {
   const state = labState(input, round), tool = state.tool, total = labTotals(state);
   const colors = round.operation === '+' && !round.weigh ? ['orange','blue'] : ['orange'];
   const zones = round.weigh ? ['c'] : round.operation === '−' ? ['a','b'] : ['a','b','c'];
-  const names = options.names || (round.weigh ? {c:'Pesetti'} : round.operation === '−' ? {a:'Rimangono',b:round.skillWorld==='mercato'?'Prezzo':'Usati'} : {a:'Arancioni',b:'Blu',c:'Insieme'});
+  const names = options.names || (round.weigh ? { c: 'Pesetti' } :
+    round.complement ? { a: 'Posti liberi', b: 'Occupati' } :
+    round.skillWorld === 'mercato' && round.operation === '−' ? { a: 'Resto', b: 'Prezzo' } :
+    round.operation === '−' ? { a: 'Rimangono', b: 'Usati' } : { a: 'Arancioni', b: 'Blu', c: 'Insieme' });
   const outcome = total.c === round.target ? 'equal' : total.c < round.target ? 'low' : 'high';
+  const artFor = (piece, offset = 0) => round.complement && piece.zone !== 'b'
+    ? row(piece.value, 'bead-slot') : pieceArt(piece, tool, offset);
+  const numberLine = tool === 'linea' && !options.workspace ? `<div class="lab-line-strip">${lineArt(round, state)}</div>` : '';
   return `<section class="lab lab-direct" data-tool="${tool}" aria-label="${esc(LAB_TOOLS[tool])}">
     ${options.workspace ?? `<div class="lab-workspace">
       <div class="lab-warehouse" data-drop-zone="warehouse">
         <button type="button" class="lab-stock-title" data-lab="return" aria-label="Magazzino: restituisci il pezzo selezionato">▣ <span>Magazzino</span></button>
         <div class="lab-stock-content">${round.weigh ? btn('<span class="lab-chest">▰</span>', 'chest', '', 'aria-label="Posa o riprendi il cofanetto"') : ''}
         ${colors.map(color => `<div class="lab-stock-row" style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':color==='blue'?'#0284C7':'#F97316'}">
-          ${supplies(tool).map(n=>btn(`${pieceArt({value:n,color},tool)}<small class="lab-stock-number">${colors.length===2?`<span aria-hidden="true">${color==='blue'?'◆':'●'}</span> `:''}${n}</small>`, 'add', `${color}:${n}`,
-            `aria-label="Prendi ${n} ${tool==='monete'?'euro':tool==='bilancia'?'grammi':color==='blue'?'elementi blu':round.skillWorld==='officina'?'componenti viola':'elementi arancioni'}" data-drag-source="${color}:${n}"`)).join('')}</div>`).join('')}</div>
+          ${supplies(tool).map(n=>btn(`${artFor({value:n,color})}<small class="lab-stock-number">${colors.length===2?`<span aria-hidden="true">${color==='blue'?'◆':'●'}</span> `:''}${n}</small>`, 'add', `${color}:${n}`,
+            `aria-label="Prendi ${n} ${round.complement ? n === 1 ? 'posto' : 'posti' : tool==='monete'?'euro':tool==='bilancia'?'grammi':color==='blue'?'elementi blu':round.skillWorld==='officina'?'componenti viola':'elementi arancioni'}" data-drag-source="${color}:${n}"`)).join('')}</div>`).join('')}</div>
       </div>
+      ${numberLine}
       ${round.weigh && state.chest ? `<div class="lab-balance" role="img" aria-label="${outcome==='equal'?'Piatti in equilibrio':outcome==='low'?'Scende il cofanetto':'Scendono i pesetti'}">${balanceArt('Cofanetto',outcome,null,esc,'chest')}</div>` : ''}
       <div class="lab-table">${zones.map(zone=>{
         let offset=0;
         return `<section class="lab-zone" data-drop-zone="${zone}">
-          ${btn(names[zone],'zone',zone,`aria-label="Sposta qui il pezzo selezionato: ${names[zone]}"`)}
-          ${tool==='linea'?lineArt(state,zone):''}
+          ${btn(`${names[zone]} · ${total[zone]}`,'zone',zone,`aria-label="${names[zone]}, ${total[zone]}. Sposta qui il pezzo selezionato."`)}
           <div class="lab-items">${state.pieces.filter(p=>p.zone===zone).map((p,i)=>{
-            const art=pieceArt(p,tool,offset); offset+=p.value;
-            return btn(`${colors.length===2?`<span class="lab-origin" aria-hidden="true">${p.color==='blue'?'◆':'●'}</span>`:''}${art}`,'select',p.id,`tabindex="0" aria-pressed="${state.grouping ? state.groupSelection.includes(p.id) : state.selected===p.id}" data-piece-id="${p.id}" aria-label="${p.value} ${p.color==='blue'?'blu':round.skillWorld==='officina'?'viola':'arancioni'}, ${names[zone]}. ${state.grouping ? 'Seleziona per ricomporre.' : 'Tocca due volte per restituire.'}" style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':p.color==='blue'?'#0284C7':'#F97316'}"`);
+            const art=artFor(p,offset); offset+=p.value;
+            const material = round.complement ? (p.value === 1 ? 'posto' : 'posti') : p.color === 'blue' ? 'blu' : round.skillWorld === 'officina' ? 'viola' : 'arancioni';
+            return btn(`${colors.length===2?`<span class="lab-origin" aria-hidden="true">${p.color==='blue'?'◆':'●'}</span>`:''}${art}`,'select',p.id,`tabindex="0" aria-pressed="${state.grouping ? state.groupSelection.includes(p.id) : state.selected===p.id}" data-piece-id="${p.id}" aria-label="${p.value} ${material}, ${names[zone]}. ${state.grouping ? 'Seleziona per ricomporre.' : 'Tocca due volte per restituire.'}" style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':p.color==='blue'?'#0284C7':'#F97316'}"`);
           }).join('')}</div></section>`;
       }).join('')}</div>
-      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span>','split','','aria-label="Scomponi il gruppo selezionato in pezzi più piccoli" title="Scomponi"')}
+      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span> Scomponi','split','','aria-label="Scomponi il gruppo selezionato in pezzi più piccoli"')}
         ${btn(`<span aria-hidden="true">→←</span>${state.grouping ? ' Riunisci la selezione' : ''}`,'group','',
           `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Ricomponi il pezzo selezionato con gli altri dello stesso colore in una cinquina o in una decina'}" title="${tool==='monete'?'Cambia':'Ricomponi'}"`)}
         <span class="lab-tool-name">${esc(LAB_TOOLS[tool])}</span></div>
