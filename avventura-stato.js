@@ -69,7 +69,7 @@ export const sessionKey = (world, level) => `${world.id}/${level.id}`;
 export function worldOpen(profile, world) {
   const index = WORLDS.indexOf(world);
   return index < 1 || profile.assignment === world.id ||
-    Boolean(profile.steps[sessionKey(WORLDS[index - 1], WORLDS[index - 1].levels.find(level => level.boss))]);
+    Boolean(profile.steps?.[sessionKey(WORLDS[index - 1], WORLDS[index - 1].levels.find(level => level.boss))]);
 }
 export function levelOpen(profile, world, level) {
   if (!worldOpen(profile, world)) return false;

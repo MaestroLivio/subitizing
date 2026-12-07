@@ -1,7 +1,7 @@
 import { ACHIEVEMENTS, ERROR_HINTS, ITEMS, MASCOTS, MODES, REWARDS, SCAFFOLDS, WORLDS, getWorld } from './avventura-dati.js';
 import { advanceRun, blankRun, buyOrEquip, comboTier, createGameStore, dateKey, gameEvents, levelOpen,
   metrics, openChest, rankFor, sessionKey, startRun, submitAnswer, unlockStrategyItem, worldOpen } from './avventura-stato.js';
-import { badgeArt, balanceArt, groupsArt, guardianArt, icon, landscape, mascotArt, storyProp } from './avventura-arte.js';
+import { badgeArt, balanceArt, fiabaArt, groupsArt, guardianArt, icon, landscape, luceArt, mascotArt, storyProp } from './avventura-arte.js';
 import { move, paintStimulus, renderRound, roundRecap } from './avventura-prove.js';
 import { gameAudio } from './avventura-audio.js';
 import { trainingRounds } from './avventura-allenamento.js';
@@ -14,6 +14,8 @@ import { labState, labMove, renderLab, bindLab, pieceArt } from './avventura-lab
 import { soffioArt } from './avventura-racconto.js';
 import { convertCard, catalogGroup, catalogPool, shuffledCards, renderCard, cardMove } from './avventura-schede.js';
 import { dialogueScene, selectStoryBranch, STORY_BRANCHES } from './avventura-dialoghi.js';
+import { FIABA, FIABA_CAST, ensureFiaba, fiabaChapter, fiabaChoose, fiabaForWorld, fiabaIndexOf, fiabaMeet, fiabaMet,
+  fiabaNextChapter, fiabaUnlocked, firstFiabaChapter, markFiabaSeen } from './avventura-fiaba.js';
 import { recordedVoice, voiceCoverage } from './avventura-voci.js';
 import { bindClipCard, clipCardHtml } from './paths.js';
 import { esc } from './path-play.js';
@@ -119,7 +121,13 @@ function map(worldId, selected, previous) {
   }).join('');
   const boss = world.levels.find(level => level.boss);
   const position = active;
+  const storyChapter = firstFiabaChapter(profile);
+  const storyPrompt = !ensureFiaba(profile).seen.includes(storyChapter.id);
   layout(`<div class="av-map-head">${progressHud()}<div class="av-map-links">${button('Ascolta Milo', 'map-voice', 'sound')}${link('Stanza', href('stanza'), 'room')}${link('Impostazioni', href('opzioni'), 'sliders')}</div></div>
+    ${storyPrompt ? `<section class="av-fiaba-invite"><div class="av-fiaba-invite-art" aria-hidden="true">${fiabaArt(storyChapter.art)}</div>
+      <div><p class="av-kicker">${storyChapter.id === 'prologo' ? 'La storia comincia qui' : 'La storia continua'}</p>
+      <h2>${esc(storyChapter.title)}</h2><p>${esc(storyChapter.summary)}</p></div>
+      ${link(storyChapter.id === 'prologo' ? 'Leggi il prologo' : 'Riprendi la storia', href('storia', storyChapter.id), 'spark', true)}</section>` : ''}
     <div class="av-map-title"><div><p class="av-kicker">Atlante delle Lucciole</p><h1 tabindex="-1">${esc(world.name)}</h1></div>
       <label class="av-world-picker"><span>Mondo</span><select id="av-world">${WORLDS.map(item => `<option value="${item.id}" ${item.id === world.id ? 'selected' : ''}>${esc(item.name)}${worldOpen(profile, item) ? '' : ' · da scoprire'}</option>`).join('')}</select></label></div>
     <div class="av-map-viewport" aria-label="Mappa di ${esc(world.name)}">
@@ -134,7 +142,7 @@ function map(worldId, selected, previous) {
       ${accessible ? link(profile.sessions[sessionKey(world, active)] && !profile.sessions[sessionKey(world, active)].finished ? 'Riprendi' : 'Entra', href('missione', world.id, active.id), 'arrow', true) : `<span class="av-locked">${icon('lock')} Da scoprire</span>`}</div>
     <div class="av-map-footer">
       ${profile.steps[sessionKey(world, boss)] && !profile.chests[world.id] ? button(`Forziere: ${REWARDS.chest} monete`, 'chest', 'chest', true) : link('Missioni extra', href('modalita'), 'spark')}
-      ${link('Esplora e parla',href('esplora',world.id),'leaf')}${link('Diario', href('diario', world.id), 'video')}${link('Area adulti', href('adulti'), 'grid')}
+      ${link('La storia',href('storia'),'spark')}${link('Esplora e parla',href('esplora',world.id),'leaf')}${link('Diario', href('diario', world.id), 'video')}${link('Area adulti', href('adulti'), 'grid')}
     </div>`, 'map');
   host.querySelector('#av-world').onchange = event => { location.hash = href('mappa', event.target.value); };
   host.querySelectorAll('[data-level]').forEach(control => {
@@ -694,6 +702,152 @@ function storyScene(world, level, mode, run) {
   focusTitle();
 }
 
+const fiabaPortrait = (name, mood = 'greet') => name === 'Luce' ? luceArt()
+  : name === 'Soffio' ? soffioArt() : mascotArt(FIABA_CAST[name]?.id || 'milo', mood);
+
+function fiabaNav(profile, active) {
+  return `<nav class="av-fiaba-chapters" aria-label="Capitoli della storia">${FIABA.map((chapter, index) => {
+    const unlocked = fiabaUnlocked(profile, chapter);
+    const seen = ensureFiaba(profile).seen.includes(chapter.id);
+    const mark = seen ? 'check' : unlocked ? 'spark' : 'lock';
+    const label = `${chapter.kicker}: ${chapter.title}${seen ? ' · già letto' : unlocked ? '' : ' · da sbloccare'}`;
+    return unlocked
+      ? `<a href="${href('storia', chapter.id)}" class="${chapter.id === active.id ? 'current' : ''}" ${chapter.id === active.id ? 'aria-current="page"' : ''}>${icon(mark)}<span>${index + 1}</span><small>${esc(chapter.kicker)}</small></a>`
+      : `<span class="locked" aria-label="${esc(label)}">${icon('lock')}<span>${index + 1}</span><small>${esc(chapter.kicker)}</small></span>`;
+  }).join('')}</nav>`;
+}
+
+function fiabaScene(id) {
+  dispose = () => voice.stop();
+  const profile = current();
+  const fiaba = ensureFiaba(profile);
+  const chapter = id ? fiabaChapter(id) : firstFiabaChapter(profile);
+  if (!fiabaUnlocked(profile, chapter)) {
+    layout(`${header('La storia dell’Atlante', chapter.title, href('mappa'), 'Mappa')}
+      ${fiabaNav(profile, chapter)}
+      <section class="av-panel-box av-fiaba-locked"><h2>Questo capitolo non è ancora aperto</h2>
+        <p>La storia cammina insieme alle missioni. Completa la sfida del mondo precedente per raggiungere ${esc(chapter.kicker)}.</p>
+        ${link('Torna alla mappa', href('mappa'), 'map', true)}${link('Rileggi il prologo', href('storia', 'prologo'), 'spark')}</section>`);
+    focusTitle();
+    return;
+  }
+  const index = fiabaIndexOf(chapter.id);
+  const beats = chapter.beats;
+  const savedChoice = fiaba.choices[chapter.id] ? chapter.choice.options.find(option => option.id === fiaba.choices[chapter.id]) : null;
+  let cursor = Math.max(0, Math.min(beats.length - 1, Number(fiaba.cursor?.[chapter.id]) || 0));
+  const next = fiabaNextChapter(chapter.id);
+  layout(`${header('La storia dell’Atlante', chapter.title, href('mappa'), 'Mappa')}
+    ${fiabaNav(profile, chapter)}
+    <section class="av-fiaba" data-art="${esc(chapter.art)}">
+      <div class="av-fiaba-stage">
+        <div class="av-fiaba-art" aria-hidden="true">${fiabaArt(chapter.art)}</div>
+        <div class="av-fiaba-caption"><p class="av-kicker">${esc(chapter.kicker)} · ${index + 1} di ${FIABA.length}</p>
+          <h2>${esc(chapter.title)}</h2><p>${esc(chapter.summary)}</p></div>
+        <div class="av-fiaba-actors" aria-hidden="true"><span data-fiaba-actor="left"></span><span data-fiaba-actor="right"></span></div>
+      </div>
+      <section class="av-dialogue av-fiaba-dialogue">
+        <p class="av-kicker av-fiaba-speaker"></p>
+        <h2 class="av-fiaba-text" tabindex="-1" aria-live="polite"></h2>
+        <p class="av-fiaba-progress" role="status"></p>
+        <div class="av-actions">${button('Riascolta', 'fiaba-read', 'sound')}${button('Battuta precedente', 'fiaba-prev', 'arrow')}${button('Battuta successiva', 'fiaba-next', 'arrow')}${button('Ferma la voce', 'fiaba-stop', 'pause')}</div>
+        <aside class="av-fiaba-card" hidden></aside>
+        <p class="av-fiaba-prompt"><b>${esc(chapter.choice.prompt)}</b></p>
+        <div class="av-dialogue-choices av-fiaba-choices">${chapter.choice.options.map(option =>
+          button(option.label, 'fiaba-option', '', false, `data-option="${esc(option.id)}" aria-pressed="${savedChoice?.id === option.id}"`)).join('')}</div>
+        <div class="av-fiaba-reply" ${savedChoice ? '' : 'hidden'}><p><b>${esc(savedChoice?.speaker || '')}:</b> ${esc(savedChoice?.reply || '')}</p></div>
+        <p class="av-story-inventory">${esc(current().storyInventory?.[`fiaba-${chapter.id}`] || '')}</p>
+        <details class="av-fiaba-recap"><summary>Rileggi le battute già ascoltate</summary><div></div></details>
+      </section>
+      <section class="av-fiaba-lesson">
+        <p class="av-kicker">La matematica del capitolo</p><h2>Che cosa impari qui</h2>
+        <p>${esc(chapter.math)}</p>
+        <ul>${chapter.explain.map(line => `<li>${esc(line)}</li>`).join('')}</ul>
+        <p class="av-fiaba-clue" ${chapter.clue ? '' : 'hidden'}><b>Indizio per il viaggio:</b> ${esc(chapter.clue || '')}</p>
+        <div class="av-actions">${next ? (fiabaUnlocked(current(), next)
+          ? link(`Capitolo successivo: ${next.title}`, href('storia', next.id), 'arrow', true)
+          : `<span class="av-locked">${icon('lock')} Il capitolo successivo si apre completando la sfida di questo mondo.</span>`)
+          : link('Torna alla mappa', href('mappa'), 'map', true)}</div>
+      </section>
+      <section class="av-fiaba-met"><p class="av-kicker">Compagni di viaggio</p><div></div></section>
+    </section>`);
+  const root = host.querySelector('.av-fiaba');
+  const speaker = root.querySelector('.av-fiaba-speaker');
+  const text = root.querySelector('.av-fiaba-text');
+  const progress = root.querySelector('.av-fiaba-progress');
+  const card = root.querySelector('.av-fiaba-card');
+  const recap = root.querySelector('.av-fiaba-recap div');
+  const reply = root.querySelector('.av-fiaba-reply');
+  const inventory = root.querySelector('.av-story-inventory');
+  const previous = root.querySelector('[data-cmd=fiaba-prev]');
+  const advance = root.querySelector('[data-cmd=fiaba-next]');
+  function metStrip() {
+    const box = root.querySelector('.av-fiaba-met div');
+    const met = fiabaMet(current());
+    box.innerHTML = met.map(name => `<figure class="av-fiaba-met-card">${fiabaPortrait(name, 'idle')}<figcaption>${esc(name)}<small>${esc(FIABA_CAST[name]?.kind || '')}</small></figcaption></figure>`).join('');
+  }
+  function show(position) {
+    cursor = Math.max(0, Math.min(beats.length - 1, position));
+    const beat = beats[cursor];
+    adventureStore.update(player => {
+      const state = ensureFiaba(player);
+      state.cursor[chapter.id] = cursor;
+      if (beat.introduces) fiabaMeet(player, beat.introduces);
+      if (cursor === beats.length - 1) markFiabaSeen(player, chapter.id);
+    });
+    speaker.textContent = beat.speaker;
+    text.textContent = beat.text;
+    progress.textContent = `Battuta ${cursor + 1} di ${beats.length}`;
+    previous.disabled = cursor === 0;
+    advance.disabled = cursor === beats.length - 1;
+    const met = fiabaMet(current());
+    const other = beat.speaker === 'Milo' ? met.find(name => name !== 'Milo') : met.includes('Milo') ? 'Milo' : null;
+    const left = root.querySelector('[data-fiaba-actor=left]');
+    const right = root.querySelector('[data-fiaba-actor=right]');
+    left.innerHTML = beat.speaker === 'Milo' ? `<span data-speaking="true">${fiabaPortrait('Milo')}</span>` : other ? `<span data-speaking="false">${fiabaPortrait(other, 'think')}</span>` : '';
+    right.innerHTML = beat.speaker !== 'Milo' ? `<span data-speaking="true">${fiabaPortrait(beat.speaker)}</span>` : other ? `<span data-speaking="false">${fiabaPortrait(other, 'think')}</span>` : '';
+    const character = beat.introduces ? FIABA_CAST[beat.introduces] : null;
+    card.hidden = !character;
+    if (character) card.innerHTML = `<div class="av-fiaba-card-art">${fiabaPortrait(beat.introduces)}</div>
+      <div><p class="av-kicker">Nuovo incontro</p><h3>${esc(character.name)} · ${esc(character.kind)}</h3>
+      <p>${esc(character.role)}</p><p class="av-fiaba-teaches"><b>Con ${esc(character.name)} impari:</b> ${esc(character.teaches)}</p></div>`;
+    recap.innerHTML = beats.slice(0, cursor + 1).map(turn => `<p><b>${esc(turn.speaker)}:</b> ${esc(turn.text)}</p>`).join('');
+    metStrip();
+  }
+  async function read(start = 0) {
+    const ok = await voice.sequence(beats.slice(start).map((_, i) => `fiaba-${chapter.id}-${start + i}`), i => show(start + i));
+    if (!ok && root.isConnected) tell('Registrazione in preparazione: puoi leggere le battute o continuare.');
+  }
+  function selected(option, speak = false) {
+    let choice;
+    adventureStore.update(player => { choice = fiabaChoose(player, chapter.id, option.id); });
+    if (!choice) return;
+    root.querySelectorAll('[data-option]').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.option === option.id)));
+    reply.hidden = false;
+    reply.innerHTML = `<p><b>${esc(option.speaker)}:</b> ${esc(option.reply)}</p>`;
+    inventory.textContent = choice.note;
+    metStrip();
+    if (speak) voice.sequence([`fiaba-choice-${chapter.id}-${option.id}`, `fiaba-reply-${chapter.id}-${option.id}`], i => {
+      speaker.textContent = i ? option.speaker : 'Milo';
+      text.textContent = i ? option.reply : option.label;
+    });
+  }
+  host.querySelector('[data-cmd=fiaba-read]').onclick = () => read(cursor);
+  host.querySelector('[data-cmd=fiaba-stop]').onclick = () => voice.stop();
+  host.querySelector('[data-cmd=fiaba-prev]').onclick = () => { voice.stop(); show(cursor - 1); };
+  host.querySelector('[data-cmd=fiaba-next]').onclick = () => { voice.stop(); show(cursor + 1); };
+  root.querySelectorAll('[data-option]').forEach(control => {
+    control.onfocus = () => voice.play(`fiaba-choice-${chapter.id}-${control.dataset.option}`);
+    control.onclick = () => selected(chapter.choice.options.find(option => option.id === control.dataset.option), true);
+  });
+  show(cursor);
+  if (savedChoice) {
+    reply.hidden = false;
+    reply.innerHTML = `<p><b>${esc(savedChoice.speaker)}:</b> ${esc(savedChoice.reply)}</p>`;
+  }
+  dispose = () => voice.stop();
+  focusTitle();
+}
+
 function briefing(world, level, mode = '') {
   const key = sessionKey(world, level);
   if (current().sessions[key] && current().sessions[key].labVersion !== LAB_VERSION) {
@@ -1200,12 +1354,20 @@ function room() {
     <div class="av-trophies">${WORLDS.filter(world => profile.chests[world.id]).map(world => `<span title="${esc(world.name)}">${icon(world.symbol)}<span class="sr-only">${esc(world.name)}</span></span>`).join('')}
     ${profile.decor.map(id => icon(ITEMS.find(item => item.id === id)?.icon)).join('')}</div></div></div>
     <section class="av-panel-box"><h2>Gli oggetti che hai portato a casa</h2>
-      ${Object.entries(profile.storyInventory||{}).map(([place,item])=>{
+      ${Object.entries(profile.storyInventory||{}).filter(([place])=>!place.startsWith('fiaba-')).map(([place,item])=>{
         const branch=STORY_BRANCHES[place]?.find(b=>b.id===profile.storyChoices?.[place]);
         return `<article><h3>${esc(item)}</h3><p>${esc(branch?.recall||'')}</p>
           ${button('Parliamone','room-story','sound',false,`data-place="${esc(place)}"`)}
           ${link('Ritrova la squadra',href('esplora',place),'leaf')}</article>`;
-      }).join('')||'<p>I personaggi ti affideranno oggetti durante il viaggio.</p>'}</section>
+      }).join('')||'<p>I personaggi ti affideranno oggetti durante il viaggio.</p>'}
+      ${Object.entries(ensureFiaba(profile).choices).length ? `<h3>Le scelte della storia</h3><ul class="av-fiaba-picks">${Object.entries(ensureFiaba(profile).choices).map(([chapterId,optionId])=>{
+        const chapter=fiabaChapter(chapterId),option=chapter.choice.options.find(item=>item.id===optionId);
+        return `<li>${link(chapter.kicker+': '+chapter.title,href('storia',chapterId),'spark')}<span>${esc(option?.note||'')}</span></li>`;
+      }).join('')}</ul>` : ''}</section>
+    <section class="av-panel-box av-room-story"><div><p class="av-kicker">La storia dell’Atlante</p><h2>Il libro delle lucciole</h2>
+      <p>La storia spiega perché i mondi si sono spenti e chi stai incontrando. Le tue scelte restano nel diario.</p>
+      <div class="av-fiaba-met">${fiabaMet(profile).map(name=>`<figure class="av-fiaba-met-card">${fiabaPortrait(name,'idle')}<figcaption>${esc(name)}<small>${esc(FIABA_CAST[name]?.kind||'')}</small></figcaption></figure>`).join('')}</div></div>
+      ${link('Apri il libro',href('storia'),'spark',true)}</section>
     <h2>Mascotte e accessori</h2><div class="av-card-grid">${cards}</div><h2>Traguardi</h2><ul class="av-achievements">${goals}</ul>`);
   host.querySelectorAll('[data-cmd=room-story]').forEach(control=>control.onclick=()=>{
     const place=control.dataset.place,branch=profile.storyChoices?.[place];
@@ -1272,7 +1434,7 @@ function options() {
       if (!coverage.complete) throw new Error(`Pacchetto in preparazione: ${coverage.available}/${coverage.expected} registrazioni disponibili.`);
       const files = ['data/avventura-voci-v2.json', ...Object.values(manifest.lines).map(line => line.file),
         'assets/musica/carefree.mp3', 'assets/musica/life-of-riley.mp3', 'assets/musica/monkeys.mp3'];
-      const cache = await caches.open('colpo-occhio-v34');
+      const cache = await caches.open('colpo-occhio-v35');
       let done = 0;
       for (const file of files) {
         const url = new URL(file, location.href);
@@ -1293,7 +1455,7 @@ function options() {
       const response=await fetch('data/materiali.json',{signal:controller.signal});
       if(!response.ok)throw Error('Catalogo non disponibile');
       const data=await response.json();if(data.items.length!==243)throw Error('Catalogo non completo');
-      const cache=await caches.open('colpo-occhio-v34');
+      const cache=await caches.open('colpo-occhio-v35');
       const files=['data/materiali.json',...new Set(data.items.map(item=>item.figure?.file).filter(Boolean))];
       let done=0;
       for(const file of files){
@@ -1488,6 +1650,7 @@ function exploration(id) {
   const world=getWorld(id||current().currentWorld)||WORLDS[0];
   if(!worldOpen(current(),world))return map(world.id);
   const choices=STORY_BRANCHES[world.id];
+  const chapter=fiabaForWorld(world.id);
   const saved=current().explorationPositions?.[world.id]||{x:48,y:70};
   layout(`${header(world.name,'Esplora e parla',href('mappa',world.id))}
     <p class="av-kicker">Scegli dove andare · nessun conto alla rovescia</p>
@@ -1499,7 +1662,7 @@ function exploration(id) {
     </section>
     <section class="av-dialogue"><p class="av-kicker av-explore-speaker">Milo</p><h2 class="av-explore-caption">«Vuoi esplorare con me? Possiamo scegliere da quale sentiero cominciare.»</h2>
       <p class="av-story-inventory">${esc(current().storyInventory?.[world.id]||'')}</p>
-      <div class="av-actions">${button('Riascolta','explore-read','sound')}${link('Scegli una missione',href('mappa',world.id),'map')}</div></section>`);
+      <div class="av-actions">${button('Riascolta','explore-read','sound')}${link('Scegli una missione',href('mappa',world.id),'map')}${fiabaUnlocked(current(),chapter)?link('Il capitolo di questo mondo',href('storia',chapter.id),'spark'):''}</div></section>`);
   const stage=host.querySelector('.av-explore-stage');
   let position={...saved},last=choices.find(branch=>branch.id===current().storyChoices?.[world.id])||choices[0];
   function moveTo(x,y){
@@ -1539,6 +1702,7 @@ function exploration(id) {
 function journal(id) {
   const world = getWorld(id || current().currentWorld) || WORLDS[0];
   const links = [
+    ['La storia dell’Atlante', href('storia')],
     ...(world.path ? [['Percorso guidato', `#/percorso/${world.path}`]] : []),
     ...(world.course ? [['Video e capitoli', `#/${world.course.startsWith('x') ? 'eserciziario' : 'corso'}/${world.course}`]] : []),
     ...(world.material ? [['Approfondimento', `#/materiali/video/${world.material}`], ['Esercizi del mondo', `#/materiali/esercizi/${world.material}`]] : []),
@@ -1547,7 +1711,7 @@ function journal(id) {
   layout(`${header(world.name, 'Diario di viaggio', href('mappa', world.id))}
     <p>Rivedi una scoperta o fai pratica. Puoi usare la biblioteca anche senza sbloccare i mondi.</p>
     <div class="av-actions">${links.map(([label, url]) => link(label, url, 'video')).join('')}</div>
-    <section class="av-panel-box"><h2>Gli oggetti della tua storia</h2>${Object.entries(current().storyInventory||{}).map(([place,item])=>
+    <section class="av-panel-box"><h2>Gli oggetti della tua storia</h2>${Object.entries(current().storyInventory||{}).filter(([place])=>!place.startsWith('fiaba-')).map(([place,item])=>
       `<p>${esc(item)} · ${link('Ritrova il personaggio',href('esplora',place),'leaf')}</p>`).join('')||'<p>Scegli un sentiero parlando con i personaggi.</p>'}
       ${link('Esplora questo mondo',href('esplora',world.id),'leaf')}</section>
     <section class="av-panel-box"><h2>I tuoi progetti</h2>${Object.values(current().labJournal || {}).filter(item => item.skill === LAB_SKILLS[world.id]?.[0]).map(item =>
@@ -1584,6 +1748,7 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
     audio.world(world);
     briefing(world, level);
   } else if (route === 'modalita') modes();
+  else if (route === 'storia') fiabaScene(id);
   else if (route === 'stanza') room();
   else if (route === 'opzioni') options();
   else if (route === 'lim' && id) teamLIM(id, levelId);

@@ -142,3 +142,186 @@ export function balanceArt(name, outcome, weight, escaped, theme) {
     <text x="282" y="${77 - shift}" text-anchor="middle" fill="#243a50" font-size="13">${weight == null ? 'Pesetti' : `${weight} g`}</text>
   </svg>`;
 }
+
+// Illustrazioni della storia di sfondo. Ogni capitolo ha una scena propria:
+// non sono sfondi intercambiabili, perché il luogo racconta il problema.
+export const fiabaPalette = {
+  prologo: ['#071522', '#163a4b', '#1f4b4a', '#183c3b', '#ffd166'],
+  foresta: ['#0b2029', '#17434a', '#2d5b4b', '#163b36', '#efe29a'],
+  piazza: ['#11153a', '#2b2f63', '#3a3f7a', '#171a44', '#9fdcff'],
+  ponti: ['#0d2133', '#1d4a5b', '#2c6170', '#143647', '#ffbd78'],
+  officina: ['#191125', '#3a1f4d', '#5b2f6e', '#241334', '#e8b1ff'],
+  mercato: ['#081d2c', '#0f3a4a', '#175665', '#0b2a39', '#ffd58a'],
+  misure: ['#0e1829', '#233a5c', '#36527a', '#15243c', '#c7e8ff'],
+  epilogo: ['#0a1b22', '#173a48', '#2a5c55', '#173b38', '#ffe7a3'],
+};
+const fiabaTrees = (color = '#123a36', opacity = 1) => `<g opacity="${opacity}" fill="${color}">
+  <g transform="translate(64 590)"><path d="M-15 0V-196q0-13 15-13t15 13V0z"/><circle cy="-226" r="84"/><circle cx="-62" cy="-192" r="60"/><circle cx="62" cy="-192" r="60"/></g>
+  <g transform="translate(158 590)" opacity=".78"><path d="M-10 0V-286q0-10 10-10t10 10V0z"/><circle cy="-316" r="62"/><circle cx="-44" cy="-288" r="46"/><circle cx="44" cy="-288" r="46"/></g>
+  <g transform="translate(938 590)"><path d="M-15 0V-178q0-13 15-13t15 13V0z"/><circle cy="-208" r="78"/><circle cx="-58" cy="-176" r="56"/><circle cx="58" cy="-176" r="56"/></g>
+  <g transform="translate(862 590)" opacity=".72"><path d="M-10 0V-248q0-10 10-10t10 10V0z"/><circle cy="-278" r="54"/><circle cx="-36" cy="-252" r="38"/><circle cx="36" cy="-252" r="38"/></g>
+</g>`;
+const fiabaStars = (prefix, color = '#fff3c2') => `<g fill="${color}" opacity=".85">
+  ${[[92, 78, 2], [184, 140, 1.4], [320, 64, 1.8], [470, 118, 1.2], [630, 58, 2], [790, 104, 1.5], [910, 54, 1.7], [556, 190, 1.1], [880, 190, 1.3]]
+    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+  <path d="M240 44v16m-8-8h16M720 148v12m-6-6h12" stroke="${color}" stroke-width="1.4"/>
+</g>`;
+const firefly = (x, y, scale = 1, color = '#ffe28a') => `<g transform="translate(${x} ${y}) scale(${scale})">
+  <circle r="34" fill="${color}" opacity=".13"/><circle r="20" fill="${color}" opacity=".2"/>
+  <ellipse cx="-9" cy="-11" rx="11" ry="4.6" fill="#f8f4dd" opacity=".5" transform="rotate(-40 -9 -11)"/>
+  <ellipse cx="9" cy="-11" rx="11" ry="4.6" fill="#f8f4dd" opacity=".5" transform="rotate(40 9 -11)"/>
+  <ellipse rx="4.4" ry="8.6" fill="${color}" stroke="#b98b3a" stroke-width="1.1"/>
+  <path d="M-3.4 4.6h6.8M-2.6 8.4h5.2" stroke="#b98b3a" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M-2.6-8.4 -7-17M2.6-8.4 7-17M-7-17 -10-20.4M7-17 10-20.4" stroke="#8a642b" stroke-width="1.5" stroke-linecap="round"/>
+</g>`;
+
+function fiabaScene(id, [skyTop, skyBottom, hill, ground, light]) {
+  const base = `<defs>
+      <linearGradient id="fiaba-${id}-sky" x2="0" y2="1"><stop stop-color="${skyTop}"/><stop offset="1" stop-color="${skyBottom}"/></linearGradient>
+      <linearGradient id="fiaba-${id}-hill" x2="1" y2="1"><stop stop-color="${hill}"/><stop offset="1" stop-color="${ground}"/></linearGradient>
+      <radialGradient id="fiaba-${id}-glow"><stop stop-color="${light}" stop-opacity=".55"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1000" height="590" fill="url(#fiaba-${id}-sky)"/>
+    ${fiabaStars(id)}
+    <circle cx="150" cy="120" r="150" fill="url(#fiaba-${id}-glow)"/><circle cx="150" cy="120" r="44" fill="${light}" opacity=".92"/>
+    <path d="M0 348 150 238l130 96 128-78 142 94 128-68 128 88 94-58 100 66v212H0z" fill="${hill}" opacity=".42"/>
+    <path d="M0 410q140-112 310-44t352-70q126-78 338 12v282H0z" fill="url(#fiaba-${id}-hill)"/>
+    <path d="M0 548q140-86 310-26t358-54q132-44 332 30v92H0z" fill="${ground}" opacity=".8"/>`;
+  const scene = {
+    prologo: `<g opacity=".92">${fiabaTrees('#0d2b2e', .95)}</g>
+      <path d="M120 590c70-76 14-124 92-164 68-35 138-20 176-82 34-56 82-68 132-74" fill="none" stroke="${light}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 18" opacity=".6"/>
+      <g transform="translate(526 398)">
+        <circle r="96" fill="url(#fiaba-${id}-glow)"/>
+        <path d="M-24-18q24-34 48 0" fill="none" stroke="#9c7548" stroke-width="6"/>
+        <rect x="-30" y="-16" width="60" height="72" rx="12" fill="#325d58" stroke="#e7c483" stroke-width="4"/>
+        <path d="M-19 8h38v34h-38z" fill="#ffe7a3"/><path d="M0 8v34" stroke="#8c6a3f" stroke-width="3"/>
+        <circle cy="25" r="8" fill="#fff8d8"/>
+      </g>
+      ${firefly(646, 286, 1.35)}
+      ${firefly(742, 360, .8)}${firefly(388, 330, .7)}
+      <path d="M60 520q140-60 280-20t300-18 300 24" fill="none" stroke="#6fa89c" stroke-width="3" opacity=".3"/>`,
+    foresta: `<g opacity=".95">${fiabaTrees('#0d302f', .95)}</g>
+      <path d="M250 118q-30 70 24 120m18-128q38 58-4 116m466-92q42 64-6 122" fill="none" stroke="#2f6b55" stroke-width="7" stroke-linecap="round"/>
+      <g transform="translate(506 424)">
+        <ellipse rx="190" ry="58" fill="#5f472b"/><ellipse cy="-8" rx="176" ry="46" fill="#2b2119"/>
+        <ellipse cy="-6" rx="152" ry="34" fill="#403021"/>
+        ${[0, 1, 2, 3, 4].map(i => `<ellipse cx="${-104 + i * 52}" cy="-14" rx="21" ry="28" fill="#F97316" stroke="#b45112" stroke-width="2"/>`).join('')}
+        ${[0, 1, 2].map(i => `<ellipse cx="${-44 + i * 52}" cy="20" rx="19" ry="25" fill="#0284C7" stroke="#015a86" stroke-width="2"/>`).join('')}
+        <path d="M-180 10q90 72 360 4" fill="none" stroke="#7a5a34" stroke-width="14" stroke-linecap="round"/>
+      </g>
+      ${firefly(200, 300, 1)}${firefly(810, 260, 1.1)}${firefly(700, 420, .7)}
+      <g fill="#89c08d" opacity=".55">${[[120, 500], [170, 540], [860, 510], [910, 545]].map(([x, y]) => `<path d="M${x} ${y}q-18-26-24-8 4 16 24 16 14-3 18-24-12-2-18 16z"/>`).join('')}</g>`,
+    piazza: `<g fill="#1d2150" stroke="#5965a8" stroke-width="3">
+        ${[[90, 250, 120, 230], [230, 300, 96, 180], [350, 210, 130, 270], [720, 270, 128, 210], [870, 230, 100, 250]]
+          .map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('')}
+        <rect x="500" y="150" width="150" height="330" rx="6" fill="#262a61"/>
+        <path d="M500 150h150l-75-74z" fill="#8a7ad6" stroke="#5965a8"/>
+      </g>
+      ${[0, 1, 2, 3, 4, 5].map(row => [0, 1, 2, 3, 4].map(col =>
+        `<rect x="${518 + col * 24}" y="${196 + row * 34}" width="15" height="20" rx="2" fill="${(row + col) % 3 ? '#ffdd82' : '#78d9f4'}" opacity="${.55 + (row + col) % 4 * .1}"/>`).join('')).join('')}
+      <g transform="translate(120 402)">
+        <rect width="300" height="96" rx="20" fill="#d9e9ee" stroke="#3d5f8a" stroke-width="4"/>
+        <path d="M22 18h256v36H22z" fill="#6cc4e5"/><rect x="46" y="62" width="60" height="16" rx="6" fill="#ffd166"/>
+        <rect x="190" y="62" width="60" height="16" rx="6" fill="#ffd166"/><circle cx="62" cy="98" r="16" fill="#27415e"/><circle cx="254" cy="98" r="16" fill="#27415e"/>
+      </g>
+      <path d="M0 500h1000M0 520h1000" stroke="#5b6ea0" stroke-width="4" opacity=".7"/>
+      <path d="M40 470h210m40 0h180m40 0h240" stroke="#8fa3cf" stroke-width="3" opacity=".5"/>
+      ${[240, 620, 820].map(x => `<g transform="translate(${x} 410)"><path d="M0 90V34" stroke="#3b4a73" stroke-width="6"/><circle cy="24" r="18" fill="${light}" opacity=".75"/><circle cy="24" r="34" fill="${light}" opacity=".12"/></g>`).join('')}
+      ${firefly(880, 200, .9)}`,
+    ponti: `<g fill="#173a46" opacity=".9">${[[0, 300, 180, 290], [820, 270, 190, 320]].map(([x, y, w, h]) => `<path d="M${x} ${y + h}V${y}q${w / 2} -40 ${w} 0v${h}z"/>`).join('')}</g>
+      <path d="M0 440q180-30 340 0t330 0 330 0v150H0z" fill="#144a5e"/>
+      <path d="M0 470q120 22 240 0t240 0 240 0 280 0" fill="none" stroke="#77c8cf" stroke-width="4" opacity=".55"/>
+      <path d="M80 440q170-250 340 0M360 440q170-250 340 0M640 440q140-200 280 0" fill="none" stroke="#d9b08d" stroke-width="18"/>
+      <path d="M60 432h880" stroke="#f5d6ad" stroke-width="10" stroke-linecap="round"/>
+      <path d="M60 432v96M940 432v96" stroke="#7d5c4b" stroke-width="12"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => `<ellipse cx="${180 + i * 105}" cy="${500 + (i % 2) * 24}" rx="34" ry="14" fill="#c9a27c" stroke="#7d5c4b" stroke-width="3"/>`).join('')}
+      ${firefly(820, 300, 1.1)}
+      <path d="M720 520q80 20 160 0" stroke="#9fd8d8" stroke-width="3" fill="none" opacity=".5"/>`,
+    officina: `<g fill="none" stroke="#6f3b82" stroke-width="14" opacity=".9">
+        <circle cx="240" cy="260" r="96" stroke-dasharray="22 12"/><circle cx="240" cy="260" r="44"/>
+        <circle cx="438" cy="342" r="62" stroke-dasharray="16 10"/><circle cx="438" cy="342" r="26"/>
+        <circle cx="792" cy="246" r="112" stroke-dasharray="26 14"/><circle cx="792" cy="246" r="52"/>
+      </g>
+      <g stroke="#b06ad0" stroke-width="8" opacity=".75"><path d="M300 320 392 366M492 380 690 300M716 328 690 360"/></g>
+      <path d="M0 492h1000M0 522h1000" stroke="#5f4a76" stroke-width="5"/>
+      ${[70, 190, 310, 430, 550, 670, 790, 910].map(x => `<path d="M${x} 486v42" stroke="#8b6a9c" stroke-width="7"/>`).join('')}
+      <g transform="translate(660 424)">
+        <rect width="240" height="68" rx="8" fill="#5b3d6e" stroke="#b78ac9" stroke-width="4"/>
+        <circle cx="42" cy="34" r="18" fill="#e8b1ff" opacity=".8"/><rect x="80" y="18" width="52" height="32" rx="5" fill="#9c6caf"/><rect x="148" y="12" width="34" height="44" rx="6" fill="#d7a8e5"/>
+      </g>
+      <g transform="translate(148 380)" fill="#8f65a5" stroke="#3a2148" stroke-width="3">
+        <rect x="-38" y="0" width="76" height="88" rx="18"/><circle cy="-18" r="30"/><path d="M0-48v-20" stroke-width="5"/><circle cy="-72" r="7" fill="${light}"/>
+        <circle cx="-11" cy="-20" r="4" fill="#241334"/><circle cx="11" cy="-20" r="4" fill="#241334"/>
+      </g>
+      <path d="M520 90v70" stroke="#b78ac9" stroke-width="6"/><path d="M472 160h96l-18 34h-60z" fill="${light}" opacity=".8"/>
+      <path d="M520 194 430 470h180z" fill="${light}" opacity=".08"/>
+      ${firefly(900, 360, .8)}`,
+    mercato: `<path d="M0 430h1000v160H0z" fill="#0d4050"/>
+      <path d="M0 452q100 24 200 0t200 0 200 0 200 0 200 0" fill="none" stroke="#64b8c4" stroke-width="4" opacity=".55"/>
+      ${[[90, 470, 150], [720, 430, 190]].map(([x, y, w]) => `<g transform="translate(${x} ${y})">
+        <path d="M0 50h${w}l-${w / 2}-58z" fill="#f3d9b0" stroke="#8a6b50" stroke-width="4"/>
+        <path d="M${w / 2} 0v50" stroke="#8a6b50" stroke-width="3"/><path d="M-10 50h${w + 20}l-10 24H0z" fill="#7a4a3b"/>
+      </g>`).join('')}
+      <path d="M640 520h240M650 540h220" stroke="#9e7449" stroke-width="7"/>
+      ${[[120, 350], [290, 310], [520, 340]].map(([x, y]) => `<g transform="translate(${x} ${y})">
+        <path d="M0 0h180l-30-70H30z" fill="#f4bd77" stroke="#8b5a44" stroke-width="4"/>
+        ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 30} 0v-70" stroke="#fff0ce" stroke-width="2" opacity=".7"/>`).join('')}
+        <path d="M10 0v96M170 0v96" stroke="#6b4b3c" stroke-width="8"/>
+      </g>`).join('')}
+      <g transform="translate(860 320)"><path d="M-26 180V44h52v136z" fill="#e7d6b2" stroke="#6d5b5c" stroke-width="4"/><rect y="8" width="52" height="40" rx="6" fill="${light}"/><path d="M-6 8V-16h64v24z" fill="#8b5a44"/><path d="M52 30 260 8v96L52 58z" fill="${light}" opacity=".12"/></g>
+      ${[[430, 468], [478, 486], [526, 468], [574, 488]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle r="18" fill="${i % 2 ? '#e7c26d' : '#f0d78d'}" stroke="#a27932" stroke-width="3"/><circle r="10" fill="none" stroke="#a27932" stroke-width="2"/></g>`).join('')}
+      ${firefly(600, 250, 1)}${firefly(220, 260, .8)}`,
+    misure: `<path d="M0 430 200 240l120 96 92-150 150 198 118-104 160 150v160H0z" fill="#1a2c48" opacity=".85"/>
+      <path d="M560 250q80-70 160 0" fill="none" stroke="#8fc2dd" stroke-width="4" opacity=".55"/>
+      <path d="M560 250 930 170" stroke="#8fc2dd" stroke-width="3" opacity=".5"/>
+      <g transform="translate(780 130)"><rect x="-26" y="0" width="52" height="40" rx="8" fill="#d9edf7" stroke="#4d6f8c" stroke-width="3"/><path d="M0 0v-24" stroke="#4d6f8c" stroke-width="3"/></g>
+      <g transform="translate(500 322)">
+        <path d="M0 148V0M-130 4H130" stroke="#9db7cc" stroke-width="9" stroke-linecap="round"/>
+        <circle cy="0" r="14" fill="${light}"/>
+        <path d="M-130 4 -212 116h164zM130 4 48 116h164z" fill="#cfe5ee" stroke="#6b8aa3" stroke-width="3"/>
+        <path d="M-130 4v70M130 4v70" stroke="#6b8aa3" stroke-width="3"/>
+        <g transform="translate(-176 88)">${[[0, 0, 44, 26], [48, 0, 30, 26], [0, 30, 30, 26]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#e8c07d" stroke="#8b6438" stroke-width="2"/>`).join('')}</g>
+        <g transform="translate(72 88)"><rect width="70" height="26" rx="4" fill="#b8a7e8" stroke="#5c4a8c" stroke-width="2"/></g>
+        <path d="M-210 250h420" stroke="#8ba6b8" stroke-width="6" opacity=".5"/>
+      </g>
+      ${firefly(240, 250, .9)}
+      <g fill="#b9dcca" opacity=".5">${[[90, 500], [150, 530], [860, 500], [920, 540]].map(([x, y]) => `<path d="M${x} ${y}q-18-26-24-8 4 16 24 16 14-3 18-24-12-2-18 16z"/>`).join('')}</g>`,
+    epilogo: `<g opacity=".95">${fiabaTrees('#123a34', .7)}</g>
+      <path d="M60 590q120-150 360-180t470 60" fill="none" stroke="${light}" stroke-width="4" stroke-dasharray="2 16" opacity=".55"/>
+      <path d="M940 590q-120-150-360-180T110 350" fill="none" stroke="${light}" stroke-width="4" stroke-dasharray="2 16" opacity=".55"/>
+      <g transform="translate(500 340)">
+        <path d="M-46 170V0h92v170" fill="#d7c196" stroke="#6d5b4c" stroke-width="5"/>
+        <path d="M-70 0h140l-70-88z" fill="#8a7ad6" stroke="#4b3f7a" stroke-width="4"/>
+        <circle cy="-30" r="34" fill="url(#fiaba-${id}-glow)"/><circle cy="-30" r="20" fill="#fff4c4"/>
+        <path d="M0-30 330-150M0-30-330-150M0-30 250 80M0-30-250 80" stroke="${light}" stroke-width="3" opacity=".18"/>
+      </g>
+      ${Array.from({ length: 9 }, (_, i) => {
+        const angle = i / 9 * Math.PI * 2;
+        return firefly(500 + Math.cos(angle) * 290, 330 + Math.sin(angle) * 150, .55 + (i % 3) * .12);
+      }).join('')}
+      <path d="M0 520q180-60 360-10t340-18 300 20v80H0z" fill="#1f4c41" opacity=".65"/>`,
+  }[id] || '';
+  return `<svg class="av-fiaba-svg" viewBox="0 0 1000 590" preserveAspectRatio="xMidYMid slice" role="presentation">
+    ${base}${scene}
+    <rect width="1000" height="590" fill="#04131c" opacity=".1"/>
+  </svg>`;
+}
+
+export function fiabaArt(id = 'prologo') {
+  const palette = fiabaPalette[id] || fiabaPalette.prologo;
+  return fiabaScene(id, palette);
+}
+
+export function luceArt() {
+  return `<svg class="av-mascot av-luce" viewBox="0 0 180 150" role="img" aria-label="Luce, una lucciola con le ali aperte">
+    <circle cx="90" cy="78" r="58" fill="#ffe29a" opacity=".18"/><circle cx="90" cy="78" r="38" fill="#ffe29a" opacity=".22"/>
+    <ellipse cx="58" cy="46" rx="34" ry="18" fill="#f8f4dd" stroke="#d8c48a" stroke-width="3" transform="rotate(-30 58 46)"/>
+    <ellipse cx="122" cy="46" rx="34" ry="18" fill="#f8f4dd" stroke="#d8c48a" stroke-width="3" transform="rotate(30 122 46)"/>
+    <ellipse cx="90" cy="82" rx="26" ry="38" fill="#ffd166" stroke="#8a642b" stroke-width="4"/>
+    <circle cx="90" cy="46" r="22" fill="#ffe9a8" stroke="#8a642b" stroke-width="4"/>
+    <circle cx="82" cy="44" r="3.6" fill="#3a2a18"/><circle cx="98" cy="44" r="3.6" fill="#3a2a18"/>
+    <path d="M84 54q6 6 12 0" fill="none" stroke="#8a642b" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M84 26 78 12m18 14 6-14" stroke="#8a642b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="90" cy="120" r="10" fill="#ffe9a8" stroke="#8a642b" stroke-width="3"/>
+  </svg>`;
+}

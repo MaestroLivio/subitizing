@@ -1,6 +1,6 @@
 // Battute in prima persona. Il narratore non sostituisce mai i personaggi.
 export const TEEN_CAST = {
-  Milo: '7631e3d7', Olmo: 'e366d4eb', Bit: 'a8bcb81e', Fiamma: '4a92cc79',
+  Milo: '7631e3d7', Luce: 'c1a54415', Olmo: 'e366d4eb', Bit: 'a8bcb81e', Fiamma: '4a92cc79',
   Nova: '4fa8a557', Cora: '53608b44', Pico: '1eebebe4', Soffio: '54f7f757', Zefiro: '260c1254',
 };
 const script = {

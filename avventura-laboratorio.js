@@ -32,9 +32,79 @@ export function labTotals(state) {
 }
 export function equationTiles(round) {
   const values = round.weigh ? [1, 5, 10, 20, 50, 100, 200, 3]
-    : [...new Set([round.a, round.b, round.target, Math.max(0, round.target - 1), round.target + 1, 10, 5, 1])];
+    : [...new Set([round.a, round.b, round.target, Math.max(0, round.target - 1), round.target + 1, 10, 5, 4, 3, 2, 1])];
   const offset = [...round.id].reduce((n, c) => n + c.codePointAt(0), 0) % values.length;
   return [...values.slice(offset), ...values.slice(0, offset)].map(String);
+}
+
+// Un termine del conto può essere soltanto:
+//   • un pezzo intero del banco (5, 10, 100…);
+//   • la ricomposizione di pezzi uguali (cinque unità tornano una cinquina,
+//     dieci unità tornano una decina, due cinquine tornano una decina);
+//   • uno dei numeri della storia (per esempio 56 o 28), comunque composto.
+// Non è un permesso arbitrario: 1+7 non vale se il 7 non è un pezzo, non è
+// una ricomposizione e non è un dato della storia, anche se la somma torna.
+export function canFormTerms(pieces, terms, story = []) {
+  const items = pieces.map(piece => Number(piece.value)).filter(value => value > 0);
+  const bins = terms.map(Number).filter(value => value > 0).sort((a, b) => b - a);
+  if (!bins.length || items.length > 400) return false;
+  const total = items.reduce((n, value) => n + value, 0);
+  if (total !== bins.reduce((n, value) => n + value, 0)) return false;
+  const storyTerms = new Set(story.map(Number).filter(value => value > 0));
+  const counts = new Map();
+  for (const value of items) counts.set(value, (counts.get(value) || 0) + 1);
+  const failed = new Set();
+  const fingerprint = map => [...map.entries()].filter(([, n]) => n > 0)
+    .sort((a, b) => a[0] - b[0]).map(([value, n]) => `${value}x${n}`).join(',');
+  function subsets(target, map, limit) {
+    const values = [...map.keys()].filter(value => map.get(value) > 0).sort((a, b) => b - a);
+    const found = [];
+    function walk(index, left, take) {
+      if (found.length >= limit) return;
+      if (left === 0) { found.push(take.slice()); return; }
+      if (index >= values.length) return;
+      const value = values[index];
+      const count = map.get(value);
+      for (let n = Math.min(count, Math.floor(left / value)); n >= 1 && found.length < limit; n--) {
+        take.push([value, n]);
+        walk(index + 1, left - value * n, take);
+        take.pop();
+      }
+      walk(index + 1, left, take);
+    }
+    walk(0, target, []);
+    return found;
+  }
+  function groupsFor(target, map) {
+    const groups = [];
+    for (const [value, count] of map) {
+      if (value === target) groups.push([[value, 1]]);
+      for (let n = 2; n <= count; n++) if (value * n === target) groups.push([[value, n]]);
+    }
+    // Il banco sa formare soltanto cinquine e decine con pezzi sciolti, e i due
+    // numeri della storia sono dati così come sono: per questi valori qualunque
+    // composizione coerente va bene, per gli altri no.
+    if (target === 5 || target === 10 || storyTerms.has(target)) groups.push(...subsets(target, map, 240));
+    return groups;
+  }
+  function place(index, map) {
+    if (index === bins.length) return true;
+    const state = `${index}|${fingerprint(map)}`;
+    if (failed.has(state)) return false;
+    for (const group of groupsFor(bins[index], map)) {
+      const next = new Map(map);
+      let ok = true;
+      for (const [value, n] of group) {
+        const left = (next.get(value) || 0) - n;
+        if (left < 0) { ok = false; break; }
+        next.set(value, left);
+      }
+      if (ok && place(index + 1, next)) return true;
+    }
+    failed.add(state);
+    return false;
+  }
+  return place(0, counts);
 }
 function expression(raw) {
   const sides = raw.replaceAll('−', '-').replaceAll(' ', '').split('=');
@@ -65,14 +135,31 @@ export function validateLab(round, state) {
   if (!eq.true || eq.values[0] !== round.target || !eq.sides.includes(String(round.target))) {
     return { correct: false, reason: 'equation', message: 'Il conto racconta la quantità che hai trovato? Confrontalo con il banco.' };
   }
+  const written = eq.sides.find(side => side !== String(round.target)) || String(round.target);
   if (!round.weigh) {
-    const normal = `${round.a}${round.operation === '−' ? '-' : '+'}${round.b}`;
-    if (!eq.sides.some(side => side === normal || round.operation === '+' && side === `${round.b}+${round.a}`)) {
-      return { correct: false, reason: 'equation', message: 'Il conto è vero. Usa anche i due dati della storia per raccontare questa azione.' };
+    if (round.operation === '+') {
+      const terms = /^\d+(?:\+\d+)*$/.test(written) ? written.split('+').map(Number) : null;
+      if (!terms || terms.length < 2 || terms.reduce((n, value) => n + value, 0) !== round.target ||
+        !canFormTerms(state.pieces, terms, [round.a, round.b, round.via, ...Object.values(total)])) {
+        return { correct: false, reason: 'equation', message: 'Il conto è vero. Usa i gruppi che hai davvero sul banco, anche scomposti o ricomposti.' };
+      }
+    } else {
+      const match = written.match(/^(\d+)((?:-\d+)+)$/);
+      const subtrahends = match ? match[2].slice(1).split('-').map(Number) : null;
+      const removed = state.pieces.filter(piece => piece.zone === 'b');
+      if (!match || Number(match[1]) !== round.a || !subtrahends ||
+        subtrahends.reduce((n, value) => n + value, 0) !== round.b || !canFormTerms(removed, subtrahends, [round.b, round.via, ...Object.values(total)])) {
+        return { correct: false, reason: 'equation', message: 'Il conto è vero. Usa il pagamento e i pezzi che hai davvero spostato, anche a più passaggi.' };
+      }
     }
   } else {
-    const weights = state.pieces.filter(p => p.zone === 'c').map(p => p.value).sort((a,b) => a-b).join();
-    if (!eq.sides.some(side => !side.includes('-') && side.split('+').map(Number).sort((a,b) => a-b).join() === weights)) {
+    const weights = state.pieces.filter(p => p.zone === 'c').map(p => p.value).sort((a, b) => a - b).join();
+    const composed = !written.includes('-') && written.split('+').map(Number).sort((a, b) => a - b).join() === weights;
+    if (written === String(round.target)) {
+      if (sum(state.pieces.filter(p => p.zone === 'c')) !== round.target) {
+        return { correct: false, reason: 'equation', message: 'Scrivi la composizione dei pesetti che hai usato.' };
+      }
+    } else if (!composed) {
       return { correct: false, reason: 'equation', message: 'Scrivi la composizione dei pesetti che hai usato.' };
     }
   }
@@ -152,13 +239,24 @@ export function labMove(round, input, cmd, value) {
       }
       return { message: 'Per questo cambio seleziona un gruppo di pezzi con lo stesso valore complessivo.' };
     }
+    // Ricomposizione: il pezzo scelto si unisce ai pezzi sciolti dello stesso
+    // colore e della stessa zona. Prima si forma una decina, poi una cinquina.
     const same = state.pieces.filter(p => p.zone === piece.zone && p.color === piece.color && p.value < 10);
-    if (sum(same) >= 10) {
-      let need = 10;
-      for (const part of same) { const used = Math.min(need, part.value); part.value -= used; need -= used; if (!need) break; }
-      state.pieces = state.pieces.filter(p => p.value > 0);
-      state.pieces.push({ ...piece, id: ++state.nextId, value: 10 });
+    const total = sum(same);
+    const target = total >= 10 ? 10 : total >= 5 ? 5 : 0;
+    if (!target) return { message: 'Servono almeno cinque pezzi sciolti per formare un gruppo.' };
+    if (piece.value > target) return { message: 'Il pezzo scelto è più grande del gruppo che puoi formare. Scegli un pezzo più piccolo.' };
+    const ordered = [piece, ...same.filter(p => p !== piece).sort((a, b) => b.value - a.value)];
+    let need = target;
+    for (const part of ordered) {
+      if (!need) break;
+      const take = Math.min(need, part.value);
+      part.value -= take;
+      need -= take;
     }
+    if (need) return { message: 'Non ci sono abbastanza pezzi sciolti per completare il gruppo.' };
+    state.pieces = state.pieces.filter(p => p.value > 0);
+    state.pieces.push({ ...piece, id: ++state.nextId, value: target });
   }
   state.selected = null;
   return {};
@@ -225,9 +323,9 @@ export function renderLab(round, input, options = {}) {
             return btn(`${colors.length===2?`<span class="lab-origin" aria-hidden="true">${p.color==='blue'?'◆':'●'}</span>`:''}${art}`,'select',p.id,`tabindex="${state.selected===p.id||state.selected==null&&i===0?0:-1}" aria-pressed="${state.selected===p.id}" data-piece-id="${p.id}" aria-label="${p.value} ${p.color==='blue'?'blu':round.skillWorld==='officina'?'viola':'arancioni'}, ${names[zone]}. Tocca due volte per restituire." style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':p.color==='blue'?'#0284C7':'#F97316'}"`);
           }).join('')}</div></section>`;
       }).join('')}</div>
-      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span>','split','','aria-label="Scomponi il gruppo selezionato" title="Scomponi"')}
-        ${btn(`<span aria-hidden="true">${tool==='monete'?'⇄':'⊞<sub>10</sub>'}</span>`,'group','',
-          `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Raggruppa una decina dello stesso colore'}"`)}
+      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span>','split','','aria-label="Scomponi il gruppo selezionato in pezzi più piccoli" title="Scomponi"')}
+        ${btn(`<span aria-hidden="true">${tool==='monete'?'⇄':'⊞'}</span>`,'group','',
+          `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Ricomponi il pezzo selezionato con gli altri dello stesso colore in una cinquina o in una decina'}" title="${tool==='monete'?'Cambia':'Ricomponi'}"`)}
         <span class="lab-tool-name">${esc(LAB_TOOLS[tool])}</span></div>
       ${options.afterWorkspace || ''}
     </div>`}

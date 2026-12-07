@@ -1,11 +1,12 @@
 import { dialogueVoiceLines, TEEN_CAST } from './avventura-dialoghi.js';
+import { fiabaVoiceLines } from './avventura-fiaba.js';
 import { labProblem } from './avventura-curricolo.js';
 import { WORLDS } from './avventura-dati.js';
 
 // Evita il prestito inglese "file": nei testi didattici significa righe.
 export const italianSpeech = text => String(text).normalize('NFC').replace(/\bfile\b/gi, 'righe');
 export function atlasVoiceLines() {
-  const lines = [...dialogueVoiceLines(WORLDS)];
+  const lines = [...dialogueVoiceLines(WORLDS), ...fiabaVoiceLines()];
   for (const world of WORLDS) {
     for (let i = 0; i < 12; i++) {
       const round = labProblem(world.id, i);

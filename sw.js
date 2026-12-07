@@ -1,6 +1,6 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v34';
+const CACHE = 'colpo-occhio-v36';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
   './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
@@ -10,7 +10,7 @@ const SHELL = [
   './avventura-allenamento.js',
   './avventura-schede.js',
   './avventura-difficolta.js',
-  './avventura-storia.js',
+  './avventura-storia.js', './avventura-fiaba.js',
   './avventura-arcade.js',
   './avventura-strategie.js',
   './avventura-curricolo.js', './avventura-laboratorio.js', './avventura-laboratorio.css',

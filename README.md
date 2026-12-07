@@ -45,7 +45,15 @@ Apri **https://maestrolivio.github.io/subitizing/** da un browser aggiornato.
   La modalità LIM alterna progetto e spiegazione del lavoro.
 - La storia del vento Soffio accompagna le 24 missioni con dialoghi in prima
   persona, scelte che restano nel diario e due sentieri intermedi liberi.
-  Le 649 battute sono registrate in italiano con VoiceStudio e si possono
+- **Il libro delle lucciole**: otto capitoli illustrati — prologo, un capitolo
+  per ciascuno dei sei mondi, epilogo — con i personaggi che si presentano man
+  mano, scelte persistenti e ripresa della lettura. Si aprono da «La storia
+  dell’Atlante» nella stanza e crescono con i mondi.
+- Il banco alterna materiali e motivi diversi e permette di scomporre i gruppi
+  e ricomporli; il conto scritto accetta le scritture che i pezzi possono
+  davvero formare, comprese le tappe alla decina, e rifiuta i raggruppamenti
+  inventati.
+- Le 732 battute sono registrate in italiano con VoiceStudio e si possono
   scaricare dalle impostazioni, insieme alle figure delle 243 schede.
 - La fluidità viene allenata con situazioni differenti e passaggi progressivi,
   senza gare di velocità.
