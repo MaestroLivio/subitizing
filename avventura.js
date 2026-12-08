@@ -1197,7 +1197,7 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
     else briefing(world, level);
   } else if (route === 'argomento') topic(id);
   else if (route === 'tutorial') laboratoryLesson(id);
-  else if (route === 'spazio') spazio(id || 'profili');
+  else if (route === 'spazio') spazio(['profili', 'progressi', 'impostazioni'].includes(id) ? id : 'profili');
   else if (route === 'opzioni' || route === 'adulti') { location.hash = href('spazio', route === 'adulti' ? 'progressi' : 'impostazioni'); return; }
   else if (route === 'stanza') { location.hash = href('spazio', 'progressi'); return; }
   else if (route === 'lavagna') lavagna();
