@@ -28,6 +28,20 @@ try { storage = globalThis.localStorage; } catch {}
 export const adventureStore = createGameStore(storage);
 const audio = gameAudio(() => adventureStore.profile().settings);
 const voice = recordedVoice(() => adventureStore.profile().settings, enabled => audio.video(enabled));
+let shownCoins = null;
+
+// Il contatore delle monete sale invece di cambiare di scatto: è l'unico
+// numero dell'interfaccia che si anima, e solo quando il saldo cambia.
+function animateCoins() {
+  const element = host.querySelector('[data-coins]');
+  if (!element) return;
+  const target = Number(element.dataset.coins) || 0;
+  if (shownCoins != null && shownCoins !== target) {
+    goo.countTo(element, shownCoins, target, { duration: 420 });
+    goo.pop(element.closest('.av-hud-value') || element, { from: .9, peak: 1.05, duration: 260 });
+  }
+  shownCoins = target;
+}
 let host, catalog, dispose, toastTimer, toastText = '';
 const href = (kind = '', id = '', level = '') => `#/avventura${kind ? `/${kind}` : ''}${id ? `/${id}` : ''}${level ? `/${level}` : ''}`;
 const current = () => adventureStore.profile();
@@ -111,7 +125,7 @@ function progressHud(profile = current()) {
   const xp = profile.xp % REWARDS.rank;
   return `<div class="av-hud"><span class="av-hud-face">${portrait()}</span>
     <div class="av-rank"><strong>Livello ${rankFor(profile.xp)}</strong><progress value="${xp}" max="${REWARDS.rank}" aria-label="${xp} punti esperienza verso il prossimo livello"></progress></div>
-    <span class="av-hud-value">${icon('coin')}<b>${profile.coins}</b><span class="sr-only"> monete</span></span></div>`;
+    <span class="av-hud-value">${icon('coin')}<b data-coins="${profile.coins}">${profile.coins}</b><span class="sr-only"> monete</span></span></div>`;
 }
 
 function map(worldId, selected, previous) {
@@ -2033,5 +2047,6 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
   else map(id);
   sceneEntrance();
   goo.enterScene(host);
+  animateCoins();
   audio.gesture('page');
 }
