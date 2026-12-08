@@ -50,6 +50,18 @@ const initial = () => ({ active: 'base', profiles: [defaultProfile('base', 'Alun
 // progressi e stelle. Si scartano solo i campi della cornice narrativa.
 function migrateProfile(profile) {
   profile.settings = { ...DEFAULT_SETTINGS, ...profile.settings };
+  // La grafica è fissata su «alta» e la colonna sonora non si sceglie più:
+  // restano due preferenze utente (musica e vibrazione) da migrare una volta
+  // sola, altrimenti spegnerle non avrebbe effetto al riavvio.
+  profile.settings.quality = 'high';
+  profile.settings.musicTrack = 'world';
+  if ((profile.settingsVersion || 0) < 2) {
+    if (profile.settings.soundtrack === false) profile.settings.soundtrack = true;
+    if (profile.settings.haptics === false) profile.settings.haptics = true;
+    if (profile.settings.large) profile.settings.textScale = Math.max(Number(profile.settings.textScale) || 100, 122);
+    profile.settingsVersion = 2;
+  }
+  profile.settings.textScale = Math.min(160, Math.max(85, Number(profile.settings.textScale) || 100));
   profile.name = profile.name === 'Esploratore' ? 'Alunno' : profile.name;
   profile.lessons ||= {};
   profile.labMastery ||= {};

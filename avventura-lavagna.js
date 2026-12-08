@@ -31,7 +31,7 @@ import { esc, moneyImage } from './path-play.js';
 import { goo } from './avventura-gesti.js';
 
 export const LAV_KEY = 'cdd-lavagna-v1';
-export const LAV_VERSION = 3;
+export const LAV_VERSION = 4;
 export const LAV_MIN_SIZE = 22;
 export const LAV_MAX_SIZE = 420;
 
@@ -60,16 +60,19 @@ const UNIT_SHAPES = {
 };
 
 export const LAV_ARTIFACTS = [
-  { id: 'uovo', group: 'quantita', label: 'Uovo', value: 1, unit: 'quantita', size: 46, ratio: 1 },
-  { id: 'perlina', group: 'quantita', label: 'Perlina', value: 1, unit: 'quantita', size: 40, ratio: 1 },
+  // Nella cassetta restano solo due quantità: il cubetto e il gettone. Gli
+  // altri pezzi esistono ancora (servono alle scomposizioni e ai gruppi), ma
+  // non si aggiungono più direttamente.
+  { id: 'uovo', group: 'quantita', label: 'Uovo', value: 1, unit: 'quantita', size: 46, ratio: 1, hidden: true },
+  { id: 'perlina', group: 'quantita', label: 'Perlina', value: 1, unit: 'quantita', size: 40, ratio: 1, hidden: true },
   { id: 'cubetto', group: 'quantita', label: 'Cubetto', value: 1, unit: 'quantita', size: 40, ratio: 1 },
   { id: 'gettone', group: 'quantita', label: 'Gettone', value: 1, unit: 'quantita', size: 40, ratio: 1 },
-  { id: 'ingranaggio', group: 'quantita', label: 'Ingranaggio', value: 1, unit: 'quantita', size: 44, ratio: 1 },
-  { id: 'cristallo', group: 'quantita', label: 'Cristallo', value: 1, unit: 'quantita', size: 44, ratio: 1 },
-  { id: 'pietra', group: 'quantita', label: 'Pietra', value: 1, unit: 'quantita', size: 42, ratio: 1 },
-  { id: 'cinquina', group: 'quantita', label: 'Cinquina', value: 5, unit: 'quantita', size: 44, ratio: 2 },
-  { id: 'decina', group: 'quantita', label: 'Decina', value: 10, unit: 'quantita', size: 40, ratio: 2.9 },
-  { id: 'centinaio', group: 'quantita', label: 'Centinaio', value: 100, unit: 'quantita', size: 82, ratio: 1 },
+  { id: 'ingranaggio', group: 'quantita', label: 'Ingranaggio', value: 1, unit: 'quantita', size: 44, ratio: 1, hidden: true },
+  { id: 'cristallo', group: 'quantita', label: 'Cristallo', value: 1, unit: 'quantita', size: 44, ratio: 1, hidden: true },
+  { id: 'pietra', group: 'quantita', label: 'Pietra', value: 1, unit: 'quantita', size: 42, ratio: 1, hidden: true },
+  { id: 'cinquina', group: 'quantita', label: 'Cinquina', value: 5, unit: 'quantita', size: 44, ratio: 2, hidden: true },
+  { id: 'decina', group: 'quantita', label: 'Decina', value: 10, unit: 'quantita', size: 40, ratio: 2.9, hidden: true },
+  { id: 'centinaio', group: 'quantita', label: 'Centinaio', value: 100, unit: 'quantita', size: 82, ratio: 1, hidden: true },
   { id: 'gruppo', group: 'quantita', label: 'Gruppo', value: 0, unit: 'quantita', size: 40, ratio: 2, hidden: true },
   { id: 'moneta-1', group: 'denaro', label: 'Moneta da 1 euro', value: 1, unit: 'euro', size: 56, ratio: 1 },
   { id: 'moneta-2', group: 'denaro', label: 'Moneta da 2 euro', value: 2, unit: 'euro', size: 58, ratio: 1 },
@@ -145,20 +148,23 @@ function lineArt(color, piece) {
 }
 
 function abacusArt(color, piece) {
-  const beads = piece?.beads || { D: 0, U: 0 };
-  const row = (y, tag, key) => {
-    const active = beads[key] || 0;
+  const rods = abacusRods(piece);
+  const rowGap = 40;
+  const height = 18 + rods.length * rowGap;
+  const row = (rod, index) => {
+    const y = 28 + index * rowGap;
+    const fill = colorOf(rod.color);
     const circles = Array.from({ length: 10 }, (_, i) => {
-      const cx = 34 + i * 15.5;
-      return `<circle cx="${cx}" cy="${y}" r="5.5" fill="${i < active ? color : '#fbf6e4'}" stroke="${SOFT}" stroke-width="1.6"/>
-        <rect class="lav-hit" data-bead="${key}:${i}" x="${cx - 8}" y="${y - 11}" width="16" height="22" fill="transparent"/>`;
+      const cx = 34 + i * 14.5;
+      return `<circle cx="${cx}" cy="${y}" r="5.4" fill="${i < rod.count ? fill : '#fbf6e4'}" stroke="${SOFT}" stroke-width="1.5"/>
+        <rect class="lav-hit" data-bead="${index}:${i}" x="${cx - 7.6}" y="${y - 10.5}" width="15.2" height="21" fill="transparent"/>`;
     }).join('');
-    return `<text x="6" y="${y + 5}" font-size="15" font-weight="800" fill="${INK}">${tag}</text>
-      <line x1="24" y1="${y}" x2="176" y2="${y}" stroke="${SOFT}" stroke-width="2.5"/>${circles}`;
+    return `<text x="4" y="${y + 5}" font-size="14" font-weight="800" fill="${INK}">${esc(rod.label)}</text>
+      <line x1="24" y1="${y}" x2="176" y2="${y}" stroke="${SOFT}" stroke-width="2.4"/>${circles}`;
   };
-  return `<svg viewBox="0 0 182 130" aria-hidden="true" class="lav-svg">
-    <rect x="2" y="6" width="178" height="118" rx="10" fill="none" stroke="${color}" stroke-width="2.4"/>
-    ${row(34, 'D', 'D')}${row(86, 'U', 'U')}</svg>`;
+  return `<svg viewBox="0 0 184 ${height}" aria-hidden="true" class="lav-svg">
+    <rect x="2" y="3" width="180" height="${height - 6}" rx="10" fill="none" stroke="${color}" stroke-width="2.4"/>
+    ${rods.map(row).join('')}</svg>`;
 }
 
 function balanceArt(color, piece) {
@@ -288,6 +294,78 @@ export function lineAltText(piece) {
     `da ${jump.from} a ${jump.to}: ${jump.from < jump.to ? 'più' : 'meno'} ${Math.abs(jump.to - jump.from)}`);
   return `Linea dei numeri da ${line.min} a ${line.max}, passi di ${line.step}.` +
     (jumps.length ? ` Salti: ${jumps.join('; ')}.` : ' Nessun salto.');
+}
+
+// --- abaco a più aste ------------------------------------------------------
+// Ogni asta ha un valore posizionale, un colore e fino a dieci perline. Le
+// aste si leggono dall'alto (più alta) al basso (unità), come su un abaco vero.
+export const LAV_ROD_PLACES = [
+  { label: 'CM', weight: 100000, name: 'centinaia di migliaia', plural: 'centinaia di migliaia' },
+  { label: 'DM', weight: 10000, name: 'decine di migliaia', plural: 'decine di migliaia' },
+  { label: 'M', weight: 1000, name: 'migliaia', plural: 'migliaia' },
+  { label: 'C', weight: 100, name: 'centinaia', plural: 'centinaia' },
+  { label: 'D', weight: 10, name: 'decine', plural: 'decine' },
+  { label: 'U', weight: 1, name: 'unità', plural: 'unità' },
+];
+const ROD_PLACE = weight => LAV_ROD_PLACES.find(place => place.weight === weight);
+const rodColor = color => LAV_COLORS.some(item => item.id === color) ? color : 'blue';
+
+function normalizeRod(rod = {}) {
+  const weight = Number(rod.weight) > 0 ? Number(rod.weight) : 1;
+  const place = ROD_PLACE(weight) || { label: 'U', weight, name: 'unità', plural: 'unità' };
+  return {
+    label: String(rod.label || place.label).slice(0, 3),
+    weight,
+    color: rodColor(rod.color),
+    count: clamp(Number(rod.count) || 0, 0, 10),
+    name: place.name,
+    plural: place.plural,
+  };
+}
+
+export function abacusRods(piece) {
+  if (Array.isArray(piece?.rods) && piece.rods.length) return piece.rods.map(normalizeRod);
+  const beads = piece?.beads || {};
+  return [
+    normalizeRod({ weight: 10, color: 'violet', count: beads.D }),
+    normalizeRod({ weight: 1, color: 'blue', count: beads.U }),
+  ];
+}
+
+export function abacusValue(piece) {
+  return abacusRods(piece).reduce((sum, rod) => sum + rod.count * rod.weight, 0);
+}
+
+export function abacusReading(piece) {
+  return abacusRods(piece).map(rod => `${rod.count} ${rod.count === 1 ? rod.name : rod.plural}`).join(' e ');
+}
+
+export function abacusAltText(piece) {
+  return `Abaco: ${abacusReading(piece)}. Vale ${abacusValue(piece)}. Tocca una perlina per spostarla.`;
+}
+
+// Le aste nascono in ordine posizionale, dalla più alta (decine) alle unità.
+export function defaultRods() {
+  return [
+    normalizeRod({ weight: 10, color: 'violet' }),
+    normalizeRod({ weight: 1, color: 'blue' }),
+  ];
+}
+
+export function sortRods(rods) {
+  return [...rods].sort((a, b) => b.weight - a.weight);
+}
+
+// L'asta successiva è la prima posizione non ancora usata salendo di grado;
+// se l'abaco è già al massimo si scende. Il numero di aste resta leggibile
+// (al massimo sei) e ognuna tiene il proprio colore.
+export function nextRod(rods) {
+  const used = new Set(rods.map(rod => rod.weight));
+  const ascending = [...LAV_ROD_PLACES].sort((a, b) => a.weight - b.weight);
+  const top = Math.max(...rods.map(rod => rod.weight), 0);
+  const up = ascending.find(place => place.weight > top && !used.has(place.weight));
+  const down = [...ascending].reverse().find(place => place.weight < top && !used.has(place.weight));
+  return normalizeRod({ weight: (up || down)?.weight || 1, color: up ? 'green' : 'gold' });
 }
 
 // --- ancoraggio negli strumenti --------------------------------------------
@@ -442,17 +520,14 @@ export function structureOf(pieces) {
 }
 
 function pieceStyle(piece) {
-  return `left:${piece.x}%;top:${piece.y}%;--size:${piece.size}px;--ratio:${piece.ratio || 1};--rot:${piece.rot || 0}deg`;
+  return `left:${piece.x}%;top:${piece.y}%;--size:${piece.fit || piece.size}px;--ratio:${piece.ratio || 1};--rot:${piece.rot || 0}deg`;
 }
 
 function pieceLabel(piece, pieces) {
   const spec = ART.get(piece.kind);
   const value = pieceValue(piece);
   const base = `${spec.label}${value ? `, valore ${value}${unitLabel(spec.unit)}` : ''}`;
-  if (piece.kind === 'abaco') {
-    const beads = piece.beads || { D: 0, U: 0 };
-    return `${base}: ${beads.D} decine e ${beads.U} unità, totale ${beads.D * 10 + beads.U}. Tocca una perlina per spostarla.`;
-  }
+  if (piece.kind === 'abaco') return `${base}. ${abacusAltText(piece)}`;
   if (piece.kind === 'linea') return `${base}. ${lineAltText(piece)}`;
   if (piece.kind === 'bilancia') {
     const sides = balanceTotals(pieces, piece.id);
@@ -472,10 +547,28 @@ function pieceMarkup(piece, pieces) {
   </button>`;
 }
 
-function loadPieces() {
+function normalizeInkItem(item) {
+  if (!item || !['path', 'line', 'dot'].includes(item.type)) return null;
+  const color = rodColor(item.color);
+  const width = clamp(Number(item.width) || 3, 1, 20);
+  if (item.type === 'path') {
+    const points = (Array.isArray(item.points) ? item.points : [])
+      .map(point => [clamp(Number(point?.[0]) || 0, 0, 100), clamp(Number(point?.[1]) || 0, 0, 100)]);
+    return points.length >= 2 ? { type: 'path', color, width, points } : null;
+  }
+  if (item.type === 'line') {
+    return { type: 'line', color, width,
+      x1: clamp(Number(item.x1) || 0, 0, 100), y1: clamp(Number(item.y1) || 0, 0, 100),
+      x2: clamp(Number(item.x2) || 0, 0, 100), y2: clamp(Number(item.y2) || 0, 0, 100) };
+  }
+  return { type: 'dot', color, width,
+    x: clamp(Number(item.x) || 0, 0, 100), y: clamp(Number(item.y) || 0, 0, 100) };
+}
+
+function loadBoard() {
   try {
     const raw = JSON.parse(localStorage.getItem(LAV_KEY) || 'null');
-    if (!Array.isArray(raw?.pieces)) return [];
+    if (!Array.isArray(raw?.pieces)) return { pieces: [], ink: [], squares: false };
     const pieces = raw.pieces.filter(piece => piece && ART.has(piece.kind) &&
       Number.isFinite(piece.x) && Number.isFinite(piece.y)).map(piece => {
       const spec = ART.get(piece.kind);
@@ -488,6 +581,7 @@ function loadPieces() {
         color: LAV_COLORS.some(color => color.id === piece.color) ? piece.color : 'orange',
         children: Array.isArray(piece.children) ? piece.children.filter(child => ART.has(child.kind)) : undefined,
         beads: piece.beads && { D: clamp(Number(piece.beads.D) || 0, 0, 10), U: clamp(Number(piece.beads.U) || 0, 0, 10) },
+        rods: Array.isArray(piece.rods) && piece.rods.length ? piece.rods.slice(0, 6).map(rod => normalizeRod(rod)) : undefined,
         line: piece.kind === 'linea' ? migrateLine(piece.line, piece.markers) : undefined,
         host: typeof piece.host === 'string' ? piece.host : undefined,
         slot: Number.isInteger(piece.slot) ? clamp(piece.slot, 0, 99) : undefined,
@@ -499,8 +593,9 @@ function loadPieces() {
     for (const piece of pieces) {
       if (piece.host && !ids.has(piece.host)) { piece.host = undefined; piece.slot = undefined; piece.pan = undefined; }
     }
-    return pieces;
-  } catch { return []; }
+    const ink = (Array.isArray(raw.ink) ? raw.ink : []).map(normalizeInkItem).filter(Boolean);
+    return { pieces, ink, squares: Boolean(raw.squares) };
+  } catch { return { pieces: [], ink: [], squares: false }; }
 }
 
 export function renderLavagna() {
@@ -512,33 +607,51 @@ export function renderLavagna() {
       aria-pressed="${index === 0}" style="--swatch:${color.value}"><span aria-hidden="true"></span></button>`).join('');
   return `<section class="lav" data-lav>
     <div class="lav-bar" role="toolbar" aria-label="Azioni della lavagna">
-      <div class="lav-bar-group">
-        <button type="button" class="av-button" data-act="clear">Nuova lavagna</button>
-        <button type="button" class="av-button" data-act="undo">Annulla</button>
+      <div class="lav-bar-row">
+        <div class="lav-bar-group">
+          <button type="button" class="av-button" data-act="clear">Nuova lavagna</button>
+          <button type="button" class="av-button" data-act="undo">Annulla</button>
+        </div>
+        <div class="lav-bar-group lav-bar-edit">
+          <button type="button" class="av-button" data-act="multi" aria-pressed="false">Più pezzi</button>
+          <button type="button" class="av-button" data-act="select-all">Tutti</button>
+          <button type="button" class="av-button" data-act="dup" disabled>Duplica</button>
+          <button type="button" class="av-button" data-act="rotate" disabled>Ruota</button>
+          <button type="button" class="av-button lav-icon-btn" data-act="smaller" disabled aria-label="Rimpicciolisci il pezzo">−</button>
+          <button type="button" class="av-button lav-icon-btn" data-act="bigger" disabled aria-label="Ingrandisci il pezzo">+</button>
+          <button type="button" class="av-button" data-act="move-line" disabled>Sposta linea</button>
+          <button type="button" class="av-button" data-act="delete" disabled>Elimina</button>
+        </div>
+        <div class="lav-bar-group lav-bar-tools">
+          <button type="button" class="av-button" data-act="compose" disabled>Componi</button>
+          <button type="button" class="av-button" data-act="split" disabled>Scomponi</button>
+          <button type="button" class="av-button" data-act="money" disabled>Cambia denaro</button>
+          <button type="button" class="av-button" data-act="pan-sx" hidden>Piatto sinistro</button>
+          <button type="button" class="av-button" data-act="pan-dx" hidden>Piatto destro</button>
+        </div>
       </div>
-      <div class="lav-bar-group lav-bar-edit">
-        <button type="button" class="av-button" data-act="dup" disabled>Duplica</button>
-        <button type="button" class="av-button" data-act="rotate" disabled>Ruota</button>
-        <button type="button" class="av-button lav-icon-btn" data-act="smaller" disabled aria-label="Rimpicciolisci il pezzo">−</button>
-        <button type="button" class="av-button lav-icon-btn" data-act="bigger" disabled aria-label="Ingrandisci il pezzo">+</button>
-        <button type="button" class="av-button" data-act="delete" disabled>Elimina</button>
-      </div>
-      <div class="lav-bar-group lav-bar-tools">
-        <button type="button" class="av-button" data-act="compose" disabled>Componi</button>
-        <button type="button" class="av-button" data-act="split" disabled>Scomponi</button>
-        <button type="button" class="av-button" data-act="money" disabled>Cambia denaro</button>
-        <button type="button" class="av-button" data-act="pan-sx" hidden>Piatto sinistro</button>
-        <button type="button" class="av-button" data-act="pan-dx" hidden>Piatto destro</button>
-      </div>
-      <div class="lav-toggles">
-        <label class="lav-toggle"><input type="checkbox" data-act="snap"> Allinea</label>
-        <label class="lav-toggle"><input type="checkbox" data-act="total" checked> Mostra totale</label>
+      <div class="lav-bar-row">
+        <div class="lav-bar-group lav-bar-draw" role="group" aria-label="Disegno sul foglio">
+          <button type="button" class="av-button" data-tool="select" aria-pressed="true">Seleziona</button>
+          <button type="button" class="av-button" data-tool="pen" aria-pressed="false">Penna</button>
+          <button type="button" class="av-button" data-tool="eraser" aria-pressed="false">Gomma</button>
+          <button type="button" class="av-button" data-tool="ruler" aria-pressed="false">Riga</button>
+          <button type="button" class="av-button" data-tool="dot" aria-pressed="false">Punto</button>
+          <button type="button" class="av-button" data-act="clear-ink">Pulisci tratti</button>
+        </div>
+        <div class="lav-toggles">
+          <label class="lav-toggle"><input type="checkbox" data-act="snap"> Allinea</label>
+          <label class="lav-toggle"><input type="checkbox" data-act="squares"> Quadretti</label>
+          <label class="lav-toggle"><input type="checkbox" data-act="total" checked> Mostra totale</label>
+        </div>
       </div>
     </div>
     <div class="lav-body">
       <div class="lav-stage">
         <div class="lav-board" data-lav-board role="group"
           aria-label="Lavagna interattiva: scegli un artefatto dalla cassetta e trascinalo qui">
+          <svg class="lav-ink" data-ink viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="lav-marquee" data-marquee hidden></div>
           <p class="lav-empty" data-lav-empty>Scegli un artefatto dalla cassetta, poi trascinalo qui.<br>
             <small>Puoi anche toccarlo per aggiungerlo al centro.</small>
             <small class="lav-only-small">La cassetta degli artefatti è qui sotto.</small></p>
@@ -569,15 +682,27 @@ export function bindLavagna(root, api = {}) {
   const live = root.querySelector('[data-lav-live]');
   const empty = root.querySelector('[data-lav-empty]');
   const menu = root.querySelector('[data-lav-menu]');
+  const inkLayer = root.querySelector('[data-ink]');
+  const marquee = root.querySelector('[data-marquee]');
+  const moveLineButton = root.querySelector('[data-act="move-line"]');
+  const multiButton = root.querySelector('[data-act="multi"]');
+  const toolButtons = [...root.querySelectorAll('[data-tool]')];
+  const squaresToggle = root.querySelector('[data-act="squares"]');
   const menuButtons = [...root.querySelectorAll('[data-act="compose"],[data-act="split"],[data-act="money"]')];
   const editButtons = [...root.querySelectorAll('[data-act="dup"],[data-act="rotate"],[data-act="smaller"],[data-act="bigger"],[data-act="delete"]')];
   const panButtons = [...root.querySelectorAll('[data-act="pan-sx"],[data-act="pan-dx"]')];
+  const loaded = loadBoard();
   const state = {
-    pieces: loadPieces(), group: 'quantita', color: 'orange', selection: [],
+    pieces: loaded.pieces, ink: loaded.ink, squares: loaded.squares,
+    group: 'quantita', color: 'orange', selection: [],
     showTotal: true, snap: false, history: [], drops: 0, lastSnap: { key: '', at: 0 },
-    linePending: null,
+    linePending: null, lineMove: false, lineFrom: null, lineSteps: 1, lineSign: 1,
+    tool: 'select', multi: false,
   };
   let drag = null;
+  let inkStroke = null;
+  let eraseSnapshot = false;
+  let marqueeBox = null;
   let moved = false;
   let hint = '';
 
@@ -591,7 +716,7 @@ export function bindLavagna(root, api = {}) {
   const unitText = unit => unit === 'euro' ? ' €' : unit === 'grammi' ? ' g' : '';
 
   function save() {
-    try { localStorage.setItem(LAV_KEY, JSON.stringify({ version: LAV_VERSION, pieces: state.pieces })); }
+    try { localStorage.setItem(LAV_KEY, JSON.stringify({ version: LAV_VERSION, pieces: state.pieces, ink: state.ink, squares: state.squares })); }
     catch { api.tell?.('La lavagna non può essere salvata: lo spazio del browser è pieno.'); }
   }
 
@@ -604,7 +729,7 @@ export function bindLavagna(root, api = {}) {
       return;
     }
     state.lastSnap = { key, at: now };
-    state.history.push(JSON.stringify(state.pieces));
+    state.history.push(JSON.stringify({ pieces: state.pieces, ink: state.ink }));
     if (state.history.length > 40) state.history.shift();
   }
 
@@ -646,7 +771,7 @@ export function bindLavagna(root, api = {}) {
     }
     board.querySelectorAll('.lav-piece').forEach(element => element.remove());
     for (const piece of state.pieces) board.insertAdjacentHTML('beforeend', pieceMarkup(piece, state.pieces));
-    empty.hidden = state.pieces.length > 0;
+    empty.hidden = state.pieces.length > 0 || state.ink.length > 0;
     for (const piece of state.pieces) {
       const host = piece.host ? find(piece.host) : null;
       if (host && (host.kind === 'frame' || host.kind === 'griglia')) {
@@ -654,8 +779,160 @@ export function bindLavagna(root, api = {}) {
         applyStyle(piece);
       } else fitInside(piece);
     }
+    board.classList.toggle('squares', state.squares);
+    if (squaresToggle) squaresToggle.checked = state.squares;
+    paintInk();
+    applyTool();
     paintTotal();
     paintSelection();
+  }
+
+  // --- segni sul foglio: penna, gomma, riga, punto --------------------------
+  function boardPoint(event) {
+    const box = board.getBoundingClientRect();
+    return {
+      x: clamp((event.clientX - box.left) / box.width * 100, 0, 100),
+      y: clamp((event.clientY - box.top) / box.height * 100, 0, 100),
+    };
+  }
+
+  function inkMarkup() {
+    return state.ink.map(item => {
+      const color = colorOf(item.color);
+      if (item.type === 'path') {
+        const points = item.points.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+        return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="${item.width}"
+          vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      if (item.type === 'line') {
+        return `<line x1="${item.x1}" y1="${item.y1}" x2="${item.x2}" y2="${item.y2}" stroke="${color}"
+          stroke-width="${item.width}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+      }
+      return `<path d="M${item.x} ${item.y} l.01 0" stroke="${color}" stroke-width="${item.width}"
+        vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;
+    }).join('');
+  }
+
+  function paintInk() {
+    if (inkLayer) inkLayer.innerHTML = inkMarkup();
+  }
+
+  function applyTool() {
+    board.classList.toggle('drawing', state.tool !== 'select');
+    board.classList.toggle('erasing', state.tool === 'eraser');
+    board.classList.toggle('multi', state.multi);
+    for (const button of toolButtons) button.setAttribute('aria-pressed', String(button.dataset.tool === state.tool));
+    if (multiButton) multiButton.setAttribute('aria-pressed', String(state.multi));
+  }
+
+  function toolHint(tool) {
+    return {
+      select: '',
+      pen: 'Penna: trascina sul foglio per disegnare. Il colore è quello scelto nella cassetta.',
+      eraser: 'Gomma: tocca o trascina sopra un tratto per toglierlo.',
+      ruler: 'Riga: trascina da un punto all’altro per una linea dritta.',
+      dot: 'Punto: tocca il foglio per segnare un punto.',
+    }[tool] || '';
+  }
+
+  function setTool(tool) {
+    state.tool = tool;
+    state.lineMove = false;
+    state.linePending = null;
+    hint = toolHint(tool);
+    applyTool();
+    paintSelection();
+    if (tool !== 'select') {
+      announce(hint);
+      sound('tap');
+    }
+  }
+
+  function distanceToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const length = dx * dx + dy * dy;
+    const t = length ? clamp(((px - x1) * dx + (py - y1) * dy) / length, 0, 1) : 0;
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function inkHit(item, point) {
+    const near = 3.2;
+    if (item.type === 'dot') return Math.hypot(point.x - item.x, point.y - item.y) <= near + item.width / 4;
+    if (item.type === 'line') return distanceToSegment(point.x, point.y, item.x1, item.y1, item.x2, item.y2) <= near + item.width / 4;
+    for (let index = 1; index < item.points.length; index++) {
+      const [x1, y1] = item.points[index - 1], [x2, y2] = item.points[index];
+      if (distanceToSegment(point.x, point.y, x1, y1, x2, y2) <= near + item.width / 4) return true;
+    }
+    return false;
+  }
+
+  function eraseAt(point) {
+    const before = state.ink.length;
+    state.ink = state.ink.filter(item => !inkHit(item, point));
+    if (state.ink.length === before) return;
+    paintInk(); save(); sound('poof');
+    announce(state.ink.length ? 'Tratto tolto.' : 'Foglio pulito: non ci sono più tratti.');
+  }
+
+  function startInk(event) {
+    event.preventDefault();
+    const point = boardPoint(event);
+    if (state.tool === 'eraser') {
+      if (!eraseSnapshot) { snapshot('ink'); eraseSnapshot = true; }
+      eraseAt(point);
+      try { board.setPointerCapture?.(event.pointerId); } catch {}
+      return;
+    }
+    snapshot('ink');
+    if (state.tool === 'pen') {
+      inkStroke = { type: 'path', color: state.color, width: 3, points: [[point.x, point.y]] };
+      state.ink.push(inkStroke);
+    } else if (state.tool === 'ruler') {
+      inkStroke = { type: 'line', color: state.color, width: 3, x1: point.x, y1: point.y, x2: point.x, y2: point.y };
+      state.ink.push(inkStroke);
+    } else if (state.tool === 'dot') {
+      state.ink.push({ type: 'dot', color: state.color, width: 5, x: point.x, y: point.y });
+      inkStroke = null;
+    }
+    paintInk();
+    try { board.setPointerCapture?.(event.pointerId); } catch {}
+    sound('tap');
+  }
+
+  function moveInk(event) {
+    const point = boardPoint(event);
+    if (state.tool === 'eraser') { eraseAt(point); return; }
+    if (!inkStroke) return;
+    if (inkStroke.type === 'path') {
+      const last = inkStroke.points.at(-1);
+      if (Math.hypot(point.x - last[0], point.y - last[1]) > .25) inkStroke.points.push([point.x, point.y]);
+    } else {
+      inkStroke.x2 = point.x;
+      inkStroke.y2 = point.y;
+    }
+    paintInk();
+  }
+
+  function endInk() {
+    if (inkStroke) {
+      if (inkStroke.type === 'path' && inkStroke.points.length < 2) {
+        state.ink = state.ink.filter(item => item !== inkStroke);
+      }
+      if (inkStroke.type === 'line' && Math.hypot(inkStroke.x2 - inkStroke.x1, inkStroke.y2 - inkStroke.y1) < .6) {
+        state.ink = state.ink.filter(item => item !== inkStroke);
+      }
+      inkStroke = null;
+    }
+    eraseSnapshot = false;
+    paintInk(); save();
+  }
+
+  function clearInk() {
+    if (!state.ink.length) { announce('Non ci sono tratti da pulire.'); return; }
+    snapshot('ink');
+    state.ink = [];
+    paintInk(); save(); sound('poof');
+    announce('Tratti cancellati. Annulla per riportarli.');
   }
 
   // Ancora un pezzo a un posto dello strumento: la posizione è calcolata dal
@@ -676,6 +953,41 @@ export function bindLavagna(root, api = {}) {
     const box = hostEl.getBoundingClientRect();
     piece.x = clamp((box.left - area.left + box.width * fx) / area.width * 100, 2, 98);
     piece.y = clamp((box.top - area.top + box.height * fy) / area.height * 100, 3, 97);
+    // Il pezzo entra nella cella: la griglia del cento ha celle piccole, la
+    // cornice da dieci celle larghe. La dimensione originale resta in `size`,
+    // così liberando il pezzo torna com'era.
+    const cell = Math.min(box.width * (1 - inset * 2) / grid.cols, box.height * (1 - inset * 2) / grid.rows);
+    piece.fit = clamp(Math.round(cell * (host.kind === 'griglia' ? 1.08 : .82)), 9, piece.size);
+  }
+
+  function slotAt(clientX, clientY, host) {
+    const element = pieceEl(host.id);
+    const grid = HOST_GRID[host.kind];
+    if (!element || !grid) return null;
+    const box = element.getBoundingClientRect();
+    if (!box.width || !box.height) return null;
+    const col = clamp(Math.floor((clientX - box.left) / box.width * grid.cols), 0, grid.cols - 1);
+    const row = clamp(Math.floor((clientY - box.top) / box.height * grid.rows), 0, grid.rows - 1);
+    return row * grid.cols + col;
+  }
+
+  function freeSlotNear(host, wanted, ignoreId) {
+    const grid = HOST_GRID[host.kind];
+    const capacity = hostCapacity(host.kind);
+    if (!grid || !capacity) return null;
+    const taken = new Set(state.pieces
+      .filter(item => item && item.id !== ignoreId && item.host === host.id && Number.isInteger(item.slot))
+      .map(item => item.slot));
+    if (!taken.has(wanted)) return wanted;
+    let best = null, bestDistance = Infinity;
+    for (let slot = 0; slot < capacity; slot++) {
+      if (taken.has(slot)) continue;
+      const dx = (slot % grid.cols) - (wanted % grid.cols);
+      const dy = Math.floor(slot / grid.cols) - Math.floor(wanted / grid.cols);
+      const distance = dx * dx + dy * dy;
+      if (distance < bestDistance) { best = slot; bestDistance = distance; }
+    }
+    return best;
   }
 
   function paintSelection() {
@@ -685,8 +997,18 @@ export function bindLavagna(root, api = {}) {
       element.setAttribute('aria-pressed', String(on));
     }
     const list = selected();
+    const one = only();
     const on = list.length > 0;
     for (const button of editButtons) button.disabled = !on;
+    if (moveLineButton) {
+      const isLine = on && list.every(piece => piece.kind === 'linea');
+      if (!isLine) state.lineMove = false;
+      moveLineButton.disabled = !isLine;
+      moveLineButton.setAttribute('aria-pressed', String(state.lineMove));
+      moveLineButton.textContent = state.lineMove ? 'Sposta: trascina' : 'Sposta linea';
+    }
+    if (multiButton) multiButton.setAttribute('aria-pressed', String(state.multi));
+    board.classList.toggle('moving-line', Boolean(one && one.kind === 'linea' && state.lineMove));
     const compose = composeOption(list);
     const split = list.length === 1 ? decomposeParts(list[0]) : null;
     const money = (list.length === 1 && isMoney(list[0].kind)) || groupMoneyOption(list);
@@ -713,15 +1035,16 @@ export function bindLavagna(root, api = {}) {
     }
     const tool = only();
     if (tool?.kind === 'abaco') {
-      const beads = tool.beads || { D: 0, U: 0 };
-      lines.push(`Abaco: ${beads.D} ${beads.D === 1 ? 'decina' : 'decine'} e ${beads.U} ${beads.U === 1 ? 'unità' : 'unità'}. Vale ${beads.D * 10 + beads.U}. Tocca una perlina per spostarla.`);
+      lines.push(`Abaco: ${abacusReading(tool)}. Vale ${abacusValue(tool)}. Tocca una perlina per spostarla; il colore di ogni asta si sceglie qui sotto.`);
     }
     if (tool?.kind === 'linea') {
       const line = lineOf(tool);
       const jumps = line.jumps.map(jump => `da ${jump.from} a ${jump.to} (${jumpLabel(jump)})`);
       lines.push(`Linea: da ${line.min} a ${line.max}, passi di ${line.step}. ` +
         (jumps.length ? `Salti: ${jumps.join(', ')}.` : 'Nessun salto: aggiungine uno dal pannello.'));
-      if (state.linePending) lines.push(`Salto in corso: partenza ${state.linePending.from}. Tocca il numero d’arrivo.`);
+      if (state.lineMove) lines.push('Linea pronta da spostare: trascinala sul foglio con il dito o il mouse.');
+      else if (state.linePending) lines.push(`Salto in corso: partenza ${state.linePending.from}. Tocca il numero d’arrivo.`);
+      else lines.push('Per un salto: 1° tocco = partenza, 2° tocco = arrivo. Oppure usa «Da» e «Passi» qui sotto.');
     }
     if (tool?.kind === 'frame' || tool?.kind === 'griglia') {
       const grid = HOST_GRID[tool.kind];
@@ -733,6 +1056,8 @@ export function bindLavagna(root, api = {}) {
       const slotText = Number.isInteger(tool.slot) ? `, posto ${tool.slot + 1}` : '';
       if (host) lines.push(`Ancorato a ${ART.get(host.kind)?.label || host.kind}${slotText}.`);
     }
+    if (state.multi) lines.push('Selezione multipla attiva: i tocchi aggiungono o tolgono pezzi; trascina sul foglio vuoto per un riquadro.');
+    if (state.tool !== 'select') lines.push(toolHint(state.tool));
     if (hint) lines.push(hint);
     readout.textContent = lines.join(' ');
     readout.hidden = !lines.length;
@@ -750,17 +1075,31 @@ export function bindLavagna(root, api = {}) {
     const group = groupMoneyOption(list);
     if (group) options.push(`<button type="button" class="av-button av-main" data-group-money="${group.value}">Raggruppa in ${esc(group.label)}</button>`);
     if (one?.kind === 'abaco') {
-      const beads = one.beads || { D: 0, U: 0 };
+      const rods = abacusRods(one);
       const command = (label, cmd, disabled = false) =>
-        `<button type="button" class="av-button lav-icon-btn" data-beadcmd="${cmd}" ${disabled ? 'disabled' : ''}>${label}</button>`;
-      options.push(`<p class="lav-menu-title">Perline dell’abaco</p>
-        <span class="lav-menu-row">${command('−', 'U:-1', beads.U === 0)}${command('+', 'U:+1', beads.U === 10)}
-        <span>unità</span>${command('−', 'D:-1', beads.D === 0)}${command('+', 'D:+1', beads.D === 10)}<span>decine</span>
-        ${command('Azzera', 'reset')}</span>`);
+        `<button type="button" class="av-button lav-icon-btn" data-beadcmd="${cmd}" ${disabled ? 'disabled' : ''} aria-label="${label === '−' ? 'Togli una perlina' : 'Aggiungi una perlina'}">${label}</button>`;
+      options.push(`<p class="lav-menu-title">Aste e perline dell’abaco</p>
+        ${rods.map((rod, index) => `<span class="lav-rod-row">
+          <b class="lav-rod-label">${esc(rod.label)}</b><span class="lav-rod-name">${esc(rod.name)}</span>
+          ${command('−', `${index}:-1`, rod.count === 0)}
+          <span class="lav-rod-count" aria-live="polite">${rod.count}</span>
+          ${command('+', `${index}:+1`, rod.count === 10)}
+          <label class="lav-rod-color">Colore<select data-rod-color="${index}">
+            ${LAV_COLORS.map(color => `<option value="${color.id}"${color.id === rod.color ? ' selected' : ''}>${color.label}</option>`).join('')}
+          </select></label>
+        </span>`).join('')}
+        <span class="lav-menu-row">
+          <button type="button" class="av-button" data-rod="add">Aggiungi asta</button>
+          <button type="button" class="av-button" data-rod="remove" ${rods.length <= 1 ? 'disabled' : ''}>Togli asta</button>
+          <button type="button" class="av-button" data-beadcmd="reset">Azzera</button>
+        </span>`);
     }
     if (one?.kind === 'linea') {
       const line = lineOf(one);
       const pending = state.linePending?.id === one.id;
+      const from = clamp(Math.round((state.lineFrom ?? line.min) / line.step) * line.step, line.min, line.max);
+      const steps = state.lineSteps || 1;
+      const sign = state.lineSign || 1;
       options.push(`<p class="lav-menu-title">Linea dei numeri</p>
         <div class="lav-line-config">
           <label class="lav-line-field">Minimo<input type="number" inputmode="numeric" min="-100" max="999" step="1" value="${line.min}" data-line-field="min"></label>
@@ -770,8 +1109,19 @@ export function bindLavagna(root, api = {}) {
         </div>
         <span class="lav-menu-row">${LAV_LINE_PRESETS.map(preset =>
           `<button type="button" class="av-button" data-line-preset="${preset.min}:${preset.max}:${preset.step}">${preset.label}</button>`).join('')}</span>
+        <p class="lav-line-note">Per un salto: <b>1° clic = partenza</b>, <b>2° clic = arrivo</b>. Oppure indica «Da» e «Passi»: sulle frecce compare + o − con il numero di passi.</p>
+        <div class="lav-line-jump">
+          <label class="lav-line-field">Da<input type="number" inputmode="numeric" min="${line.min}" max="${line.max}" step="${line.step}" value="${from}" data-line-from></label>
+          <label class="lav-line-field">Passi (×${line.step})<input type="number" inputmode="numeric" min="1" max="999" step="1" value="${steps}" data-line-steps></label>
+          <span class="lav-line-sign" role="group" aria-label="Direzione del salto">
+            <button type="button" class="av-button" data-line-sign="1" aria-pressed="${sign === 1}">+ avanti</button>
+            <button type="button" class="av-button" data-line-sign="-1" aria-pressed="${sign === -1}">− indietro</button>
+          </span>
+          <button type="button" class="av-button av-main" data-line-apply>Aggiungi salto</button>
+        </div>
         <span class="lav-menu-row">
-          <button type="button" class="av-button av-main" data-line="add">${pending ? 'Tocca la partenza…' : 'Aggiungi salto'}</button>
+          <button type="button" class="av-button ${state.lineMove ? 'av-main' : ''}" data-line="move" aria-pressed="${state.lineMove}">${state.lineMove ? 'Sposta: trascina' : 'Sposta la linea'}</button>
+          <button type="button" class="av-button" data-line="add">${pending ? 'Tocca la partenza…' : 'Salto con 2 tocchi'}</button>
           <button type="button" class="av-button" data-line="clearjumps" ${line.jumps.length ? '' : 'disabled'}>Togli i salti</button></span>
         ${line.jumps.map((jump, index) => `<span class="lav-jump-row"><span>Da ${jump.from} a ${jump.to}: <b>${jumpLabel(jump)}</b></span>
           <button type="button" class="av-button" data-line-jump="${index}" aria-label="Togli il salto da ${jump.from} a ${jump.to}">Togli</button></span>`).join('')}`);
@@ -782,11 +1132,6 @@ export function bindLavagna(root, api = {}) {
       options.push(`<p class="lav-menu-title">Posti dello strumento</p>
         <span class="lav-menu-row"><button type="button" class="av-button" data-anchor="free" ${free ? '' : 'disabled'}>Raccogli i pezzi (${hosted}/${hostCapacity(one.kind)})</button>
         <button type="button" class="av-button" data-anchor="release" ${hosted ? '' : 'disabled'}>Libera i pezzi</button></span>`);
-    }
-    if (one?.kind === 'abaco') {
-      options.push(`<p class="lav-menu-title">Carica l’abaco</p>
-        <span class="lav-menu-row"><button type="button" class="av-button" data-abacus-add="1">+1 unità</button>
-        <button type="button" class="av-button" data-abacus-add="10">+1 decina</button></span>`);
     }
     if (one?.host) {
       options.push(`<span class="lav-menu-row"><button type="button" class="av-button" data-anchor="release-one">Libera dal pannello</button></span>`);
@@ -833,7 +1178,15 @@ export function bindLavagna(root, api = {}) {
     else if (additive) state.selection = state.selection.includes(id) ? state.selection.filter(item => item !== id) : [...state.selection, id];
     else state.selection = [id];
     hint = '';
+    if (state.selection.length !== 1 || find(state.selection[0])?.kind !== 'linea') state.lineMove = false;
     paintSelection();
+  }
+
+  function selectAll() {
+    state.selection = state.pieces.map(piece => piece.id);
+    state.lineMove = false;
+    paintSelection();
+    announce(`${state.selection.length} pezzi selezionati.`);
   }
 
   function applyStyle(piece) {
@@ -870,7 +1223,7 @@ export function bindLavagna(root, api = {}) {
       id: newId(), kind,
       x: spot.x, y: spot.y,
       size: spec.size, rot: 0, ratio: spec.ratio, color: state.color,
-      beads: kind === 'abaco' ? { D: 0, U: 0 } : undefined,
+      rods: kind === 'abaco' ? defaultRods() : undefined,
       line: kind === 'linea' ? migrateLine(null, null) : undefined,
     };
     state.pieces.push(piece);
@@ -908,18 +1261,69 @@ export function bindLavagna(root, api = {}) {
     announce(list.length === 1 ? 'Pezzo eliminato.' : `${list.length} pezzi eliminati.`);
   }
 
+  function nextFreeSlot(host) {
+    const capacity = hostCapacity(host.kind);
+    const taken = new Set(state.pieces
+      .filter(piece => piece && piece.host === host.id && Number.isInteger(piece.slot))
+      .map(piece => piece.slot));
+    for (let slot = 0; slot < capacity; slot++) if (!taken.has(slot)) return slot;
+    return null;
+  }
+
+  function newHostLike(host) {
+    const spec = ART.get(host.kind);
+    const spot = freeSpot(spec);
+    return {
+      id: newId(), kind: host.kind, x: spot.x, y: spot.y,
+      size: spec.size, rot: 0, ratio: spec.ratio, color: host.color,
+    };
+  }
+
+  // Duplicare segue la struttura: dentro una cornice o una griglia le copie
+  // entrano nelle celle libere; quando non c'è più posto si apre un altro
+  // strumento uguale e le altre copie continuano lì. Fuori dalla griglia la
+  // copia è libera, come sempre.
   function duplicate() {
     const list = selected();
     if (!list.length) return;
     snapshot();
-    const copies = list.map(piece => ({ ...piece, id: newId(),
-      x: clamp(piece.x + 5, 2, 98), y: clamp(piece.y + 5, 3, 97) }));
-    state.pieces.push(...copies);
+    const copies = [];
+    const groups = new Map();
+    for (const piece of list) {
+      const host = piece.host ? find(piece.host) : null;
+      if (host && (host.kind === 'frame' || host.kind === 'griglia')) {
+        if (!groups.has(host.id)) groups.set(host.id, { host, pieces: [] });
+        groups.get(host.id).pieces.push(piece);
+      } else {
+        const copy = { ...piece, id: newId(),
+          x: clamp(piece.x + 5, 2, 98), y: clamp(piece.y + 5, 3, 97) };
+        delete copy.fit;
+        state.pieces.push(copy);
+        copies.push(copy);
+      }
+    }
+    for (const { host, pieces } of groups.values()) {
+      let target = host;
+      for (const piece of pieces) {
+        let slot = nextFreeSlot(target);
+        if (slot == null) {
+          target = newHostLike(host);
+          state.pieces.push(target);
+          slot = 0;
+        }
+        const copy = { ...piece, id: newId(), host: target.id, slot };
+        delete copy.fit;
+        state.pieces.push(copy);
+        copies.push(copy);
+      }
+    }
     state.selection = copies.map(piece => piece.id);
     paintBoard();
     for (const copy of copies) goo.pop(pieceEl(copy.id), { from: .7, peak: 1.05 });
     sound('pop'); save(); focusPiece(copies[0].id);
-    announce(copies.length === 1 ? 'Pezzo duplicato.' : `${copies.length} pezzi duplicati.`);
+    const hosts = new Set(copies.filter(copy => copy.host).map(copy => copy.host)).size;
+    announce(copies.length === 1 ? 'Pezzo duplicato.' :
+      `${copies.length} pezzi duplicati${hosts > 1 ? `, distribuiti in ${hosts} strumenti` : ''}.`);
   }
 
   function rotate() {
@@ -951,7 +1355,13 @@ export function bindLavagna(root, api = {}) {
   function undo() {
     const last = state.history.pop();
     if (!last) { announce('Non c’è nulla da annullare.'); return; }
-    state.pieces = JSON.parse(last);
+    const saved = JSON.parse(last);
+    if (Array.isArray(saved)) {
+      state.pieces = saved;
+    } else {
+      state.pieces = saved.pieces || [];
+      state.ink = saved.ink || [];
+    }
     state.selection = [];
     state.lastSnap = { key: '', at: 0 };
     paintBoard(); save();
@@ -959,9 +1369,10 @@ export function bindLavagna(root, api = {}) {
   }
 
   function clearBoard() {
-    if (!state.pieces.length) return;
+    if (!state.pieces.length && !state.ink.length) return;
     snapshot();
     state.pieces = [];
+    state.ink = [];
     state.selection = [];
     paintBoard(); save();
     announce('Lavagna svuotata. Annulla per tornare indietro.');
@@ -999,7 +1410,7 @@ export function bindLavagna(root, api = {}) {
       y: clamp(from.y + Math.floor(index / 5) * 8.5, 5, 95),
       size: (base.size && child.kind === 'gruppo' ? base.size : ART.get(child.kind).size),
       rot: 0, ratio: ART.get(child.kind).ratio, color: child.color || base.color || state.color,
-      beads: child.kind === 'abaco' ? { D: 0, U: 0 } : undefined,
+      rods: child.kind === 'abaco' ? defaultRods() : undefined,
       markers: child.kind === 'linea' ? [0, null] : undefined,
     }));
   }
@@ -1070,14 +1481,71 @@ export function bindLavagna(root, api = {}) {
       `Piatto ${pan === 'sx' ? 'sinistro' : 'destro'}: ${sides[pan]}${unitText(sides.unit || 'grammi')}.`);
   }
 
-  function setBeads(key, delta) {
+  function setBeads(index, delta) {
     const one = only();
     if (one?.kind !== 'abaco') return;
     snapshot('beads');
-    one.beads ||= { D: 0, U: 0 };
-    one.beads[key] = clamp(one.beads[key] + delta, 0, 10);
-    paintBoard(); save();
-    announce(`Abaco: ${one.beads.D} decine e ${one.beads.U} unità.`);
+    const rods = sortRods(abacusRods(one));
+    const rod = rods[index];
+    if (!rod) return;
+    rod.count = clamp(rod.count + delta, 0, 10);
+    one.rods = rods;
+    delete one.beads;
+    paintBoard(); save(); sound('clack');
+    announce(`Abaco: ${abacusReading(one)}. Vale ${abacusValue(one)}.`);
+    focusPiece(one.id);
+  }
+
+  function setRodColor(index, color) {
+    const one = only();
+    if (one?.kind !== 'abaco') return;
+    snapshot('beads');
+    const rods = sortRods(abacusRods(one));
+    if (!rods[index]) return;
+    rods[index].color = rodColor(color);
+    one.rods = rods;
+    delete one.beads;
+    paintBoard(); save(); sound('tap');
+    announce(`Colore dell’asta ${rods[index].label}: ${LAV_COLORS.find(item => item.id === rods[index].color)?.label || ''}.`);
+    focusPiece(one.id);
+  }
+
+  function addRod() {
+    const one = only();
+    if (one?.kind !== 'abaco') return;
+    const rods = sortRods(abacusRods(one));
+    if (rods.length >= 6) { announce('L’abaco ha già sei aste: è il massimo leggibile.'); return; }
+    snapshot('beads');
+    rods.unshift(nextRod(rods));
+    one.rods = sortRods(rods);
+    delete one.beads;
+    paintBoard(); save(); sound('clack');
+    announce(`Aggiunta l’asta ${one.rods[0].label}. Ora l’abaco ha ${one.rods.length} aste.`);
+    focusPiece(one.id);
+  }
+
+  function removeRod() {
+    const one = only();
+    if (one?.kind !== 'abaco') return;
+    const rods = sortRods(abacusRods(one));
+    if (rods.length <= 1) { announce('Deve restare almeno un’asta.'); return; }
+    snapshot('beads');
+    rods.shift();
+    one.rods = rods;
+    delete one.beads;
+    paintBoard(); save(); sound('poof');
+    announce(`Tolta l’asta più alta. Restano ${rods.length} aste: ${abacusReading(one)}.`);
+    focusPiece(one.id);
+  }
+
+  function resetRods() {
+    const one = only();
+    if (one?.kind !== 'abaco') return;
+    snapshot('beads');
+    one.rods = sortRods(abacusRods(one)).map(rod => ({ ...rod, count: 0 }));
+    delete one.beads;
+    paintBoard(); save(); sound('poof');
+    announce('Abaco azzerato.');
     focusPiece(one.id);
   }
 
@@ -1167,6 +1635,39 @@ export function bindLavagna(root, api = {}) {
     focusPiece(one.id);
   }
 
+  function toggleLineMove() {
+    const one = only();
+    if (one?.kind !== 'linea') return;
+    state.lineMove = !state.lineMove;
+    state.linePending = null;
+    hint = state.lineMove
+      ? 'Sposta la linea: trascinala sul foglio con il dito o il mouse.'
+      : 'Linea ferma: i tocchi sui numeri aggiungono salti.';
+    paintSelection();
+    sound('tap');
+    announce(hint);
+  }
+
+  // Il salto si può anche scrivere: «Da 7, 3 passi indietro» diventa 7 → 4.
+  function applyLineJump() {
+    const one = only();
+    if (one?.kind !== 'linea') return;
+    const line = lineOf(one);
+    const from = clamp(Math.round((Number(state.lineFrom ?? line.min) || line.min) / line.step) * line.step, line.min, line.max);
+    const steps = clamp(Math.round(Number(state.lineSteps) || 1), 1, 999);
+    const to = clamp(from + steps * line.step * state.lineSign, line.min, line.max);
+    if (to === from) { announce('Il salto esce dalla linea: scegli un altro numero di passi.'); return; }
+    snapshot('linea');
+    one.line = normalizeLine({ ...line, jumps: [...line.jumps, { from, to }] });
+    state.linePending = null;
+    hint = '';
+    paintBoard(); save();
+    goo.pop(pieceEl(one.id), { from: .94, peak: 1.04 });
+    sound('boing');
+    announce(`Salto da ${from} a ${to}: ${jumpLabel({ from, to })}.`);
+    focusPiece(one.id);
+  }
+
   // --- ancoraggio negli strumenti -------------------------------------------
   function anchorFree(host) {
     const free = state.pieces.filter(piece => !piece.host && hostAccepts(piece, host));
@@ -1194,37 +1695,34 @@ export function bindLavagna(root, api = {}) {
     for (const piece of state.pieces) {
       if (!piece.host || (host && piece.host !== host.id)) continue;
       piece.host = undefined; piece.slot = undefined; piece.pan = undefined;
+      delete piece.fit;
       freed++;
     }
     paintBoard(); save(); sound('whoosh');
     announce(freed === 1 ? 'Pezzo liberato.' : `${freed} pezzi liberati.`);
   }
 
-  function loadAbacus(value) {
-    const one = only();
-    if (one?.kind !== 'abaco') return;
-    snapshot('beads');
-    one.beads ||= { D: 0, U: 0 };
-    if (Number(value) >= 10) one.beads.D = clamp(one.beads.D + 1, 0, 10);
-    else one.beads.U = clamp(one.beads.U + 1, 0, 10);
-    paintBoard(); save(); sound('clack');
-    goo.pop(pieceEl(one.id), { from: .95, peak: 1.03 });
-    announce(`Abaco: ${one.beads.D} decine e ${one.beads.U} unità. Vale ${one.beads.D * 10 + one.beads.U}.`);
-    focusPiece(one.id);
-  }
-
+  // Un pezzo trascinato sull'abaco non resta sopra lo strumento: entra nelle
+  // aste come perline, dalla più alta alla più bassa. Il pezzo sparisce perché
+  // ora è rappresentato dall'abaco (una lettura, non un conteggio).
   function feedAbacus(host, piece) {
-    const value = pieceValue(piece);
+    let value = pieceValue(piece);
     if (pieceUnit(piece) !== 'quantita' || !value) return false;
     snapshot('drop');
-    host.beads ||= { D: 0, U: 0 };
-    host.beads.D = clamp(host.beads.D + Math.floor(value / 10), 0, 10);
-    host.beads.U = clamp(host.beads.U + value % 10, 0, 10);
+    const rods = sortRods(abacusRods(host));
+    for (const rod of rods) {
+      if (value < rod.weight) continue;
+      const add = Math.min(10 - rod.count, Math.floor(value / rod.weight));
+      rod.count += add;
+      value -= add * rod.weight;
+    }
+    host.rods = rods;
+    delete host.beads;
     state.pieces = state.pieces.filter(item => item.id !== piece.id);
     state.selection = [host.id];
     paintBoard(); save(); sound('clack');
     goo.pop(pieceEl(host.id), { from: .94, peak: 1.04 });
-    announce(`Abaco: ${host.beads.D} decine e ${host.beads.U} unità. Vale ${host.beads.D * 10 + host.beads.U}.`);
+    announce(`Abaco: ${abacusReading(host)}. Vale ${abacusValue(host)}.`);
     focusPiece(host.id);
     return true;
   }
@@ -1252,14 +1750,26 @@ export function bindLavagna(root, api = {}) {
     const bead = event.target.closest('[data-beadcmd]');
     if (bead) {
       const [key, delta] = bead.dataset.beadcmd.split(':');
-      if (key === 'reset') { const one = only(); if (one) { snapshot('beads'); one.beads = { D: 0, U: 0 }; paintBoard(); save(); } }
-      else setBeads(key, Number(delta));
+      if (key === 'reset') resetRods();
+      else setBeads(Number(key), Number(delta));
       return;
     }
+    const rod = event.target.closest('[data-rod]');
+    if (rod) { if (rod.dataset.rod === 'add') addRod(); else removeRod(); return; }
     const line = event.target.closest('[data-line]');
     if (line) {
       if (line.dataset.line === 'add') { state.linePending = null; hint = 'Tocca la linea sul numero di partenza.'; paintSelection(); announce('Aggiungi salto: tocca la partenza sulla linea.'); }
       else if (line.dataset.line === 'clearjumps') clearJumps();
+      else if (line.dataset.line === 'move') toggleLineMove();
+      return;
+    }
+    const lineApply = event.target.closest('[data-line-apply]');
+    if (lineApply) { applyLineJump(); return; }
+    const lineSign = event.target.closest('[data-line-sign]');
+    if (lineSign) {
+      state.lineSign = Number(lineSign.dataset.lineSign) === -1 ? -1 : 1;
+      paintPanel();
+      announce(state.lineSign === 1 ? 'Salto in avanti.' : 'Salto indietro.');
       return;
     }
     const preset = event.target.closest('[data-line-preset]');
@@ -1278,12 +1788,12 @@ export function bindLavagna(root, api = {}) {
       else if (anchor.dataset.anchor === 'release-one') releaseHosted();
       return;
     }
-    const abacusAdd = event.target.closest('[data-abacus-add]');
-    if (abacusAdd) { loadAbacus(Number(abacusAdd.dataset.abacusAdd)); return; }
     const pans = event.target.closest('[data-balance]');
     if (pans) { clearPans(); return; }
     const pan = event.target.closest('[data-pan]');
     if (pan) { assignPan(pan.dataset.pan); return; }
+    const tool = event.target.closest('[data-tool]');
+    if (tool) { setTool(tool.dataset.tool); return; }
     const tab = event.target.closest('.lav-tab');
     if (tab) { state.group = tab.dataset.group; paintShelf(); announce(`Categoria ${tab.textContent}.`); return; }
     const swatch = event.target.closest('.lav-color');
@@ -1314,6 +1824,15 @@ export function bindLavagna(root, api = {}) {
     else if (action === 'money') { menu.hidden = false; menu.scrollIntoView({ block: 'nearest' }); announce('Scegli il cambio nel riquadro sotto il foglio.'); }
     else if (action === 'pan-sx') assignPan('sx');
     else if (action === 'pan-dx') assignPan('dx');
+    else if (action === 'move-line') toggleLineMove();
+    else if (action === 'clear-ink') clearInk();
+    else if (action === 'select-all') selectAll();
+    else if (action === 'multi') {
+      state.multi = !state.multi;
+      if (state.multi) state.selection = [];
+      applyTool(); paintSelection(); sound('tap');
+      announce(state.multi ? 'Selezione multipla attiva: tocca i pezzi o trascina un riquadro sul foglio vuoto.' : 'Selezione singola.');
+    }
   });
   root.querySelector('[data-act="total"]').addEventListener('change', event => {
     state.showTotal = event.target.checked; paintTotal();
@@ -1323,21 +1842,37 @@ export function bindLavagna(root, api = {}) {
     board.classList.toggle('snap', state.snap);
     announce(state.snap ? 'Allineamento a cinque punti attivo.' : 'Allineamento libero.');
   });
+  root.querySelector('[data-act="squares"]')?.addEventListener('change', event => {
+    state.squares = event.target.checked;
+    board.classList.toggle('squares', state.squares);
+    save();
+    announce(state.squares ? 'Foglio a quadretti.' : 'Foglio a puntini.');
+  });
   root.addEventListener('change', event => {
     const field = event.target.closest('[data-line-field]');
     if (field) lineField(field.dataset.lineField, field.value);
+    const color = event.target.closest('[data-rod-color]');
+    if (color) setRodColor(Number(color.dataset.rodColor), color.value);
+  });
+  root.addEventListener('input', event => {
+    if (event.target.matches('[data-line-from]')) state.lineFrom = Number(event.target.value);
+    if (event.target.matches('[data-line-steps]')) state.lineSteps = Number(event.target.value);
   });
 
   // --- perline, segnalini, piatti -------------------------------------------
-  function beadAt(key, index) {
+  function beadAt(index, bead) {
     const one = only();
     if (one?.kind !== 'abaco') return;
     snapshot('beads');
-    one.beads ||= { D: 0, U: 0 };
-    one.beads[key] = one.beads[key] === index + 1 ? index : index + 1;
+    const rods = sortRods(abacusRods(one));
+    const rod = rods[index];
+    if (!rod) return;
+    rod.count = rod.count === bead + 1 ? bead : bead + 1;
+    one.rods = rods;
+    delete one.beads;
     paintBoard(); save(); sound('clack');
     goo.pop(pieceEl(one.id), { from: .97, peak: 1.02, duration: 200 });
-    announce(`Abaco: ${one.beads.D} decine e ${one.beads.U} unità. Vale ${one.beads.D * 10 + one.beads.U}.`);
+    announce(`Abaco: ${abacusReading(one)}. Vale ${abacusValue(one)}.`);
     focusPiece(one.id);
   }
 
@@ -1354,10 +1889,20 @@ export function bindLavagna(root, api = {}) {
 
   // --- trascinamento --------------------------------------------------------
   board.addEventListener('pointerdown', event => {
+    // Gli strumenti di disegno prendono il foglio: penna, gomma, riga e punto
+    // non spostano i pezzi, scrivono sopra il foglio.
+    if (state.tool !== 'select') { startInk(event); return; }
     const bead = event.target.closest('[data-bead]');
-    if (bead) { event.preventDefault(); beadAt(bead.dataset.bead.split(':')[0], Number(bead.dataset.bead.split(':')[1])); return; }
+    if (bead) {
+      event.preventDefault();
+      const [rod, index] = bead.dataset.bead.split(':').map(Number);
+      beadAt(rod, index);
+      return;
+    }
+    const element = event.target.closest('.lav-piece');
     const lineHit = event.target.closest('[data-line-hit]');
-    if (lineHit) {
+    const movingLine = state.lineMove && element && find(element.dataset.id)?.kind === 'linea';
+    if (lineHit && !movingLine) {
       event.preventDefault();
       const svg = lineHit.closest('svg');
       const piece = lineHit.closest('.lav-piece');
@@ -1378,11 +1923,15 @@ export function bindLavagna(root, api = {}) {
       }
       return;
     }
-    const element = event.target.closest('.lav-piece');
-    if (!element) return;
+    if (!element) {
+      if (state.multi) startMarquee(event);
+      else select(null);
+      return;
+    }
     event.preventDefault();
-    select(element.dataset.id, event.shiftKey);
+    select(element.dataset.id, state.multi || event.shiftKey);
     element.focus({ preventScroll: true });
+    if (state.multi) { sound('tap'); return; }
     const area = board.getBoundingClientRect();
     const box = element.getBoundingClientRect();
     const piece = find(element.dataset.id);
@@ -1400,7 +1949,48 @@ export function bindLavagna(root, api = {}) {
     moved = false;
   });
 
+  // --- riquadro di selezione multipla --------------------------------------
+  function startMarquee(event) {
+    event.preventDefault();
+    const point = boardPoint(event);
+    marqueeBox = { x0: point.x, y0: point.y, x1: point.x, y1: point.y };
+    if (marquee) marquee.hidden = false;
+    paintMarquee();
+    try { board.setPointerCapture?.(event.pointerId); } catch {}
+  }
+
+  function paintMarquee() {
+    if (!marquee || !marqueeBox) return;
+    const { x0, y0, x1, y1 } = marqueeBox;
+    marquee.style.left = `${Math.min(x0, x1)}%`;
+    marquee.style.top = `${Math.min(y0, y1)}%`;
+    marquee.style.width = `${Math.abs(x1 - x0)}%`;
+    marquee.style.height = `${Math.abs(y1 - y0)}%`;
+  }
+
+  function endMarquee() {
+    if (!marqueeBox) return;
+    const { x0, y0, x1, y1 } = marqueeBox;
+    const left = Math.min(x0, x1), right = Math.max(x0, x1);
+    const top = Math.min(y0, y1), bottom = Math.max(y0, y1);
+    const inside = state.pieces
+      .filter(piece => piece.x >= left && piece.x <= right && piece.y >= top && piece.y <= bottom)
+      .map(piece => piece.id);
+    state.selection = [...new Set([...state.selection, ...inside])];
+    marqueeBox = null;
+    if (marquee) marquee.hidden = true;
+    paintSelection();
+    announce(inside.length ? `${inside.length} pezzi aggiunti alla selezione.` : 'Nessun pezzo nel riquadro.');
+  }
+
   board.addEventListener('pointermove', event => {
+    if (state.tool !== 'select') { moveInk(event); return; }
+    if (marqueeBox) {
+      const point = boardPoint(event);
+      marqueeBox.x1 = point.x; marqueeBox.y1 = point.y;
+      paintMarquee();
+      return;
+    }
     if (!drag) return;
     const { rect, piece, hx, hy } = drag;
     let x = (event.clientX - rect.left - drag.dx) / rect.width * 100;
@@ -1423,7 +2013,10 @@ export function bindLavagna(root, api = {}) {
         if (el) { el.style.left = `${child.piece.x}%`; el.style.top = `${child.piece.y}%`; }
       }
     }
-    if (piece.host && (Math.abs(x - beforeX) > 1 || Math.abs(y - beforeY) > 1)) { piece.host = undefined; piece.slot = undefined; piece.pan = undefined; }
+    if (piece.host && (Math.abs(x - beforeX) > 1 || Math.abs(y - beforeY) > 1)) {
+      piece.host = undefined; piece.slot = undefined; piece.pan = undefined;
+      delete piece.fit;
+    }
   });
 
   const endDrag = event => {
@@ -1436,6 +2029,7 @@ export function bindLavagna(root, api = {}) {
         if (target) {
           const balance = target.balance;
           piece.host = balance.id; piece.pan = target.pan; piece.slot = undefined;
+          delete piece.fit;
           piece.x = clamp(balance.x + (target.pan === 'sx' ? -7 : 7), 6, 94);
           piece.y = clamp(balance.y + 8 + state.pieces.filter(item => item.host === balance.id && item.id !== piece.id).length * 3, 6, 94);
           save(); paintBoard(); sound('boing');
@@ -1454,7 +2048,12 @@ export function bindLavagna(root, api = {}) {
         if (host && host.kind !== 'bilancia') {
           snapshot('anchor');
           piece.host = host.id;
-          piece.slot = slotFor(piece, host, state.pieces);
+          // La cella si sceglie da dove si lascia il pezzo; se è occupata si
+          // cerca la più vicina libera, così lo spostamento resta prevedibile.
+          const wanted = slotAt(event.clientX, event.clientY, host);
+          piece.slot = wanted == null
+            ? slotFor(piece, host, state.pieces)
+            : freeSlotNear(host, wanted, piece.id);
           piece.pan = undefined;
           placeInHost(piece);
           paintBoard(); save(); sound('clack');
@@ -1464,14 +2063,23 @@ export function bindLavagna(root, api = {}) {
           return;
         }
       }
+      delete piece.fit;
       save(); paintBoard(); announce('Pezzo spostato.');
       goo.burstAt(pieceEl(piece.id), { count: 5, seed: `drop-${piece.kind}`, edge: 'right' });
       sound('whoosh');
     }
     drag = null; moved = false;
   };
-  board.addEventListener('pointerup', endDrag);
-  board.addEventListener('pointercancel', endDrag);
+  board.addEventListener('pointerup', event => {
+    if (state.tool !== 'select') { endInk(); return; }
+    if (marqueeBox) { endMarquee(); return; }
+    endDrag(event);
+  });
+  board.addEventListener('pointercancel', event => {
+    if (state.tool !== 'select') { endInk(); return; }
+    if (marqueeBox) { marqueeBox = null; if (marquee) marquee.hidden = true; return; }
+    endDrag(event);
+  });
 
   function panAt(clientX, clientY, ignoreId) {
     for (const balance of state.pieces.filter(piece => piece.kind === 'bilancia' && piece.id !== ignoreId)) {
@@ -1506,6 +2114,7 @@ export function bindLavagna(root, api = {}) {
   // Chi arriva con il tasto Tab seleziona il pezzo che riceve il fuoco: le
   // frecce funzionano subito, senza un clic.
   root.addEventListener('focusin', event => {
+    if (state.multi) return;
     const element = event.target.closest?.('.lav-piece');
     if (element && !state.selection.includes(element.dataset.id)) select(element.dataset.id);
   });

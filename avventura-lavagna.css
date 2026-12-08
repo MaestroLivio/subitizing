@@ -11,6 +11,8 @@
   padding: .45rem .55rem; border: 1px solid #8ba9a6; border-radius: .9rem; background: #24404c;
 }
 .lav-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+/* Due corsie solo su telefono: qui il contenitore è trasparente al layout. */
+.lav-bar-row { display: contents; }
 .lav-bar .av-button { min-height: 44px; padding: .3rem .65rem; font-size: .9rem; }
 .lav-icon-btn { min-width: 44px; font-size: 1.2rem; padding: .2rem; }
 .lav-toggles { display: flex; flex-wrap: wrap; gap: .3rem; margin-left: auto; }
@@ -65,7 +67,7 @@
 .lav-color[aria-pressed="true"] { border-color: #ffcd73; box-shadow: 0 0 0 2px #ffcd7344; }
 
 /* --- il foglio ------------------------------------------------------------ */
-.lav-stage { min-width: 0; display: grid; gap: .4rem; }
+.lav-stage { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
 .lav-board {
   position: relative; min-height: clamp(320px, 56dvh, 70dvh); width: 100%;
   border: 2px solid #6d8c88; border-radius: 1rem;
@@ -76,6 +78,35 @@
   overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 .lav-board:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
+
+/* Il foglio quadrettato: le stesse 22 px dei puntini, ma a righe. */
+.lav-board.squares {
+  background-image:
+    linear-gradient(to right, #b4c4bb66 1px, transparent 1px),
+    linear-gradient(to bottom, #b4c4bb66 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.lav-board.snap.squares {
+  background-image:
+    linear-gradient(to right, #b4c4bb33 1px, transparent 1px),
+    linear-gradient(to bottom, #b4c4bb33 1px, transparent 1px);
+  background-size: 5% 100%, 100% 5%;
+}
+
+/* Segni liberi: penna, riga e punti stanno sotto i pezzi ma sopra il foglio. */
+.lav-ink {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; overflow: visible;
+}
+.lav-marquee {
+  position: absolute; border: 2px dashed #0284C7; background: #0284C71f;
+  border-radius: .35rem; pointer-events: none; z-index: 4;
+}
+.lav-marquee[hidden] { display: none; }
+.lav-board.drawing { cursor: crosshair; touch-action: none; }
+.lav-board.erasing { cursor: cell; }
+.lav-board.multi .lav-piece { cursor: pointer; }
+.lav-board.multi { touch-action: none; }
 
 .lav-empty {
   position: absolute; inset: 0; display: grid; place-content: center; gap: .35rem;
@@ -143,7 +174,7 @@
 
 /* --- riquadro degli strumenti (cambio, perline, segnalini, piatti) -------- */
 .lav-menu {
-  display: grid; gap: .4rem; padding: .5rem .6rem; border: 1px solid #8ba9a6;
+  display: grid; gap: .4rem; min-width: 0; padding: .5rem .6rem; border: 1px solid #8ba9a6;
   border-radius: .9rem; background: #1f3a46;
 }
 .lav-menu[hidden] { display: none; }
@@ -153,22 +184,25 @@
 
 /* --- adattamenti --------------------------------------------------------- */
 @media (max-width: 860px) {
-  .lav-body { grid-template-columns: 1fr; }
+  .lav-body { grid-template-columns: minmax(0, 1fr); }
   .lav-palette, .lav-stage { grid-column: 1; grid-row: auto; }
   .lav-only-small { display: block; }
-  /* La barra resta su due righe: i comandi di modifica scorrono in orizzontale
-     invece di impilarsi e di mangiare mezza schermata. */
-  .lav-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; align-items: center; }
-  .lav-bar-group { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-block: 2px; scrollbar-width: thin; }
+  /* Due corsie che scorrono in orizzontale: i comandi restano raggiungibili
+     senza impilare quattro righe di pulsanti prima del foglio. */
+  .lav-bar { display: grid; gap: .3rem; }
+  .lav-bar-row {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: .45rem;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lav-bar-group { flex: none; flex-wrap: nowrap; width: auto; }
   .lav-bar-group > .av-button { flex: none; }
-  .lav-bar-edit { grid-column: 1 / -1; }
-  .lav-toggles { margin-left: 0; grid-column: 2; grid-row: 1; flex-wrap: nowrap; }
+  .lav-toggles { flex: none; margin-left: 0; flex-wrap: nowrap; }
   .lav-toggle { white-space: nowrap; }
   .lav-shelf {
     grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82px;
     max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: .3rem;
   }
-  .lav-bar-group { width: 100%; }
   .lav-board { min-height: clamp(300px, 48dvh, 60dvh); }
 }
 
@@ -197,6 +231,35 @@
 }
 .lav-jump-row b { color: #ffe4ac; }
 .lav-jump-row .av-button { min-height: 44px; padding: .2rem .5rem; font-size: .78rem; }
+
+/* --- abaco a più aste ----------------------------------------------------- */
+.lav-rod-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .35rem;
+  padding: .3rem .1rem; border-top: 1px dashed #42606a88;
+  font-size: .8rem; color: #dbead8;
+}
+.lav-rod-row:first-of-type { border-top: 0; }
+.lav-rod-label { color: #ffe4ac; font-weight: 850; min-width: 1.6rem; }
+.lav-rod-name { flex: 1 1 5rem; min-width: 0; overflow-wrap: anywhere; }
+.lav-rod-count {
+  min-width: 1.4rem; text-align: center; font-weight: 850; color: #ffe4ac;
+  font-variant-numeric: tabular-nums;
+}
+.lav-rod-color { display: grid; gap: .1rem; font-size: .68rem; font-weight: 800; color: #ffe4ac; }
+.lav-rod-color select {
+  min-height: 40px; padding: .15rem .3rem; border-radius: .5rem; border: 1px solid #8ba9a6;
+  background: #fbf6e4; color: #143144; font: inherit; font-size: .82rem; font-weight: 700;
+}
+
+/* --- salto scritto sulla linea ------------------------------------------- */
+.lav-line-note { margin: 0; font-size: .8rem; line-height: 1.35; color: #dbead8; }
+.lav-line-note b { color: #ffe4ac; }
+.lav-line-jump {
+  display: flex; flex-wrap: wrap; align-items: end; gap: .4rem;
+  padding: .35rem 0; border-top: 1px dashed #42606a88;
+}
+.lav-line-sign { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.lav-line-sign .av-button[aria-pressed="true"] { background: #ffcd73; border-color: #ffe4a8; color: #172f40; }
 
 /* I pezzi ancorati restano riconoscibili ma non perdono la presa. */
 .lav-piece.hosted { outline: 2px solid #ffcd7355; outline-offset: -2px; }

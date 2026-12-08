@@ -50,8 +50,8 @@ function announce(text) {
 
 function sparks(count) {
   const prefs = current().settings;
-  if (!prefs.particles || !count || prefs.motion === 'off' || prefs.calm || prefs.quality === 'low') return '';
-  const limit = prefs.quality === 'high' ? 12 : 7;
+  if (!prefs.particles || !count || prefs.motion === 'off' || prefs.calm) return '';
+  const limit = 12;
   return `<span class="av-sparks" aria-hidden="true">${Array.from({ length: Math.min(count, limit) }, (_, i) =>
     `<i style="--dx:${(i % 5 - 2) * 1.15}rem;--dy:${-.85 - (i % 4) * .45}rem;--delay:${i * 34}ms">${icon('spark')}</i>`).join('')}</span>`;
 }
@@ -59,12 +59,13 @@ function sparks(count) {
 function refreshPrefs() {
   const prefs = current().settings;
   document.body.dataset.avMotion = prefs.calm ? 'off' : prefs.motion;
-  document.body.dataset.avQuality = prefs.calm ? 'low' : prefs.quality === 'auto' &&
-    (navigator.hardwareConcurrency || 6) <= 4 ? 'low' : prefs.quality;
+  // La grafica è sempre alta: l'opzione non esiste più nel menu.
+  document.body.dataset.avQuality = 'high';
   document.body.classList.toggle('av-contrast', prefs.contrast);
-  document.body.classList.toggle('av-large', prefs.large);
   document.body.classList.toggle('av-lim', prefs.lim);
   document.body.classList.toggle('av-simple-font', prefs.font === 'system');
+  const scale = Math.min(160, Math.max(85, Number(prefs.textScale) || 100));
+  document.documentElement.style.fontSize = `${scale}%`;
 }
 
 function layout(body, kind = 'panel') {
@@ -1005,7 +1006,7 @@ function summary(world, level, mode) {
 }
 
 const toggles = [
-  ['calm', 'Bassa stimolazione'], ['combo', 'Serie e combo'], ['contrast', 'Contrasto elevato'], ['large', 'Testo più grande'],
+  ['calm', 'Bassa stimolazione'], ['combo', 'Serie e combo'], ['contrast', 'Contrasto elevato'],
   ['mute', 'Silenzioso'], ['soundtrack', 'Musica di sottofondo'], ['haptics', 'Vibrazione discreta'], ['lim', 'Comandi grandi'],
 ];
 const sliders = [['master', 'Volume generale'], ['music', 'Musica'], ['effects', 'Effetti'], ['voice', 'Voce (lettura)']];
@@ -1014,17 +1015,17 @@ function options() {
   const choice = (key, label, values) => `<label>${label}<select name="${key}">${values.map(([id, value]) =>
     `<option value="${id}" ${id === prefs[key] ? 'selected' : ''}>${value}</option>`).join('')}</select></label>`;
   layout(`${header('Come vuoi giocare?', 'Impostazioni')}<form class="av-settings">
-    <fieldset><legend>Vista e comandi</legend>${toggles.slice(0, 4).map(([id, label]) => toggle(id, label, prefs)).join('')}
+    <fieldset><legend>Vista e comandi</legend>${toggles.slice(0, 3).map(([id, label]) => toggle(id, label, prefs)).join('')}
+      <label class="av-range">Dimensione del testo <output data-text-scale-output>${prefs.textScale}%</output>
+        <input type="range" min="85" max="150" step="5" name="textScale" value="${prefs.textScale}"></label>
       ${difficultySelect(prefs.difficulty, 'difficulty', 'Difficoltà predefinita')}
       ${toggle('lim', 'Comandi grandi', prefs)}${toggle('particles', 'Scintille e particelle', prefs)}
       ${choice('motion', 'Animazioni', [['auto', 'Come il dispositivo'], ['off', 'Ridotte']])}
-      ${choice('quality', 'Grafica', [['auto', 'Automatica'], ['low', 'Bassa'], ['medium', 'Media'], ['high', 'Alta']])}
       ${choice('font', 'Carattere', [['rounded', 'Arrotondato'], ['system', 'Lineare']])}
     </fieldset><fieldset><legend>Suoni e vibrazione</legend>
-    ${toggles.slice(4, 7).map(([id, label]) => toggle(id, label, prefs)).join('')}
+    ${toggles.slice(3).map(([id, label]) => toggle(id, label, prefs)).join('')}
     ${sliders.map(([id, title]) => `<label>${title}<input type="range" min="0" max="100" name="${id}" value="${prefs[id]}"></label>`).join('')}
-    <p>La musica parte solo se la attivi. Video e lettura delle consegne abbassano gli effetti.</p>
-    ${choice('musicTrack', 'Colonna sonora allegra', [['world', 'Cambia con il mondo'], ['carefree', 'Carefree · ukulele'], ['life-of-riley', 'Life of Riley · allegra'], ['monkeys', 'Monkeys Spinning Monkeys · vivace']])}
+    <p>La musica di sottofondo è attiva per impostazione predefinita; qui puoi spegnerla. Video e lettura delle consegne abbassano gli effetti.</p>
     <p>Musiche di Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Normalizzazione audio e ripetizione per il gioco.</p>
     </fieldset></form>
     <section class="av-panel-box"><h2>Le 243 schede senza rete</h2><p>Scarica i dati e tutte le figure originali. Le nuove varianti numeriche sono costruite sul dispositivo.</p>
@@ -1054,6 +1055,12 @@ function options() {
     audio.world(getWorld('foresta')); audio.unlock();
     tell('Preferenza salvata.');
   };
+  host.querySelector('[name="textScale"]')?.addEventListener('input', event => {
+    const scale = Number(event.target.value) || 100;
+    document.documentElement.style.fontSize = `${scale}%`;
+    const output = host.querySelector('[data-text-scale-output]');
+    if (output) output.textContent = `${scale}%`;
+  });
   host.querySelector('[data-cmd=cards-download]').onclick=async event=>{
     const control=event.currentTarget,status=host.querySelector('.av-cards-status'),controller=new AbortController();
     control.disabled=true;const cancel=()=>controller.abort();dispose=cancel;
@@ -1178,6 +1185,7 @@ export function leaveAdventure() {
   globalThis.speechSynthesis?.cancel();
   host.className = '';
   document.body.classList.remove('av-active', 'av-contrast', 'av-large', 'av-lim', 'av-simple-font');
+  document.documentElement.style.fontSize = '';
   delete document.body.dataset.avMotion;
   delete document.body.dataset.avQuality;
   host = null;
