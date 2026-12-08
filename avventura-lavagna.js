@@ -661,11 +661,12 @@ export function renderLavagna() {
         <p class="lav-readout" data-lav-readout aria-live="polite"></p>
         <p class="lav-live sr-only" data-lav-live aria-live="polite"></p>
       </div>
-      <aside class="lav-palette" aria-label="Cassetta degli artefatti">
+      <details class="lav-palette" data-fold="palette" open aria-label="Cassetta degli artefatti">
+        <summary class="lav-palette-title">Cassetta degli artefatti</summary>
         <div class="lav-tabs" role="group" aria-label="Categorie di artefatti">${tabs}</div>
         <div class="lav-shelf" data-shelf></div>
         <div class="lav-colors" role="group" aria-label="Colore degli artefatti">${colors}</div>
-      </aside>
+      </details>
     </div>
   </section>`;
 }

@@ -31,6 +31,12 @@ let bankRequest;
 const href = (kind = '', id = '', level = '') =>
   `#/avventura${kind ? `/${kind}` : ''}${id ? `/${id}` : ''}${level ? `/${level}` : ''}`;
 const current = () => adventureStore.profile();
+// La schermata si può ridurre: resta più spazio per banco, lavagna e pista.
+// La preferenza è del dispositivo, non del profilo: vale per tutte le partite.
+const WORK_SCREENS = new Set(['play', 'laboratory', 'lavagna']);
+let compact = (() => {
+  try { return localStorage.getItem('cdd-compact') === '1'; } catch { return false; }
+})();
 const link = (label, destination, iconName = '', primary = false) =>
   `<a class="av-button ${primary ? 'av-main' : ''}" href="${destination}">${iconName ? icon(iconName) : ''}${esc(label)}</a>`;
 const button = (label, cmd, iconName = '', primary = false, extra = '') =>
@@ -71,7 +77,40 @@ function refreshPrefs() {
 function layout(body, kind = 'panel') {
   refreshPrefs();
   host.className = `av-root av-${kind}`;
-  host.innerHTML = `<nav class="av-map-return" aria-label="Ritorno agli argomenti">${link('Torna agli argomenti', href('mappa'), 'map')}</nav>${body}<p class="av-notice" role="status" ${toastText ? '' : 'hidden'}>${esc(toastText)}</p>`;
+  host.dataset.kind = kind;
+  const compactBtn = WORK_SCREENS.has(kind)
+    ? `<button type="button" class="av-button av-compact-btn" data-cmd="compact" aria-pressed="false" aria-label="Riduci lo schermo" title="Riduci lo schermo">${icon('shrink')}<span class="av-compact-hide">Riduci</span></button>` : '';
+  host.innerHTML = `<nav class="av-map-return" aria-label="Ritorno agli argomenti">
+      <a class="av-button" href="${href('mappa')}" aria-label="Torna agli argomenti">${icon('map')}<span class="av-compact-hide">Torna agli argomenti</span></a>${compactBtn}
+    </nav>${body}<p class="av-notice" role="status" ${toastText ? '' : 'hidden'}>${esc(toastText)}</p>`;
+  applyCompact();
+  host.querySelector('[data-cmd="compact"]')?.addEventListener('click', toggleCompact);
+}
+
+// Applica (o toglie) la modalità compatta. Non tocca i contenuti didattici:
+// nasconde il contorno (intestazioni, barra di avanzamento, letture lunghe) e
+// lascia il foglio o il banco a occupare lo schermo.
+function applyCompact() {
+  const on = compact && WORK_SCREENS.has(host?.dataset.kind || '');
+  host?.classList.toggle('av-compact', on);
+  const button = host?.querySelector('[data-cmd="compact"]');
+  if (button) {
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', on ? 'Espandi lo schermo' : 'Riduci lo schermo');
+    button.title = on ? 'Espandi lo schermo' : 'Riduci lo schermo';
+    button.innerHTML = `${icon(on ? 'expand' : 'shrink')}<span class="av-compact-hide">${on ? 'Espandi' : 'Riduci'}</span>`;
+  }
+  // La cassetta degli artefatti si chiude: si riapre dal suo titolo.
+  for (const fold of host?.querySelectorAll('[data-fold="palette"]') || []) fold.open = !on;
+}
+
+function toggleCompact() {
+  compact = !compact;
+  try { localStorage.setItem('cdd-compact', compact ? '1' : '0'); } catch {}
+  applyCompact();
+  announce(compact ? 'Schermo ridotto: più spazio per lavorare. Tocca di nuovo per espandere.'
+    : 'Schermo intero: tornano titoli e letture.');
+  host?.querySelector('[data-cmd="compact"]')?.focus({ preventScroll: true });
 }
 
 const sceneEntrance = () => host.classList.add('av-slide');
@@ -638,11 +677,11 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
   const state = labState(run.input, round);
   layout(`<section class="av-laboratory-arena" data-world="${round.skillWorld}">
     <header class="lab-header"><div class="av-actions">${button('Pausa', 'lab-pause', 'pause')}
-       ${button('Ascolta', 'lab-read', 'sound')}<details class="lab-help"><summary aria-label="Istruzioni">?</summary><p>${esc(round.setup)}</p>${button('Ascolta i gesti', 'lab-instructions', 'sound')}</details></div>
+       ${button('Ascolta', 'lab-read', 'sound')}<details class="lab-help"><summary aria-label="Istruzioni">?</summary><p>${esc(round.setup)}</p>${button('Ascolta i gesti', 'lab-instructions', 'sound')}</details>
+       ${button('Rivedi l’esempio', 'lab-lesson', 'video')}</div>
       <p class="av-kicker">${esc(level.title)} · ${run.index + 1}/${rounds.length} · ${esc(round.phase)}</p>
       <p class="lab-lesson-prompt">${esc(round.dialogue[0].text)}</p>
-      <h1 tabindex="-1">${esc(round.dialogue[1].text)}</h1>
-      ${button('Rivedi l’esempio', 'lab-lesson', 'video')}</header>
+      <h1 tabindex="-1">${esc(round.dialogue[1].text)}</h1></header>
     ${run.waiting ? `<section class="lab-completed">
       <h2>Progetto registrato</h2><p class="lab-equation">${esc(state.equation)}</p>
       <p>Hai costruito, controllato e raccontato la situazione.</p>
@@ -1166,7 +1205,7 @@ function adults(tab = 'profili') {
 function lavagna() {
   layout(`${header('Senza obiettivi e senza risposte giuste', 'Lavagna libera', href('mappa'), 'Argomenti')}
     <p class="av-kicker">Gli artefatti del banco su un foglio tutto tuo: trascina, duplica, ruota, ingrandisci e conta.</p>
-    ${renderLavagna()}`);
+    ${renderLavagna()}`, 'lavagna');
   dispose = bindLavagna(host.querySelector('.lav'), { tell, sound: name => audio.gesture(name) });
 }
 

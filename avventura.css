@@ -407,3 +407,59 @@ body.av-active {
 .av-space-tabs .av-button { min-height: 44px; padding: .45rem .85rem; }
 .av-story-skip { justify-content: flex-end; margin-bottom: .35rem; }
 .av-active-tap .lab-demo-list { margin: .6rem 0; text-align: left; }
+
+/* =========================================================================
+   Modalità compatta (2.1.0) — ridurre la schermata per lasciare spazio al
+   banco e alla lavagna. Il pulsante vive nella barra di ritorno, la scelta
+   resta sul dispositivo; consegne e domande non vengono mai nascoste.
+   ========================================================================= */
+.av-map-return { justify-content: space-between; gap: .35rem; }
+.av-compact-btn { margin-left: auto; min-height: 44px; }
+.av-compact-btn .av-icon { width: 1.1em; height: 1.1em; }
+.av-compact .av-map-return { padding: .18rem .3rem; }
+.av-compact .av-map-return .av-button { min-height: 38px; padding: .18rem .5rem; }
+.av-compact .av-compact-hide { display: none; }
+
+/* Banco: via la barra di avanzamento e il titolo della tappa (restano il
+   contatore in alto e la domanda), meno margini attorno alla consegna. */
+.av-play.av-compact .av-arena {
+  grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .3rem;
+  min-height: calc(100dvh - 4.6rem);
+}
+.av-play.av-compact .av-round-progress,
+.av-play.av-compact .av-round-title { display: none; }
+.av-play.av-compact .av-round-top { font-size: .78em; }
+.av-play.av-compact .av-round-heading { padding: .22rem .45rem; gap: .3rem; }
+.av-play.av-compact .av-round-heading .av-kicker { display: none; }
+.av-play.av-compact .av-round-heading h1 {
+  font-size: clamp(.95rem, 2.5vw, 1.15rem); line-height: 1.25; margin: .05rem 0;
+}
+.av-play.av-compact .av-story-goal { font-size: .82em; margin: 0; }
+.av-play.av-compact .av-model-caption { font-size: .78em; margin: 0; }
+.av-play.av-compact .av-round-bottom { gap: .2rem; }
+.av-play.av-compact .av-pause { margin: auto; }
+
+/* Banchetto di laboratorio: l'intestazione diventa una barra sola con i
+   comandi che scorrono, le righe di lettura restano ma più strette. */
+.av-laboratory.av-compact .av-laboratory { padding: .25rem .35rem; }
+.av-laboratory.av-compact .av-laboratory-arena {
+  min-height: calc(100dvh - 4.4rem); gap: .35rem;
+}
+.av-laboratory.av-compact .lab-header { gap: .2rem; }
+.av-laboratory.av-compact .lab-header .av-kicker { display: none; }
+.av-laboratory.av-compact .lab-header .av-actions {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+.av-laboratory.av-compact .lab-header .av-actions > .av-button { flex: none; }
+.av-laboratory.av-compact .lab-header h1 {
+  font-size: clamp(.95rem, 2.3vw, 1.1rem); line-height: 1.25;
+}
+.av-laboratory.av-compact .lab-lesson-prompt { font-size: .85em; max-width: none; }
+
+/* Lavagna: il titolo si stringe all'essenziale, il foglio prende l'altezza. */
+.av-lavagna.av-compact .av-heading { margin-bottom: .25rem; align-items: center; }
+.av-lavagna.av-compact .av-heading .av-kicker { display: none; }
+.av-lavagna.av-compact .av-heading h1 { font-size: 1rem; margin: 0; }
+.av-lavagna.av-compact .av-heading > .av-button { min-height: 38px; padding: .18rem .5rem; }
+.av-lavagna.av-compact > .av-kicker { display: none; }
+.av-lavagna.av-compact .lav { gap: .3rem; }

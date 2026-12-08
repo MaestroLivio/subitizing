@@ -20,6 +20,8 @@ const glyph = {
   sliders: 'M5 2v20m7-20v20m7-20v20M2 7h6m1 9h6m1-8h6',
   video: 'M2 5h14v14H2zm14 5 6-4v12l-6-4',
   sound: 'M2 9h4l5-5v16l-5-5H2zm13-1q6 4 0 8m2-12q10 8 0 16',
+  shrink: 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',
+  expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
 };
 
 export function icon(name, className = '') {

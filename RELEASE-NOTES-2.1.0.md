@@ -44,6 +44,7 @@ palette, consegne, tappe, video e durata restano gli stessi.
 - **Barra dei comandi compatta**: su telefono due corsie che scorrono, così i
   pulsanti non mangiano metà schermo prima del foglio.
 
+
 ## Collaudi
 
 - `avventura-lavagna.test.mjs` copre le aste nuove (nascita, migrazione dai

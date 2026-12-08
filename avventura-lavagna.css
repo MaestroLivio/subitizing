@@ -37,6 +37,22 @@
   display: grid; gap: .45rem; min-width: 0;
   padding: .45rem; border: 1px solid #8ba9a6; border-radius: 1rem; background: #29444f;
 }
+/* La cassetta si chiude: il foglio resta da solo e la barra si accorcia. */
+.lav-palette-title {
+  display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+  min-height: 44px; padding: .1rem .25rem; cursor: pointer; list-style: none;
+  font-weight: 850; color: #ffe4a8; border-radius: .6rem;
+}
+.lav-palette-title::-webkit-details-marker { display: none; }
+.lav-palette-title::after { content: '▾'; font-size: 1.05rem; line-height: 1; transition: transform .2s; }
+.lav-palette:not([open]) .lav-palette-title::after { transform: rotate(-90deg); }
+.lav-palette-title:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
+.lav-palette:not([open]) { padding: 0 .3rem; }
+.lav-palette:not([open]) > :not(summary) { display: none; }
+/* Con la cassetta chiusa la colonna sinistra non serve più. */
+.lav-body:has(.lav-palette:not([open])) { grid-template-columns: minmax(0, 1fr); }
+.lav-body:has(.lav-palette:not([open])) .lav-palette,
+.lav-body:has(.lav-palette:not([open])) .lav-stage { grid-column: 1; grid-row: auto; }
 .lav-tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
 .lav-tab {
   min-height: 44px; padding: .25rem .55rem; border: 1px solid #7d9996; border-radius: .7rem;
@@ -263,3 +279,11 @@
 
 /* I pezzi ancorati restano riconoscibili ma non perdono la presa. */
 .lav-piece.hosted { outline: 2px solid #ffcd7355; outline-offset: -2px; }
+
+/* --- schermo ridotto: il foglio prende tutto lo spazio libero ------------ */
+.av-lavagna.av-compact .lav-board { min-height: clamp(360px, calc(100dvh - 11rem), 88dvh); }
+.av-lavagna.av-compact .lav-bar { padding: .3rem .4rem; }
+.av-lavagna.av-compact .lav-palette { position: static; }
+@media (max-width: 860px) {
+  .av-lavagna.av-compact .lav-board { min-height: clamp(320px, calc(100dvh - 10rem), 82dvh); }
+}
