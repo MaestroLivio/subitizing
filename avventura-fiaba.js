@@ -284,6 +284,10 @@ export function ensureFiaba(profile) {
   profile.fiaba.choices ||= {};
   profile.fiaba.met ||= [];
   profile.fiaba.cursor ||= {};
+  // `autoStarted` impedisce il loop dell'avvio automatico; `skipped` ricorda
+  // un capitolo saltato, che non deve riproporsi da solo.
+  profile.fiaba.autoStarted ||= {};
+  profile.fiaba.skipped ||= {};
   return profile.fiaba;
 }
 export function fiabaMet(profile) {
@@ -322,7 +326,7 @@ export function fiabaUnlocked(profile, chapter) {
   if (chapter.id === 'prologo') return true;
   if (chapter.final) {
     const world = WORLDS.find(item => item.id === 'misure');
-    const boss = world?.levels.find(level => level.boss);
+    const boss = (world?.taps || world?.levels || []).find(level => level.kind === 'boss' || level.boss);
     return Boolean(boss && profile.steps?.[sessionKey(world, boss)]);
   }
   const world = WORLDS.find(item => item.id === chapter.world);
@@ -332,6 +336,15 @@ export function fiabaNextChapter(id) {
   const chapter = fiabaChapter(id);
   return chapter.next ? fiabaChapter(chapter.next) : null;
 }
+// Il capitolo da proporre, se c'è: non visto e non saltato. È la stessa
+// regola usata dalla mappa per l'avvio automatico e per l'invito.
+export function fiabaPrompt(profile) {
+  const chapter = firstFiabaChapter(profile);
+  const fiaba = ensureFiaba(profile);
+  if (fiaba.seen.includes(chapter.id) || fiaba.skipped[chapter.id]) return null;
+  return chapter;
+}
+
 export function firstFiabaChapter(profile) {
   const firstUnseen = FIABA.find(chapter => fiabaUnlocked(profile, chapter) && !ensureFiaba(profile).seen.includes(chapter.id));
   return firstUnseen || fiabaChapter(ensureFiaba(profile).current || 'prologo');

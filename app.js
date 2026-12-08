@@ -1125,7 +1125,9 @@ function render() {
     const m = path.match(re);
     if (m) {
       fn(...m.slice(1));
-      (main.querySelector('#journey-step-title, .av-root h1[tabindex]') || main).focus({ preventScroll: true });
+      (main.querySelector('[data-av-focus]') ||
+        main.querySelector('#journey-step-title, .av-root h1[tabindex]') || main)
+        .focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }

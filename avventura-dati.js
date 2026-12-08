@@ -1,6 +1,7 @@
 import { listPaths } from './paths.js';
 import { objects, lines } from './path-activities.js';
 import { STRATEGIES } from './avventura-strategie.js';
+import { TAPS } from './avventura-tappe.js';
 
 export const COMBOS = [
   [2, 'Doppia', 1], [3, 'Tripla', 2], [5, 'Super', 3],
@@ -164,6 +165,10 @@ export const WORLDS = [
     ],
   },
 ];
+
+// Le tappe del piano. `levels` resta per le rotte storiche e i forzieri, ma la
+// mappa e le missioni nuove usano `taps`.
+for (const world of WORLDS) world.taps = TAPS[world.id] || [];
 
 export function getWorld(id) { return WORLDS.find(world => world.id === id); }
 

@@ -391,6 +391,7 @@ export function renderLab(round, input, options = {}) {
       </div>
       ${numberLine}
       ${round.weigh && state.chest ? `<div class="lab-balance" role="img" aria-label="${outcome==='equal'?'Piatti in equilibrio':outcome==='low'?'Scende il cofanetto':'Scendono i pesetti'}">${balanceArt('Cofanetto',outcome,null,esc,'chest')}</div>` : ''}
+      ${round.complement ? `<p class="lab-collar-label">Collana da ${round.a} posti · i posti vuoti sono cornici, non perline</p>` : ''}
       <div class="lab-table">${zones.map(zone=>{
         let offset=0;
         return `<section class="lab-zone" data-drop-zone="${zone}">

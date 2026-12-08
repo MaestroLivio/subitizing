@@ -1,7 +1,7 @@
 // Problemi nuovi, con dati espliciti: nessuna deduzione della consegna dal risultato.
 // Il materiale e la situazione cambiano a ogni variante; i numeri restano ancorati
 // ad alcuni fatti da ricordare e variano per difficoltà.
-export const LAB_VERSION = 3;
+export const LAB_VERSION = 4;
 export const LAB_SKILLS = {
   foresta: ['cinquine', 'Comporre e riconoscere gruppi'],
   piazza: ['decine', 'Decine, unità e cambi'],
@@ -196,6 +196,92 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
     phase: ['Scoperta', 'Consolidamento', 'Trasferimento'][index % 3],
   };
 }
+// --- tappe ---------------------------------------------------------------
+// Un turno di tappa: stessa macchina del banco, ma numeri espliciti e una
+// domanda che nomina l'artefatto della tappa. Non deduce nulla dal risultato.
+
+function materialKeyFor(world, artifact) {
+  if (artifact === 'cubi') return { piazza: 'cubi_piazza', ponti: 'cubi_ponti', officina: 'cubi_officina' }[world] || 'cubi_piazza';
+  if (artifact === 'linea') return { ponti: 'linea_ponti', officina: 'linea_officina', mercato: 'linea_ponti' }[world] || 'linea_ponti';
+  if (artifact === 'misto' || artifact === 'lavagna' || artifact === 'arcade' || artifact === 'schede') return 'nido';
+  return MATERIALS[artifact] ? artifact : 'nido';
+}
+
+const TAP_GUIDES = { foresta: 'Olmo', piazza: 'Bit', ponti: 'Fiamma', officina: 'Nova', mercato: 'Cora', misure: 'Pico' };
+
+export function tapProblem(world, tap, spec, index = 0, tier = 'auto') {
+  world = LAB_SKILLS[world] ? world : 'foresta';
+  const native = { foresta: 'nido', piazza: 'cubi_piazza', ponti: 'pietre', officina: 'componenti', mercato: 'monete', misure: 'bilancia' }[world];
+  const artifact = tap.artifact === 'misto' ? native : tap.artifact;
+  const key = materialKeyFor(world, artifact);
+  const material = MATERIALS[key] || MATERIALS.nido;
+  const complement = tap.lesson === 'complement';
+  const weigh = Boolean(spec.weigh) || tap.lesson === 'mass-equil';
+  const line = Boolean(spec.line) || material.tool === 'linea';
+  const subtract = complement || spec.operation === '−' || ['officina', 'mercato'].includes(world) && spec.operation !== '+';
+  const a = Number(spec.a) || 0;
+  const b = Number(spec.b) || 0;
+  const operation = subtract ? '−' : '+';
+  const target = weigh ? a : subtract ? a - b : a + b;
+  const nextTen = Math.ceil(a / 10) * 10;
+  const via = !weigh && operation === '+' && (tap.lesson === 'add10' || tap.lesson === 'line10') &&
+    nextTen > a && nextTen < target ? nextTen : null;
+  const guide = TAP_GUIDES[world] || 'Milo';
+  let first, second;
+  if (complement) {
+    first = `La collana completa ha ${a} posti. ${b} sono già occupati.`;
+    second = 'Quante perline mancano per riempire i posti liberi?';
+  } else if (weigh) {
+    first = 'Il cofanetto è sigillato: non conosciamo la sua massa.';
+    second = `Quanti grammi servono per portare i due piatti in equilibrio?`;
+  } else if (world === 'mercato') {
+    const market = ['Il taccuino', 'La lanterna', 'La mappa', 'Il pranzo', 'Il libro', 'Il biglietto del battello',
+      'Il posto in carrozza', 'L’attrezzo', 'La gita al faro', 'La lanterna grande', 'La riparazione', 'Il mantello'];
+    if (operation === '+') {
+      first = `Il conto è di ${a} euro, poi aggiungo ${b} euro di merce.`;
+      second = 'Quanti euro si spendono in tutto?';
+    } else {
+      first = `${market[index % market.length]} costa ${b} euro.`;
+      second = `Pago con ${a} euro. Quanto resto devo ricevere?`;
+    }
+  } else if (line) {
+    first = `Sono al passo ${a} ${material.container}.`;
+    second = subtract ? `Torno indietro di ${b} passi. A che passo arrivo?` : `Devo percorrere ${b} passi. A che passo arrivo?`;
+  } else if (operation === '−') {
+    first = `${guide} ha ${a} ${material.many} nel ${material.container}.`;
+    second = `Ne servono ${b} per il lavoro. Quanti ${material.many} restano?`;
+  } else {
+    first = `${guide} ha disposto ${a} ${material.many} arancioni.`;
+    second = `Ne arrivano ${b} blu. Quanti ${material.many} ci sono in tutto?`;
+  }
+  const dialogue = [{ speaker: guide, text: first }, { speaker: 'Milo', text: second }];
+  const setup = setupFor(world, material, weigh, subtract, complement);
+  const hint = material.tool === 'linea'
+    ? `Guarda la linea dei numeri: parte dal passo ${a}. ${subtract ? 'Torna indietro' : 'Avanza'} solo della quantità indicata.`
+    : 'Confronta i dati della domanda con il materiale e i gruppi che hai preparato. Puoi scomporre, ricomporre e cambiare idea.';
+  const fact = `${a}${subtract ? '-' : '+'}${b}`;
+  return {
+    id: `lab-tap-${world}-${tap.id}-${index}`, kind: 'lab', labVersion: LAB_VERSION,
+    skillWorld: world, skill: LAB_SKILLS[world][0], label: LAB_SKILLS[world][1], lesson: tap.lesson,
+    a, b, operation, weigh, complement, target, via, tier,
+    prompt: dialogue.map(turn => `${turn.speaker}: «${turn.text}»`).join(' '),
+    setup, dialogue, material: material.tool,
+    anchor: ANCHORS[world].includes(fact),
+    artifact: material.tool,
+    tools: [material.tool],
+    line: material.tool === 'linea' ? { start: a, direction: subtract ? -1 : 1, via } : null,
+    hint, explain: explainFor(world, material),
+    voiceKey: `${world}-${hash(current_voice_seed(first + second))}`,
+    setupKey: `setup-${world}-${hash(current_voice_seed(setup))}`,
+    phase: ['Scoperta', 'Consolidamento', 'Trasferimento'][index % 3],
+    tapId: tap.id,
+  };
+}
+
+// `hash` è già definita sopra; questa indirezione rende esplicito che la
+// chiave vocale dipende solo dal testo, non dall'id della tappa.
+function current_voice_seed(text) { return text; }
+
 export function labMissionRounds(world, level, tier = 'auto') {
   const position = Math.max(0, world.levels?.findIndex(item => item.id === level.id) ?? 0);
   if (world.id === 'foresta') tier = 'auto';

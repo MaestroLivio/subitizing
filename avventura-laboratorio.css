@@ -259,3 +259,11 @@ body[data-av-motion=off] .av-fiaba-actors > span { transition:none; transform:no
 .av-fiaba-picks { list-style:none; margin:.4rem 0 0; padding:0; display:grid; gap:.45rem; }
 .av-fiaba-picks li { display:grid; gap:.15rem; padding:.45rem .6rem; border-left:3px solid #ffcd73; background:#ffffff0d; border-radius:.4rem; }
 .av-fiaba-picks span { color:#cfe2cf; font-size:.88rem; }
+
+/* La collana dichiara la capienza: il numero di posti è un dato del problema,
+   non un invito a contare uno per uno. */
+.lab-collar-label {
+  margin: .35rem 0 0; padding: .35rem .6rem; border-radius: .5rem;
+  background: rgba(249, 115, 22, .12); color: #173044; font-weight: 700;
+  text-align: center;
+}

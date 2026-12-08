@@ -1,6 +1,7 @@
 import { dialogueVoiceLines, TEEN_CAST, ATLAS_CAST } from './avventura-dialoghi.js';
 import { fiabaVoiceLines } from './avventura-fiaba.js';
 import { labProblem } from './avventura-curricolo.js';
+import { tapRounds } from './avventura-tappe.js';
 import { WORLDS } from './avventura-dati.js';
 
 // Evita il prestito inglese "file": nei testi didattici significa righe.
@@ -24,6 +25,19 @@ export function atlasVoiceLines() {
       lines.push({ id: round.setupKey,
         speaker: world.guide, text: round.setup, voice: TEEN_CAST[world.guide] });
     }
+  }
+  // Le 78 tappe hanno prove con numeri propri: le loro consegne e i loro turni
+  // vanno letti come quelli delle missioni d'esempio, altrimenti «Ascolta» non
+  // avrebbe la registrazione della domanda appena mostrata.
+  const tapLine = (round, guide) => {
+    if (!round || round.kind !== 'lab') return;
+    round.dialogue.forEach((turn, n) => lines.push({
+      id: `problem-${round.voiceKey}-${n}`, ...turn, voice: TEEN_CAST[turn.speaker],
+    }));
+    lines.push({ id: round.setupKey, speaker: guide, text: round.setup, voice: TEEN_CAST[guide] });
+  };
+  for (const world of WORLDS) for (const tap of world.taps || []) {
+    for (const round of tapRounds(world.id, tap, 'base')) tapLine(round, world.guide);
   }
   const common = {
     welcome: 'Ciao, sono Milo! Vuoi esplorare l’Atlante con me? Scegli una missione: possiamo decidere insieme quale strada seguire.',

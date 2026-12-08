@@ -1,13 +1,49 @@
 import { ACHIEVEMENTS, COMBOS, DEFAULT_SETTINGS, ITEMS, MASCOTS, REWARDS, WORLDS } from './avventura-dati.js';
+import { TAPS, tapOpen } from './avventura-tappe.js';
 import { LAB_VERSION } from './avventura-curricolo.js';
 
 const KEY = 'cdd-avventura-v1';
+export const TAP_VERSION = 2;
+
+// Vecchi id delle missioni (4 per mondo) verso le tappe nuove, quando esiste un
+// equivalente. Un id senza equivalente resta un passo storico e non sblocca
+// nulla: i progressi non si perdono comunque.
+const LEGACY_TAPS = {
+  foresta: { semi: 'cesto', creatura: 'fila', muschi: 'muschi', lanterna: 'albero' },
+  piazza: { barre: 'chiave', binari: 'tram', facciata: 'facciata', torre: 'grande-torre' },
+  ponti: { arcata: 'arcata', fiume: 'fiume', codice: 'sosta', sospeso: 'sospeso' },
+  officina: { motore: 'motore', rotaie: 'rotaie', 'altra-via': 'comodo', macchina: 'grande-macchina' },
+  mercato: { banco: 'banco', resto: 'resto', ricevuta: 'ricevuta', battello: 'grande-battello' },
+  misure: { sacca: 'sacca', pesetti: 'pesetti', 'misure-in-fila': 'confronta', calibra: 'grande-bilancia' },
+};
+
+export function migrateTaps(profile) {
+  if ((profile.tapVersion || 0) >= TAP_VERSION) return false;
+  const move = (source, from, to) => {
+    if (!source || !source[from] || source[to]) return;
+    source[to] = source[from];
+    delete source[from];
+  };
+  for (const [worldId, map] of Object.entries(LEGACY_TAPS)) {
+    for (const [oldId, newId] of Object.entries(map)) {
+      if (!TAPS[worldId]?.some(tap => tap.id === newId)) continue;
+      move(profile.steps, `${worldId}/${oldId}`, `${worldId}/${newId}`);
+      move(profile.sessions, `${worldId}/${oldId}`, `${worldId}/${newId}`);
+    }
+  }
+  // Le lezioni erano per lezione condivisa: ora si registrano per tappa. Le
+  // vecchie evidenze restano, la nuova chiave parte vuota.
+  profile.lessons ||= {};
+  profile.tapVersion = TAP_VERSION;
+  return true;
+}
 export const gameEvents = new EventTarget();
 const defaultProfile = (id, name) => ({
   id, name, mascot: 'milo', accessory: '', decor: [], xp: 0, coins: 0, record: 0,
   steps: {}, earned: {}, sessions: {}, skills: {}, inventory: ['milo'], chests: {},
   progress: { recovered: 0, improved: 0, reviews: 0, dates: {} }, achievements: {},
   settings: { ...DEFAULT_SETTINGS }, assignment: '', currentWorld: WORLDS[0].id,
+  tapVersion: TAP_VERSION, lessons: {},
 });
 const initial = () => ({ active: 'base', profiles: [defaultProfile('base', 'Esploratore')] });
 
@@ -19,6 +55,7 @@ export function createGameStore(storage) {
       state = saved;
       for (const profile of state.profiles) {
         profile.settings = { ...DEFAULT_SETTINGS, ...profile.settings };
+        migrateTaps(profile);
       }
     }
   } catch {}
@@ -73,16 +110,23 @@ export function createGameStore(storage) {
 }
 
 export const sessionKey = (world, level) => `${world.id}/${level.id}`;
+const caps = world => world.taps?.length ? world.taps : world.levels;
+const finalTap = world => caps(world).find(item => item.kind === 'boss' || item.boss);
+const bossesOf = world => [finalTap(world), ...(world.levels || []).filter(item => item.boss)].filter(Boolean);
+const bossDone = (profile, world) => bossesOf(world).some(item => profile.steps?.[sessionKey(world, item)]);
+
 export function worldOpen(profile, world) {
   const index = WORLDS.indexOf(world);
   return index < 1 || profile.assignment === world.id ||
-    Boolean(profile.steps?.[sessionKey(WORLDS[index - 1], WORLDS[index - 1].levels.find(level => level.boss))]);
+    bossDone(profile, WORLDS[index - 1]);
 }
 export function levelOpen(profile, world, level) {
   if (!worldOpen(profile, world)) return false;
+  if (level.kind) return tapOpen(profile, world.id, level);
   if(profile.steps[sessionKey(world,level)]||profile.sessions[sessionKey(world,level)]?.started)return true;
-  const index=world.levels.indexOf(level);
-  const prerequisites=index===0?[]:level.boss?world.levels.slice(1,-1):[world.levels[0]];
+  const levels = level.kind ? caps(world) : (world.levels.includes(level) ? world.levels : caps(world));
+  const index=levels.indexOf(level);
+  const prerequisites=index===0?[]:level.boss?levels.slice(1,-1):[levels[0]];
   return prerequisites.every(item => profile.steps[sessionKey(world, item)]);
 }
 
@@ -91,7 +135,15 @@ export const starsFor = (first, count, assisted) => first === count && !assisted
 export const comboTier = count => COMBOS.findLast(([threshold]) => count >= threshold);
 export const dateKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 export const blankRun = () => ({ index: 0, first: 0, errors: 0, hints: 0, combo: 0, best: 0,
-  itemErrors: 0, itemHints: 0, xp: 0, coins: 0, input: {}, feedback: '', waiting: false, newRecord: false, labVersion: LAB_VERSION });
+  itemErrors: 0, itemHints: 0, xp: 0, coins: 0, input: {}, feedback: '', waiting: false, newRecord: false,
+  labVersion: LAB_VERSION, tapVersion: TAP_VERSION, lessonsDone: {} });
+
+// Per la mappa: la tappa è aperta? Il tutorial fatto/saltato?
+export const tapLesson = (profile, worldId, tapId) => profile.lessons?.[`${worldId}/${tapId}`] || '';
+export function markTapLesson(profile, worldId, tapId, state = 'done') {
+  (profile.lessons ||= {})[`${worldId}/${tapId}`] = state;
+}
+export { tapOpen };
 
 export function startRun(profile, key) {
   return profile.sessions[key] ||= blankRun();
@@ -233,8 +285,7 @@ export function advanceRun(profile, key, session) {
 }
 
 export function openChest(profile, world) {
-  const boss = world.levels.find(level => level.boss);
-  if (!profile.steps[sessionKey(world, boss)] || profile.chests[world.id]) return [];
+  if (!bossDone(profile, world) || profile.chests[world.id]) return [];
   profile.chests[world.id] = true;
   profile.coins += REWARDS.chest;
   return [['ITEM_UNLOCKED', { id: world.id }], ['COIN_EARNED', REWARDS.chest], ['CHEST_OPENED', world.id]];

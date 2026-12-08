@@ -90,3 +90,132 @@ export function lessonExample(lesson) {
   const [world, variant, numbers] = lesson.example;
   return labProblem(world, variant, 'auto', 'tutorial', numbers);
 }
+
+// --- fabbrica dei tutorial per tappa --------------------------------------
+// Un tutorial non è il copione di una lezione fissa: si costruisce dalla tappa.
+// I comandi del passo «Procedimento» non sono scritti a mano, ma vengono da
+// `solutionActions` (lo stesso motore che risolve il banco), così tutorial e
+// banco non possono divergere. Il problema mostrato è un *gemello* della prova:
+// stessa struttura, numeri diversi (vedi docs §5.3).
+
+import { tapProblem } from './avventura-curricolo.js';
+import { tapSpecs } from './avventura-tappe.js';
+import { solutionActions } from './avventura-soluzione.js';
+
+const LESSON_TITLES = {
+  five: 'Righe da cinque', add: 'Unire due gruppi', complement: 'Trovare quanto manca',
+  add10: 'Fare tappa alla decina', double: 'Le doppie', ten: 'Decine e unità',
+  units: 'Le unità sciolte', place: 'Il valore delle cifre', hundred: 'Completare il cento',
+  exchange: 'Fare un cambio', line10: 'Saltare sulla linea', correction: 'Il numero comodo',
+  sub: 'Togliere i pezzi usati', subline: 'Sottrarre sulla linea', sub10: 'Tornare alla decina',
+  'money-change': 'Cambiare una banconota', 'money-rest': 'Calcolare il resto',
+  'money-sum': 'Sommare importi', 'money-line': 'Il resto sulla linea',
+  'mass-sum': 'Sommare le masse', 'mass-compose': 'Comporre una massa',
+  'mass-compare': 'Confrontare due carichi', 'mass-equil': 'Trovare la massa in equilibrio',
+  mixed: 'Ripassare i procedimenti', story: 'Il ramo della storia',
+  'tool-lavagna': 'La lavagna', 'tool-arcade': 'La pista', 'tool-allenamento': 'La scheda',
+};
+
+const ARTIFACT_WORDS = {
+  nido: ['uovo', 'uova', 'nido'], collana: ['perlina', 'perline', 'collana'],
+  frame: ['tessera', 'tessere', 'vassoio'], cristalli: ['cristallo', 'cristalli', 'cassetta'],
+  cubi: ['cubetto', 'cubetti', 'cassa'], abaco: ['gettone', 'gettoni', 'abaco'],
+  pietre: ['pietra', 'pietre', 'ponte'], componenti: ['ingranaggio', 'ingranaggi', 'cassetta'],
+  linea: ['passo', 'passi', 'linea'], monete: ['euro', 'euro', 'cassa'],
+  bilancia: ['pesetto', 'pesetti', 'bilancia'], misto: ['pezzo', 'pezzi', 'banco'],
+};
+const words = tap => ARTIFACT_WORDS[tap.artifact] || ARTIFACT_WORDS.misto;
+
+// Gemello deterministico della prima prova. Se una regola non si applica, il
+// tutorial usa la prova stessa: meglio un tutorial corretto che uno «diverso».
+export function siblingSpec(tap) {
+  const spec = tap.rounds?.[0];
+  if (!spec) return null;
+  if (spec.kind === 'compare') return { ...spec, left: spec.left + 4, right: spec.right + 4 };
+  if (spec.kind === 'weigh') return { ...spec, target: spec.target + 1 };
+  if (spec.kind === 'line') return { ...spec, from: spec.from, to: spec.to + 2 };
+  if (spec.kind !== 'sum') return spec;
+  if (tap.lesson === 'complement') return { ...spec, b: spec.b > 1 ? spec.b - 1 : spec.b + 1 };
+  if (tap.lesson === 'add10' || tap.lesson === 'line10') return { ...spec, b: spec.b > 1 ? spec.b - 1 : spec.b + 1 };
+  if (tap.lesson?.startsWith('money') && spec.operation !== '+') {
+    const pays = [10, 20, 50, 100].find(value => value > spec.a);
+    return { ...spec, a: pays ?? spec.a + 10 };
+  }
+  if (spec.operation === '−') return { ...spec, a: spec.a + 1 };
+  return { ...spec, a: spec.a + 1 };
+}
+
+export function tapExample(world, tap) {
+  const spec = siblingSpec(tap);
+  if (!spec) return null;
+  // Il gemello passa dalla stessa conversione dei turni reali: cosi una linea
+  // resta una linea e una pesata resta una pesata.
+  const converted = tapSpecs({ ...tap, rounds: [spec] })[0];
+  if (!converted || converted.kind === 'choice') return null;
+  return tapProblem(world, tap, converted, 0);
+}
+
+// Raggruppa i gesti per intenzione: prendere, spostare, scrivere il conto.
+function groupActions(actions) {
+  const take = [], shift = [], write = [];
+  for (const [cmd, value] of actions) {
+    if (cmd === 'add') take.push([cmd, value]);
+    else if (cmd === 'equation') write.push([cmd, value]);
+    else shift.push([cmd, value]);
+  }
+  return { take, shift, write };
+}
+
+function stepText(kind, example, tap, actions) {
+  const [one, many, container] = words(tap);
+  if (kind === 'take') {
+    return `Nel magazzino prendi i gruppi che servono: ${actions.map(([, value]) => String(value).split(':')[1]).join(', ')}. I gruppi si prendono interi, non a uno a uno.`;
+  }
+  if (kind === 'shift') {
+    if (example.weigh) return 'Tocca il cofanetto per appoggiarlo sul piatto, poi aggiungi i pesetti finché i due piatti sono alla stessa altezza.';
+    return `Sposta i gruppi nei ripiani «${container}», «Occupati» o «Insieme» con un tocco. Puoi sempre scomporre un gruppo e ricomporlo.`;
+  }
+  const equation = actions[0]?.[1] || '';
+  return `Scrivi il conto ${equation} e premi «Controlliamo insieme». Il conto racconta ciò che hai fatto con i ${many}.`;
+}
+
+// La lezione di una tappa. Restituisce la stessa forma usata dal vecchio
+// `laboratoryLesson`, più `demo` per le tappe che non hanno un banco.
+export function lessonFor(tap, world = tap.world) {
+  const title = LESSON_TITLES[tap.lesson] || tap.title;
+  if (tap.kind === 'active' || tap.lesson === 'story' || tap.lesson?.startsWith('tool-') ||
+      tap.rounds?.[0]?.kind === 'compare') {
+    const isStory = tap.lesson === 'story';
+    return {
+      title: isStory ? tap.title : title,
+      narration: isStory
+        ? `La storia apre la tappa: ${tap.ask}`
+        : `Questa tappa usa lo strumento «${title}». Si tocca, si prova e si controlla: sbagliare non toglie stelle.`,
+      demo: isStory
+        ? [{ text: tap.ask }, { text: 'Scegli il ramo della storia e poi affronta la prova della tappa.' }]
+        : [
+            { text: tap.goal || tap.ask },
+            { text: 'Apri lo strumento, prova i gesti e torna qui: la tappa si chiude quando hai finito.' },
+          ],
+      steps: [], skippable: true, activity: tap.activity || 'story',
+    };
+  }
+  const example = tapExample(world, tap);
+  if (!example) {
+    return { title, narration: tap.ask, demo: [{ text: tap.ask }], steps: [], skippable: true };
+  }
+  const { actions } = solutionActions(example);
+  const { take, shift, write } = groupActions(actions);
+  const steps = [];
+  if (take.length) steps.push([stepText('take', example, tap, take), ...take]);
+  if (shift.length) steps.push([stepText('shift', example, tap, shift), ...shift]);
+  if (write.length) steps.push([stepText('write', example, tap, write), ...write]);
+  const [one, many] = words(tap);
+  return {
+    title,
+    example,
+    steps,
+    narration: `Guarda il problema gemello: ${example.dialogue.map(turn => `${turn.speaker} dice «${turn.text}»`).join(' ')} Segui i gesti sul banco, poi tocca a te con i numeri della tappa.`,
+    skippable: true,
+  };
+}

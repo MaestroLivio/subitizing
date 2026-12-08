@@ -391,3 +391,13 @@ body.av-active {
   .av-story-image .av-story-hero { left: 18%; }
   .av-story-arrived .av-story-hero { left: 50%; }
 }
+
+/* «Il mio spazio»: una sola pagina, sei schede sempre visibili. Le vecchie
+   rotte (adulti, opzioni, stanza) arrivano tutte qui. */
+.av-space-tabs {
+  display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 1rem;
+  padding-bottom: .35rem; border-bottom: 1px solid rgba(23, 48, 68, .18);
+}
+.av-space-tabs .av-button { min-height: 44px; padding: .45rem .85rem; }
+.av-story-skip { justify-content: flex-end; margin-bottom: .35rem; }
+.av-active-tap .lab-demo-list { margin: .6rem 0; text-align: left; }
