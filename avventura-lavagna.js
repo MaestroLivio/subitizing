@@ -1,4 +1,4 @@
-// La lavagna libera del laboratorio (versione 2).
+// La lavagna libera del laboratorio (versione 3).
 //
 // Una superficie su cui disporre gli stessi artefatti del banco — uova,
 // perline, cubetti, monete, pesetti — senza obiettivi e senza risposte giuste.
@@ -28,9 +28,10 @@
 // restituisce il markup, come renderLab/bindLab.
 
 import { esc, moneyImage } from './path-play.js';
+import { goo } from './avventura-gesti.js';
 
 export const LAV_KEY = 'cdd-lavagna-v1';
-export const LAV_VERSION = 2;
+export const LAV_VERSION = 3;
 export const LAV_MIN_SIZE = 22;
 export const LAV_MAX_SIZE = 420;
 
@@ -120,21 +121,26 @@ function gridArt(color) {
 }
 
 function lineArt(color, piece) {
-  const a = piece?.markers?.[0], b = piece?.markers?.[1];
-  const x = n => 22 + n * 19.8;
-  const ticks = Array.from({ length: 21 }, (_, n) =>
-    `<line x1="${x(n)}" y1="52" x2="${x(n)}" y2="68" stroke="${color}" stroke-width="${n % 5 ? 1.4 : 2.6}"/>
-     ${n % 5 === 0 ? `<text x="${x(n)}" y="88" text-anchor="middle" font-size="17" font-weight="800" fill="${INK}">${n}</text>` : ''}`).join('');
-  const marker = (n, name) => `<g class="lav-marker">
-    <path d="M${x(n)} 46l-7-12h14z" fill="${color}" stroke="${INK}" stroke-width="1.2"/>
-    <text x="${x(n)}" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="${INK}">${name}</text></g>`;
-  const jump = a != null && b != null && a !== b
-    ? `<line x1="${x(a)}" y1="60" x2="${x(b)}" y2="60" stroke="${INK}" stroke-width="2.4" stroke-dasharray="4 4"/>
-       <text x="${(x(a) + x(b)) / 2}" y="18" text-anchor="middle" font-size="15" font-weight="800" fill="${INK}">${b > a ? '+' : '−'}${Math.abs(b - a)}</text>`
-    : '';
-  return `<svg viewBox="0 0 440 100" aria-hidden="true" class="lav-svg">
-    <line x1="22" y1="60" x2="${x(20)}" y2="60" stroke="${color}" stroke-width="3"/>${ticks}${jump}
-    ${a != null ? marker(a, 'A') : ''}${b != null ? marker(b, 'B') : ''}
+  const line = lineOf(piece);
+  const values = ticks(line.min, line.max, line.step);
+  const span = line.max - line.min || 1;
+  const x = value => 22 + (value - line.min) / span * 396;
+  const every = labelEvery(line.min, line.max, line.step);
+  const ticksMarkup = values.map(value => {
+    const labelled = Math.abs((value - line.min) % every) < 1e-6 || value === line.max;
+    return `<line x1="${x(value)}" y1="58" x2="${x(value)}" y2="66" stroke="${color}" stroke-width="${labelled ? 2.4 : 1.3}"/>
+      ${labelled ? `<text x="${x(value)}" y="86" text-anchor="middle" font-size="${values.length > 14 ? 10 : 13}" font-weight="800" fill="${INK}">${value}</text>` : ''}`;
+  }).join('');
+  const jumps = line.jumps.map((jump, index) => {
+    const from = x(jump.from), to = x(jump.to);
+    const lift = 20 + (index % 3) * 13;
+    const middle = (from + to) / 2;
+    return `<path d="M${from} 54 Q${middle} ${54 - lift * 2} ${to} 54" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M${to} 54l${jump.to >= jump.from ? -6 : 6} -8M${to} 54l${jump.to >= jump.from ? -10 : 10} 1" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>
+      <text x="${middle}" y="${44 - lift * 2}" text-anchor="middle" font-size="14" font-weight="800" fill="${INK}">${jumpLabel(jump)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 440 100" role="img" aria-label="${esc(lineAltText(piece))}" class="lav-svg">
+    <line x1="22" y1="62" x2="${x(line.max)}" y2="62" stroke="${color}" stroke-width="3"/>${ticksMarkup}${jumps}
     <rect class="lav-hit" data-line-hit="1" x="0" y="0" width="440" height="100" fill="transparent"/></svg>`;
 }
 
@@ -216,6 +222,104 @@ export function artifactArt(id, colorId = 'orange', piece = null) {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const unitLabel = unit => ({ quantita: '', euro: ' €', grammi: ' g', strumento: '' }[unit] || '');
+
+// --- linea dei numeri configurabile (v3) -----------------------------------
+// Funzioni pure: scala, etichette, salti, migrazione dalla v2 e ancora dei
+// pezzi dentro gli strumenti. Il collaudo le chiama senza DOM.
+export const LAV_LINE_PRESETS = [
+  { min: 0, max: 20, step: 1, label: '0–20' },
+  { min: 0, max: 50, step: 5, label: '0–50' },
+  { min: 0, max: 100, step: 5, label: '0–100' },
+  { min: 0, max: 200, step: 10, label: '0–200' },
+];
+const LINE_MIN = -100, LINE_MAX = 1000;
+
+export function ticks(min, max, step) {
+  const lo = Number.isFinite(Number(min)) ? Number(min) : 0;
+  const hi = Number.isFinite(Number(max)) ? Number(max) : 20;
+  const by = Number.isFinite(Number(step)) && Number(step) > 0 ? Number(step) : 1;
+  if (hi < lo) return [];
+  const out = [];
+  const count = Math.floor((hi - lo) / by + 1e-9);
+  for (let index = 0; index <= count; index++) out.push(+(lo + index * by).toFixed(6));
+  if (out.at(-1) !== hi) out.push(hi);
+  return out;
+}
+
+export function labelEvery(min, max, step) {
+  const values = ticks(min, max, step);
+  const by = Number(step) > 0 ? Number(step) : 1;
+  if (values.length <= 11) return by;
+  return by * Math.ceil(values.length / 10);
+}
+
+export function normalizeLine(line = {}) {
+  const min = clamp(Math.round(Number(line.min) || 0), LINE_MIN, LINE_MAX - 1);
+  const max = clamp(Math.round(Number(line.max) || 20), min + 1, LINE_MAX);
+  const step = clamp(Math.abs(Math.round(Number(line.step) || 1)) || 1, 1, Math.max(1, max - min));
+  const jumps = (Array.isArray(line.jumps) ? line.jumps : [])
+    .map(jump => ({
+      from: clamp(Number(jump?.from) || 0, min, max),
+      to: clamp(Number(jump?.to) || 0, min, max),
+    }))
+    .filter(jump => jump.from !== jump.to);
+  return { min, max, step, jumps };
+}
+
+export function migrateLine(line, markers) {
+  if (line && Number.isFinite(Number(line.min)) && Number.isFinite(Number(line.max))) return normalizeLine(line);
+  const base = { min: 0, max: 20, step: 1, jumps: [] };
+  const [a, b] = Array.isArray(markers) ? markers : [];
+  if (a != null && b != null && Number.isFinite(Number(a)) && Number.isFinite(Number(b)) && Number(a) !== Number(b)) base.jumps = [{ from: Number(a), to: Number(b) }];
+  return base;
+}
+
+export const lineOf = piece => normalizeLine(piece?.line || migrateLine(null, piece?.markers));
+
+export function jumpLabel(jump) {
+  const from = Number(jump?.from) || 0, to = Number(jump?.to) || 0;
+  const delta = to - from;
+  return delta === 0 ? '0' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`;
+}
+
+export function lineAltText(piece) {
+  const line = lineOf(piece);
+  const jumps = line.jumps.map(jump =>
+    `da ${jump.from} a ${jump.to}: ${jump.from < jump.to ? 'più' : 'meno'} ${Math.abs(jump.to - jump.from)}`);
+  return `Linea dei numeri da ${line.min} a ${line.max}, passi di ${line.step}.` +
+    (jumps.length ? ` Salti: ${jumps.join('; ')}.` : ' Nessun salto.');
+}
+
+// --- ancoraggio negli strumenti --------------------------------------------
+export const HOST_GRID = {
+  frame: { cols: 5, rows: 2 },
+  griglia: { cols: 10, rows: 10 },
+  abaco: { cols: 2, rows: 1 },
+  bilancia: { cols: 2, rows: 1 },
+};
+export const hostCapacity = kind => {
+  const grid = HOST_GRID[kind];
+  return grid ? grid.cols * grid.rows : 0;
+};
+export const hostAccepts = (piece, host) => {
+  if (!piece || !host) return false;
+  const unit = pieceUnit(piece);
+  if (!unit || unit === 'strumento') return false;
+  if (host.kind === 'bilancia') return unit === 'grammi';
+  if (host.kind === 'abaco') return unit === 'quantita';
+  if (host.kind === 'frame' || host.kind === 'griglia') return unit === 'quantita';
+  return false;
+};
+export function slotFor(piece, host, pieces = []) {
+  const capacity = hostCapacity(host?.kind);
+  if (!capacity) return null;
+  const taken = new Set(pieces
+    .filter(item => item && item.id !== piece?.id && item.host === host.id && Number.isInteger(item.slot))
+    .map(item => item.slot));
+  for (let slot = 0; slot < capacity; slot++) if (!taken.has(slot)) return slot;
+  return capacity - 1;
+}
+
 
 export const moneyValue = kind => {
   const match = /^(?:moneta|banconota)-(\d+)$/.exec(String(kind || ''));
@@ -349,10 +453,7 @@ function pieceLabel(piece, pieces) {
     const beads = piece.beads || { D: 0, U: 0 };
     return `${base}: ${beads.D} decine e ${beads.U} unità, totale ${beads.D * 10 + beads.U}. Tocca una perlina per spostarla.`;
   }
-  if (piece.kind === 'linea') {
-    const [a, b] = piece.markers || [];
-    return `${base}. ${a == null ? 'Tocca la linea per posare il segnalino A' : `Segnalino A a ${a}`}${b == null ? '' : `, B a ${b}`}.`;
-  }
+  if (piece.kind === 'linea') return `${base}. ${lineAltText(piece)}`;
   if (piece.kind === 'bilancia') {
     const sides = balanceTotals(pieces, piece.id);
     return `${base}. Sinistro ${sides.sx}${unitLabel(sides.unit || 'grammi')}, destro ${sides.dx}${unitLabel(sides.unit || 'grammi')}.`;
@@ -363,8 +464,9 @@ function pieceLabel(piece, pieces) {
 function pieceMarkup(piece, pieces) {
   const spec = ART.get(piece.kind);
   const pan = piece.pan ? ` data-pan-on="${piece.pan}"` : '';
+  const host = piece.host ? ` data-host="${esc(piece.host)}" data-slot="${Number.isInteger(piece.slot) ? piece.slot : ''}"` : '';
   const count = piece.children?.length ? `<span class="lav-badge" aria-hidden="true">${piece.children.length}</span>` : '';
-  return `<button type="button" class="lav-piece ${spec.unit === 'strumento' ? 'lav-tool' : ''}" data-id="${esc(piece.id)}"${pan} style="${pieceStyle(piece)}"
+  return `<button type="button" class="lav-piece ${spec.unit === 'strumento' ? 'lav-tool' : ''} ${piece.host ? 'hosted' : ''}" data-id="${esc(piece.id)}"${pan}${host} style="${pieceStyle(piece)}"
     aria-label="${esc(pieceLabel(piece, pieces))}">
     <span class="lav-art" style="--piece-color:${colorOf(piece.color)}">${artifactArt(piece.kind, piece.color, piece)}</span>${count}
   </button>`;
@@ -374,20 +476,30 @@ function loadPieces() {
   try {
     const raw = JSON.parse(localStorage.getItem(LAV_KEY) || 'null');
     if (!Array.isArray(raw?.pieces)) return [];
-    return raw.pieces.filter(piece => piece && ART.has(piece.kind) &&
-      Number.isFinite(piece.x) && Number.isFinite(piece.y)).map(piece => ({
-      id: String(piece.id || `p-${++uid}`), kind: piece.kind,
-      x: clamp(piece.x, 2, 98), y: clamp(piece.y, 3, 97),
-      size: clamp(Number(piece.size) || ART.get(piece.kind).size, LAV_MIN_SIZE, LAV_MAX_SIZE),
-      rot: Number(piece.rot) || 0,
-      ratio: ART.get(piece.kind).ratio,
-      color: LAV_COLORS.some(color => color.id === piece.color) ? piece.color : 'orange',
-      children: Array.isArray(piece.children) ? piece.children.filter(child => ART.has(child.kind)) : undefined,
-      beads: piece.beads && { D: clamp(Number(piece.beads.D) || 0, 0, 10), U: clamp(Number(piece.beads.U) || 0, 0, 10) },
-      markers: Array.isArray(piece.markers) ? piece.markers.map(n => clamp(Number(n) || 0, 0, 20)) : undefined,
-      host: typeof piece.host === 'string' ? piece.host : undefined,
-      pan: piece.pan === 'sx' || piece.pan === 'dx' ? piece.pan : undefined,
-    }));
+    const pieces = raw.pieces.filter(piece => piece && ART.has(piece.kind) &&
+      Number.isFinite(piece.x) && Number.isFinite(piece.y)).map(piece => {
+      const spec = ART.get(piece.kind);
+      return {
+        id: String(piece.id || `p-${++uid}`), kind: piece.kind,
+        x: clamp(piece.x, 2, 98), y: clamp(piece.y, 3, 97),
+        size: clamp(Number(piece.size) || spec.size, LAV_MIN_SIZE, LAV_MAX_SIZE),
+        rot: Number(piece.rot) || 0,
+        ratio: spec.ratio,
+        color: LAV_COLORS.some(color => color.id === piece.color) ? piece.color : 'orange',
+        children: Array.isArray(piece.children) ? piece.children.filter(child => ART.has(child.kind)) : undefined,
+        beads: piece.beads && { D: clamp(Number(piece.beads.D) || 0, 0, 10), U: clamp(Number(piece.beads.U) || 0, 0, 10) },
+        line: piece.kind === 'linea' ? migrateLine(piece.line, piece.markers) : undefined,
+        host: typeof piece.host === 'string' ? piece.host : undefined,
+        slot: Number.isInteger(piece.slot) ? clamp(piece.slot, 0, 99) : undefined,
+        pan: piece.pan === 'sx' || piece.pan === 'dx' ? piece.pan : undefined,
+      };
+    });
+    // Un pezzo ancorato a uno strumento che non c'è più torna libero.
+    const ids = new Set(pieces.map(piece => piece.id));
+    for (const piece of pieces) {
+      if (piece.host && !ids.has(piece.host)) { piece.host = undefined; piece.slot = undefined; piece.pan = undefined; }
+    }
+    return pieces;
   } catch { return []; }
 }
 
@@ -463,10 +575,13 @@ export function bindLavagna(root, api = {}) {
   const state = {
     pieces: loadPieces(), group: 'quantita', color: 'orange', selection: [],
     showTotal: true, snap: false, history: [], drops: 0, lastSnap: { key: '', at: 0 },
+    linePending: null,
   };
   let drag = null;
   let moved = false;
   let hint = '';
+
+  const sound = name => { try { api.sound?.(name); } catch {} };
 
   const announce = message => { if (live) live.textContent = message; };
   const find = id => state.pieces.find(piece => piece.id === id);
@@ -532,9 +647,35 @@ export function bindLavagna(root, api = {}) {
     board.querySelectorAll('.lav-piece').forEach(element => element.remove());
     for (const piece of state.pieces) board.insertAdjacentHTML('beforeend', pieceMarkup(piece, state.pieces));
     empty.hidden = state.pieces.length > 0;
-    for (const piece of state.pieces) fitInside(piece);
+    for (const piece of state.pieces) {
+      const host = piece.host ? find(piece.host) : null;
+      if (host && (host.kind === 'frame' || host.kind === 'griglia')) {
+        placeInHost(piece);
+        applyStyle(piece);
+      } else fitInside(piece);
+    }
     paintTotal();
     paintSelection();
+  }
+
+  // Ancora un pezzo a un posto dello strumento: la posizione è calcolata dal
+  // riquadro reale dell'ospite, il posto da `slotFor` (puro e testato).
+  function placeInHost(piece) {
+    const host = find(piece.host);
+    if (!host) { piece.host = undefined; piece.slot = undefined; return; }
+    const hostEl = board.querySelector(`.lav-piece[data-id="${CSS.escape(host.id)}"]`);
+    const area = board.getBoundingClientRect();
+    if (!hostEl || !area.width || !area.height) return;
+    const grid = HOST_GRID[host.kind] || { cols: 1, rows: 1 };
+    const capacity = grid.cols * grid.rows;
+    const slot = clamp(Number.isInteger(piece.slot) ? piece.slot : 0, 0, capacity - 1);
+    const col = slot % grid.cols, row = Math.floor(slot / grid.cols);
+    const inset = host.kind === 'griglia' ? .03 : .1;
+    const fx = inset + ((col + .5) / grid.cols) * (1 - inset * 2);
+    const fy = inset + ((row + .5) / grid.rows) * (1 - inset * 2);
+    const box = hostEl.getBoundingClientRect();
+    piece.x = clamp((box.left - area.left + box.width * fx) / area.width * 100, 2, 98);
+    piece.y = clamp((box.top - area.top + box.height * fy) / area.height * 100, 3, 97);
   }
 
   function paintSelection() {
@@ -576,12 +717,22 @@ export function bindLavagna(root, api = {}) {
       lines.push(`Abaco: ${beads.D} ${beads.D === 1 ? 'decina' : 'decine'} e ${beads.U} ${beads.U === 1 ? 'unità' : 'unità'}. Vale ${beads.D * 10 + beads.U}. Tocca una perlina per spostarla.`);
     }
     if (tool?.kind === 'linea') {
-      const [a, b] = tool.markers || [];
-      if (a == null) lines.push('Linea: tocca un numero per posare il segnalino A; con Shift + tocco posi il segnalino B.');
-      else if (b == null) lines.push(`Linea: il segnalino A è su ${a}. Shift + tocco per il segnalino B.`);
-      else lines.push(`Linea: da ${a} a ${b}, ${b >= a ? '+' : '−'}${Math.abs(b - a)}. Il segno dice se il salto va avanti o indietro.`);
+      const line = lineOf(tool);
+      const jumps = line.jumps.map(jump => `da ${jump.from} a ${jump.to} (${jumpLabel(jump)})`);
+      lines.push(`Linea: da ${line.min} a ${line.max}, passi di ${line.step}. ` +
+        (jumps.length ? `Salti: ${jumps.join(', ')}.` : 'Nessun salto: aggiungine uno dal pannello.'));
+      if (state.linePending) lines.push(`Salto in corso: partenza ${state.linePending.from}. Tocca il numero d’arrivo.`);
     }
-    if (tool?.kind === 'frame') lines.push('Cornice da dieci: dieci posti, due righe da cinque. Ogni posto è una cornice, non un conteggio.');
+    if (tool?.kind === 'frame' || tool?.kind === 'griglia') {
+      const grid = HOST_GRID[tool.kind];
+      const hosted = state.pieces.filter(piece => piece.host === tool.id).length;
+      lines.push(`${tool.kind === 'frame' ? 'Cornice da dieci' : 'Griglia del cento'}: ${grid.cols} × ${grid.rows} posti, ${hosted} occupati. ${tool.kind === 'frame' ? 'Ogni posto è una cornice, non un conteggio.' : ''}`);
+    }
+    if (tool?.host) {
+      const host = find(tool.host);
+      const slotText = Number.isInteger(tool.slot) ? `, posto ${tool.slot + 1}` : '';
+      if (host) lines.push(`Ancorato a ${ART.get(host.kind)?.label || host.kind}${slotText}.`);
+    }
     if (hint) lines.push(hint);
     readout.textContent = lines.join(' ');
     readout.hidden = !lines.length;
@@ -608,10 +759,37 @@ export function bindLavagna(root, api = {}) {
         ${command('Azzera', 'reset')}</span>`);
     }
     if (one?.kind === 'linea') {
-      options.push(`<p class="lav-menu-title">Segnalini della linea</p>
+      const line = lineOf(one);
+      const pending = state.linePending?.id === one.id;
+      options.push(`<p class="lav-menu-title">Linea dei numeri</p>
+        <div class="lav-line-config">
+          <label class="lav-line-field">Minimo<input type="number" inputmode="numeric" min="-100" max="999" step="1" value="${line.min}" data-line-field="min"></label>
+          <label class="lav-line-field">Massimo<input type="number" inputmode="numeric" min="-99" max="1000" step="1" value="${line.max}" data-line-field="max"></label>
+          <label class="lav-line-field">Passo<select data-line-field="step">${[1, 2, 5, 10].map(value =>
+            `<option value="${value}"${value === line.step ? ' selected' : ''}>${value}</option>`).join('')}</select></label>
+        </div>
+        <span class="lav-menu-row">${LAV_LINE_PRESETS.map(preset =>
+          `<button type="button" class="av-button" data-line-preset="${preset.min}:${preset.max}:${preset.step}">${preset.label}</button>`).join('')}</span>
         <span class="lav-menu-row">
-        ${[0, 5, 10, 15, 20].map(n => `<button type="button" class="av-button" data-linecmd="A:${n}">A=${n}</button>`).join('')}
-        <button type="button" class="av-button" data-linecmd="clear">Azzera</button></span>`);
+          <button type="button" class="av-button av-main" data-line="add">${pending ? 'Tocca la partenza…' : 'Aggiungi salto'}</button>
+          <button type="button" class="av-button" data-line="clearjumps" ${line.jumps.length ? '' : 'disabled'}>Togli i salti</button></span>
+        ${line.jumps.map((jump, index) => `<span class="lav-jump-row"><span>Da ${jump.from} a ${jump.to}: <b>${jumpLabel(jump)}</b></span>
+          <button type="button" class="av-button" data-line-jump="${index}" aria-label="Togli il salto da ${jump.from} a ${jump.to}">Togli</button></span>`).join('')}`);
+    }
+    if (one && (one.kind === 'frame' || one.kind === 'griglia')) {
+      const hosted = state.pieces.filter(piece => piece.host === one.id).length;
+      const free = state.pieces.filter(piece => !piece.host && hostAccepts(piece, one)).length;
+      options.push(`<p class="lav-menu-title">Posti dello strumento</p>
+        <span class="lav-menu-row"><button type="button" class="av-button" data-anchor="free" ${free ? '' : 'disabled'}>Raccogli i pezzi (${hosted}/${hostCapacity(one.kind)})</button>
+        <button type="button" class="av-button" data-anchor="release" ${hosted ? '' : 'disabled'}>Libera i pezzi</button></span>`);
+    }
+    if (one?.kind === 'abaco') {
+      options.push(`<p class="lav-menu-title">Carica l’abaco</p>
+        <span class="lav-menu-row"><button type="button" class="av-button" data-abacus-add="1">+1 unità</button>
+        <button type="button" class="av-button" data-abacus-add="10">+1 decina</button></span>`);
+    }
+    if (one?.host) {
+      options.push(`<span class="lav-menu-row"><button type="button" class="av-button" data-anchor="release-one">Libera dal pannello</button></span>`);
     }
     if (one?.kind === 'bilancia') {
       options.push(`<p class="lav-menu-title">Piatti della bilancia</p>
@@ -693,12 +871,15 @@ export function bindLavagna(root, api = {}) {
       x: spot.x, y: spot.y,
       size: spec.size, rot: 0, ratio: spec.ratio, color: state.color,
       beads: kind === 'abaco' ? { D: 0, U: 0 } : undefined,
-      markers: kind === 'linea' ? [0, null] : undefined,
+      line: kind === 'linea' ? migrateLine(null, null) : undefined,
     };
     state.pieces.push(piece);
-    paintBoard();
     state.selection = [piece.id];
-    paintSelection();
+    paintBoard();
+    const element = pieceEl(piece.id);
+    goo.pop(element, { from: .62, peak: 1.08 });
+    goo.burstAt(element, { count: 6, seed: `add-${kind}`, edge: 'left' });
+    sound('pop');
     save(); focusPiece(piece.id);
     const rect = board.getBoundingClientRect();
     if (rect.top < 0 || rect.bottom > window.innerHeight) {
@@ -712,6 +893,13 @@ export function bindLavagna(root, api = {}) {
     const list = selected();
     if (!list.length) return;
     snapshot();
+    for (const piece of list) {
+      const element = pieceEl(piece.id);
+      const box = element?.getBoundingClientRect();
+      if (box) goo.burstAtPoint(box.left + box.width / 2, box.top + box.height / 2,
+        { count: 8, seed: `remove-${piece.kind}`, color: '#f4badc' });
+    }
+    sound('poof');
     const gone = new Set(list.map(piece => piece.id));
     for (const piece of state.pieces) if (piece.host && gone.has(piece.host)) { piece.host = undefined; piece.pan = undefined; }
     state.pieces = state.pieces.filter(item => !gone.has(item.id));
@@ -727,9 +915,10 @@ export function bindLavagna(root, api = {}) {
     const copies = list.map(piece => ({ ...piece, id: newId(),
       x: clamp(piece.x + 5, 2, 98), y: clamp(piece.y + 5, 3, 97) }));
     state.pieces.push(...copies);
-    paintBoard();
     state.selection = copies.map(piece => piece.id);
-    paintSelection(); save(); focusPiece(copies[0].id);
+    paintBoard();
+    for (const copy of copies) goo.pop(pieceEl(copy.id), { from: .7, peak: 1.05 });
+    sound('pop'); save(); focusPiece(copies[0].id);
     announce(copies.length === 1 ? 'Pezzo duplicato.' : `${copies.length} pezzi duplicati.`);
   }
 
@@ -738,7 +927,11 @@ export function bindLavagna(root, api = {}) {
     if (!list.length) return;
     snapshot('rotate');
     for (const piece of list) piece.rot = (piece.rot + 15) % 360;
-    for (const piece of list) applyStyle(piece);
+    for (const piece of list) {
+      const element = applyStyle(piece);
+      goo.springTilt(element, 3);
+    }
+    sound('tap');
     save();
     announce(`Ruotato di ${list[0].rot} gradi.`);
   }
@@ -749,6 +942,8 @@ export function bindLavagna(root, api = {}) {
     snapshot('scale');
     for (const piece of list) piece.size = clamp(Math.round(piece.size * factor), LAV_MIN_SIZE, LAV_MAX_SIZE);
     for (const piece of list) { applyStyle(piece); fitInside(piece); }
+    for (const piece of list) goo.pop(pieceEl(piece.id), { from: .94, peak: 1.04, duration: 220 });
+    sound('tap');
     save();
     announce(`Dimensione ${list[0].size} pixel.`);
   }
@@ -788,7 +983,12 @@ export function bindLavagna(root, api = {}) {
     const gone = new Set(list.map(item => item.id));
     state.pieces = state.pieces.filter(item => !gone.has(item.id)).concat(piece);
     state.selection = [piece.id];
-    paintBoard(); save(); focusPiece(piece.id);
+    paintBoard();
+    const element = pieceEl(piece.id);
+    goo.pop(element, { from: .6, peak: 1.1 });
+    goo.burstAt(element, { count: 10, seed: `compose-${option.value}`, color: '#c9eea9' });
+    sound('squish');
+    save(); focusPiece(piece.id);
     announce(`Gruppo di ${option.value}${unitText(option.unit)}: ${children.length} pezzi in cornici da cinque.`);
   }
 
@@ -812,7 +1012,10 @@ export function bindLavagna(root, api = {}) {
     const pieces = spread(parts, one, one);
     state.pieces = state.pieces.filter(piece => piece.id !== one.id).concat(pieces);
     state.selection = pieces.map(piece => piece.id);
-    paintBoard(); save(); focusPiece(pieces[0].id);
+    paintBoard();
+    for (const piece of pieces) goo.pop(pieceEl(piece.id), { from: .55, peak: 1.06 });
+    sound('splat');
+    save(); focusPiece(pieces[0].id);
     announce(`Scomposto in ${parts.length} pezzi.`);
   }
 
@@ -823,7 +1026,10 @@ export function bindLavagna(root, api = {}) {
     const pieces = spread(parts.map(value => ({ kind: moneyKind(value), color: one.color })), one, one);
     state.pieces = state.pieces.filter(piece => piece.id !== one.id).concat(pieces);
     state.selection = pieces.map(piece => piece.id);
-    paintBoard(); save(); focusPiece(pieces[0].id);
+    paintBoard();
+    for (const piece of pieces) goo.pop(pieceEl(piece.id), { from: .6, peak: 1.07 });
+    sound('coin');
+    save(); focusPiece(pieces[0].id);
     announce(`Cambiato in ${labelParts(parts)}: il valore non cambia.`);
   }
 
@@ -838,7 +1044,11 @@ export function bindLavagna(root, api = {}) {
     const gone = new Set(list.map(item => item.id));
     state.pieces = state.pieces.filter(item => !gone.has(item.id)).concat(piece);
     state.selection = [piece.id];
-    paintBoard(); save(); focusPiece(piece.id);
+    paintBoard();
+    goo.pop(pieceEl(piece.id), { from: .6, peak: 1.1 });
+    goo.burstAt(pieceEl(piece.id), { count: 10, seed: `group-${value}`, color: '#ffcd73' });
+    sound('squish');
+    save(); focusPiece(piece.id);
     announce(`Raggruppato in ${option.label}: il valore non cambia.`);
   }
 
@@ -871,21 +1081,152 @@ export function bindLavagna(root, api = {}) {
     focusPiece(one.id);
   }
 
-  function setMarker(value) {
+  // --- linea dei numeri: configurazione e salti -----------------------------
+  function lineField(field, value) {
     const one = only();
     if (one?.kind !== 'linea') return;
     snapshot('linea');
-    const markers = one.markers || [null, null];
-    if (value === 'clear') { one.markers = [null, null]; }
-    else if (value === 'B') { markers[1] = null; one.markers = markers; }
-    else {
-      const n = clamp(Number(value) || 0, 0, 20);
-      one.markers = markers[0] == null || markers[1] != null ? [n, null] : [markers[0], n];
-    }
-    paintBoard(); save();
-    const [a, b] = one.markers;
-    announce(a == null ? 'Segnalini azzerati.' : b == null ? `Segnalino A su ${a}.` : `Da ${a} a ${b}.`);
+    one.line = normalizeLine({ ...lineOf(one), [field]: Number(value) });
+    state.linePending = null;
+    hint = '';
+    paintBoard(); save(); sound('tap');
+    announce(`Linea da ${one.line.min} a ${one.line.max}, passi di ${one.line.step}.`);
     focusPiece(one.id);
+  }
+
+  function linePreset(min, max, step) {
+    const one = only();
+    if (one?.kind !== 'linea') return;
+    snapshot('linea');
+    one.line = normalizeLine({ min, max, step, jumps: [] });
+    state.linePending = null;
+    hint = '';
+    paintBoard(); save(); sound('pop');
+    announce(`Linea da ${min} a ${max}, passi di ${step}.`);
+    focusPiece(one.id);
+  }
+
+  function lineTap(value) {
+    const one = only();
+    if (one?.kind !== 'linea') return;
+    const line = lineOf(one);
+    if (state.linePending?.id !== one.id) {
+      state.linePending = { id: one.id, from: value };
+      hint = `Partenza ${value}. Tocca il numero d’arrivo.`;
+      paintSelection();
+      announce(`Partenza ${value}. Tocca l’arrivo del salto.`);
+      return;
+    }
+    const from = state.linePending.from;
+    if (from == null) {
+      state.linePending.from = value;
+      hint = `Partenza ${value}. Tocca il numero d’arrivo.`;
+      paintSelection();
+      announce(hint);
+      return;
+    }
+    if (from === value) {
+      state.linePending = null;
+      hint = 'Partenza e arrivo coincidono: salto annullato.';
+      paintSelection();
+      announce(hint);
+      return;
+    }
+    snapshot('linea');
+    one.line = normalizeLine({ ...line, jumps: [...line.jumps, { from, to: value }] });
+    state.linePending = null;
+    hint = '';
+    paintBoard(); save();
+    goo.pop(pieceEl(one.id), { from: .94, peak: 1.04 });
+    goo.burstAt(pieceEl(one.id), { count: 8, seed: `jump-${from}-${value}`, color: '#9fd8f5' });
+    sound('boing');
+    announce(`Salto da ${from} a ${value}: ${jumpLabel({ from, to: value })}.`);
+    focusPiece(one.id);
+  }
+
+  function removeJump(index) {
+    const one = only();
+    if (one?.kind !== 'linea') return;
+    const line = lineOf(one);
+    if (!line.jumps[index]) return;
+    snapshot('linea');
+    one.line = normalizeLine({ ...line, jumps: line.jumps.filter((_, at) => at !== index) });
+    paintBoard(); save(); sound('poof');
+    announce('Salto tolto.');
+    focusPiece(one.id);
+  }
+
+  function clearJumps() {
+    const one = only();
+    if (one?.kind !== 'linea') return;
+    snapshot('linea');
+    one.line = normalizeLine({ ...lineOf(one), jumps: [] });
+    state.linePending = null;
+    paintBoard(); save(); sound('poof');
+    announce('Salti tolti.');
+    focusPiece(one.id);
+  }
+
+  // --- ancoraggio negli strumenti -------------------------------------------
+  function anchorFree(host) {
+    const free = state.pieces.filter(piece => !piece.host && hostAccepts(piece, host));
+    let room = hostCapacity(host.kind) - state.pieces.filter(piece => piece.host === host.id).length;
+    if (!free.length || room <= 0) { announce('Nessun pezzo libero da ancorare.'); return; }
+    snapshot('anchor');
+    let placed = 0;
+    for (const piece of free) {
+      if (room <= 0) break;
+      piece.host = host.id;
+      piece.slot = slotFor(piece, host, state.pieces);
+      piece.pan = undefined;
+      placeInHost(piece);
+      room--; placed++;
+    }
+    paintBoard(); save(); sound('clack');
+    goo.pop(pieceEl(host.id), { from: .94, peak: 1.03 });
+    announce(`${placed} ${placed === 1 ? 'pezzo ancorato' : 'pezzi ancorati'}.`);
+    focusPiece(host.id);
+  }
+
+  function releaseHosted(host = null) {
+    snapshot('anchor');
+    let freed = 0;
+    for (const piece of state.pieces) {
+      if (!piece.host || (host && piece.host !== host.id)) continue;
+      piece.host = undefined; piece.slot = undefined; piece.pan = undefined;
+      freed++;
+    }
+    paintBoard(); save(); sound('whoosh');
+    announce(freed === 1 ? 'Pezzo liberato.' : `${freed} pezzi liberati.`);
+  }
+
+  function loadAbacus(value) {
+    const one = only();
+    if (one?.kind !== 'abaco') return;
+    snapshot('beads');
+    one.beads ||= { D: 0, U: 0 };
+    if (Number(value) >= 10) one.beads.D = clamp(one.beads.D + 1, 0, 10);
+    else one.beads.U = clamp(one.beads.U + 1, 0, 10);
+    paintBoard(); save(); sound('clack');
+    goo.pop(pieceEl(one.id), { from: .95, peak: 1.03 });
+    announce(`Abaco: ${one.beads.D} decine e ${one.beads.U} unità. Vale ${one.beads.D * 10 + one.beads.U}.`);
+    focusPiece(one.id);
+  }
+
+  function feedAbacus(host, piece) {
+    const value = pieceValue(piece);
+    if (pieceUnit(piece) !== 'quantita' || !value) return false;
+    snapshot('drop');
+    host.beads ||= { D: 0, U: 0 };
+    host.beads.D = clamp(host.beads.D + Math.floor(value / 10), 0, 10);
+    host.beads.U = clamp(host.beads.U + value % 10, 0, 10);
+    state.pieces = state.pieces.filter(item => item.id !== piece.id);
+    state.selection = [host.id];
+    paintBoard(); save(); sound('clack');
+    goo.pop(pieceEl(host.id), { from: .94, peak: 1.04 });
+    announce(`Abaco: ${host.beads.D} decine e ${host.beads.U} unità. Vale ${host.beads.D * 10 + host.beads.U}.`);
+    focusPiece(host.id);
+    return true;
   }
 
   function clearPans() {
@@ -915,8 +1256,30 @@ export function bindLavagna(root, api = {}) {
       else setBeads(key, Number(delta));
       return;
     }
-    const line = event.target.closest('[data-linecmd]');
-    if (line) { setMarker(line.dataset.linecmd); return; }
+    const line = event.target.closest('[data-line]');
+    if (line) {
+      if (line.dataset.line === 'add') { state.linePending = null; hint = 'Tocca la linea sul numero di partenza.'; paintSelection(); announce('Aggiungi salto: tocca la partenza sulla linea.'); }
+      else if (line.dataset.line === 'clearjumps') clearJumps();
+      return;
+    }
+    const preset = event.target.closest('[data-line-preset]');
+    if (preset) {
+      const [min, max, step] = preset.dataset.linePreset.split(':').map(Number);
+      linePreset(min, max, step);
+      return;
+    }
+    const jump = event.target.closest('[data-line-jump]');
+    if (jump) { removeJump(Number(jump.dataset.lineJump)); return; }
+    const anchor = event.target.closest('[data-anchor]');
+    if (anchor) {
+      const one = only();
+      if (anchor.dataset.anchor === 'free' && one) anchorFree(one);
+      else if (anchor.dataset.anchor === 'release' && one) releaseHosted(one);
+      else if (anchor.dataset.anchor === 'release-one') releaseHosted();
+      return;
+    }
+    const abacusAdd = event.target.closest('[data-abacus-add]');
+    if (abacusAdd) { loadAbacus(Number(abacusAdd.dataset.abacusAdd)); return; }
     const pans = event.target.closest('[data-balance]');
     if (pans) { clearPans(); return; }
     const pan = event.target.closest('[data-pan]');
@@ -960,6 +1323,10 @@ export function bindLavagna(root, api = {}) {
     board.classList.toggle('snap', state.snap);
     announce(state.snap ? 'Allineamento a cinque punti attivo.' : 'Allineamento libero.');
   });
+  root.addEventListener('change', event => {
+    const field = event.target.closest('[data-line-field]');
+    if (field) lineField(field.dataset.lineField, field.value);
+  });
 
   // --- perline, segnalini, piatti -------------------------------------------
   function beadAt(key, index) {
@@ -968,24 +1335,21 @@ export function bindLavagna(root, api = {}) {
     snapshot('beads');
     one.beads ||= { D: 0, U: 0 };
     one.beads[key] = one.beads[key] === index + 1 ? index : index + 1;
-    paintBoard(); save();
+    paintBoard(); save(); sound('clack');
+    goo.pop(pieceEl(one.id), { from: .97, peak: 1.02, duration: 200 });
     announce(`Abaco: ${one.beads.D} decine e ${one.beads.U} unità. Vale ${one.beads.D * 10 + one.beads.U}.`);
     focusPiece(one.id);
   }
 
-  function markerAt(clientX, svg, withShift) {
-    const one = svg.closest('.lav-piece') && find(svg.closest('.lav-piece').dataset.id);
-    if (one?.kind !== 'linea') return;
+  function lineValueAt(clientX, svg) {
+    const one = svg?.closest('.lav-piece') && find(svg.closest('.lav-piece').dataset.id);
+    if (one?.kind !== 'linea') return null;
+    const line = lineOf(one);
     const box = svg.getBoundingClientRect();
-    const n = clamp(Math.round(((clientX - box.left) / box.width * 440 - 22) / 19.8), 0, 20);
-    snapshot('linea');
-    const markers = one.markers || [null, null];
-    if (withShift) { one.markers = [markers[0] == null ? n : markers[0], n]; }
-    else one.markers = [n, null];
-    paintBoard(); save();
-    const [a, b] = one.markers;
-    announce(b == null ? `Segnalino A su ${a}.` : `Da ${a} a ${b}: ${b >= a ? '+' : '−'}${Math.abs(b - a)}.`);
-    focusPiece(one.id);
+    if (!box.width) return null;
+    const ratio = clamp((clientX - box.left) / box.width, 0, 1);
+    const raw = line.min + ratio * (line.max - line.min);
+    return clamp(Math.round(raw / line.step) * line.step, line.min, line.max);
   }
 
   // --- trascinamento --------------------------------------------------------
@@ -998,7 +1362,8 @@ export function bindLavagna(root, api = {}) {
       const svg = lineHit.closest('svg');
       const piece = lineHit.closest('.lav-piece');
       if (piece) select(piece.dataset.id);
-      markerAt(event.clientX, svg, event.shiftKey);
+      const value = lineValueAt(event.clientX, svg);
+      if (value != null) lineTap(value);
       return;
     }
     const panHit = event.target.closest('[data-pan]');
@@ -1058,7 +1423,7 @@ export function bindLavagna(root, api = {}) {
         if (el) { el.style.left = `${child.piece.x}%`; el.style.top = `${child.piece.y}%`; }
       }
     }
-    if (piece.host && (Math.abs(x - beforeX) > 1 || Math.abs(y - beforeY) > 1)) { piece.host = undefined; piece.pan = undefined; }
+    if (piece.host && (Math.abs(x - beforeX) > 1 || Math.abs(y - beforeY) > 1)) { piece.host = undefined; piece.slot = undefined; piece.pan = undefined; }
   });
 
   const endDrag = event => {
@@ -1066,21 +1431,42 @@ export function bindLavagna(root, api = {}) {
     drag.element.classList.remove('dragging');
     if (moved) {
       const { piece } = drag;
-      if (!piece.host && pieceUnit(piece) && pieceUnit(piece) !== 'strumento') {
+      if (pieceUnit(piece) && pieceUnit(piece) !== 'strumento') {
         const target = panAt(event.clientX, event.clientY, piece.id);
         if (target) {
           const balance = target.balance;
-          piece.host = balance.id; piece.pan = target.pan;
+          piece.host = balance.id; piece.pan = target.pan; piece.slot = undefined;
           piece.x = clamp(balance.x + (target.pan === 'sx' ? -7 : 7), 6, 94);
           piece.y = clamp(balance.y + 8 + state.pieces.filter(item => item.host === balance.id && item.id !== piece.id).length * 3, 6, 94);
-          save(); paintBoard();
+          save(); paintBoard(); sound('boing');
+          goo.pop(pieceEl(piece.id), { from: .94, peak: 1.04 });
           const sides = balanceTotals(state.pieces, balance.id);
           announce(`Pezzo sul piatto ${target.pan === 'sx' ? 'sinistro' : 'destro'}: ${sides[target.pan]}${unitText(sides.unit || 'grammi')}.`);
           drag = null; moved = false;
           return;
         }
+        const host = hostAt(event.clientX, event.clientY, piece);
+        if (host?.kind === 'abaco') {
+          feedAbacus(host, piece);
+          drag = null; moved = false;
+          return;
+        }
+        if (host && host.kind !== 'bilancia') {
+          snapshot('anchor');
+          piece.host = host.id;
+          piece.slot = slotFor(piece, host, state.pieces);
+          piece.pan = undefined;
+          placeInHost(piece);
+          paintBoard(); save(); sound('clack');
+          goo.pop(pieceEl(piece.id), { from: .9, peak: 1.05 });
+          announce(`Ancorato a ${ART.get(host.kind).label}, posto ${piece.slot + 1}.`);
+          drag = null; moved = false;
+          return;
+        }
       }
       save(); paintBoard(); announce('Pezzo spostato.');
+      goo.burstAt(pieceEl(piece.id), { count: 5, seed: `drop-${piece.kind}`, edge: 'right' });
+      sound('whoosh');
     }
     drag = null; moved = false;
   };
@@ -1099,6 +1485,22 @@ export function bindLavagna(root, api = {}) {
       }
     }
     return null;
+  }
+
+  function hostAt(clientX, clientY, piece) {
+    let best = null, bestDistance = 48;
+    for (const host of state.pieces) {
+      if (host.id === piece.id || !HOST_GRID[host.kind]) continue;
+      if (!hostAccepts(piece, host)) continue;
+      const element = pieceEl(host.id);
+      if (!element) continue;
+      const box = element.getBoundingClientRect();
+      const dx = Math.max(box.left - clientX, 0, clientX - box.right);
+      const dy = Math.max(box.top - clientY, 0, clientY - box.bottom);
+      const distance = Math.hypot(dx, dy);
+      if (distance < bestDistance) { best = host; bestDistance = distance; }
+    }
+    return best;
   }
 
   // Chi arriva con il tasto Tab seleziona il pezzo che riceve il fuoco: le

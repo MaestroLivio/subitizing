@@ -180,3 +180,23 @@
 @media (prefers-reduced-motion: reduce) {
   .lav-piece, .lav-item, .lav-tab, .lav-color { transition: none; }
 }
+
+/* --- linea dei numeri configurabile (v3) --------------------------------- */
+.lav-line-config { display: flex; flex-wrap: wrap; gap: .4rem; }
+.lav-line-field {
+  display: grid; gap: .15rem; font-size: .74rem; font-weight: 800; color: #ffe4ac;
+}
+.lav-line-field input, .lav-line-field select {
+  min-height: 44px; width: 6.6rem; padding: .2rem .4rem; border-radius: .55rem;
+  border: 1px solid #8ba9a6; background: #fbf6e4; color: #143144;
+  font: inherit; font-size: 1rem; font-weight: 700;
+}
+.lav-jump-row {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  font-size: .8rem; color: #dbead8; padding: .2rem .1rem; border-top: 1px dashed #42606a88;
+}
+.lav-jump-row b { color: #ffe4ac; }
+.lav-jump-row .av-button { min-height: 44px; padding: .2rem .5rem; font-size: .78rem; }
+
+/* I pezzi ancorati restano riconoscibili ma non perdono la presa. */
+.lav-piece.hosted { outline: 2px solid #ffcd7355; outline-offset: -2px; }

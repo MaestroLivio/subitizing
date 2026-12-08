@@ -1,0 +1,96 @@
+/* Token e animazioni dei gesti dell'Atlante. Le funzioni vivono in
+   avventura-gesti.js; qui ci sono solo le curve condivise, le particelle e le
+   comparse che il browser può fare da solo. Tutto si spegne con
+   `motion: off`, `prefers-reduced-motion` e `quality: low`. */
+
+body.av-active {
+  --goo-in: 280ms;
+  --goo-out: 220ms;
+  --goo-move: 190ms;
+  --goo-pop: cubic-bezier(.2, 1.75, .35, 1);
+  --goo-squish: cubic-bezier(.3, .8, .4, 1.35);
+  --goo-soft: cubic-bezier(.2, .9, .3, 1);
+}
+
+/* --- particelle ----------------------------------------------------------- */
+.av-fx {
+  position: fixed; inset: 0; pointer-events: none; z-index: 60;
+  contain: strict; overflow: hidden;
+}
+.av-fx i {
+  position: absolute; margin: 0; font-size: .95rem; line-height: 1; font-style: normal;
+  color: var(--fx-color, #ffcd73); text-shadow: 0 1px 0 #00000045;
+  transform: translate(-50%, -50%);
+  animation: av-fx-fly .66s cubic-bezier(.2, .85, .3, 1) var(--fx-delay, 0ms) both;
+}
+@keyframes av-fx-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.35) rotate(0deg); }
+  14% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fx-x, 0px)), calc(-50% + var(--fx-y, -18px)))
+      scale(1) rotate(var(--fx-rot, 20deg));
+  }
+}
+
+/* --- comparse ------------------------------------------------------------- */
+.av-goo-in { animation: av-goo-in var(--goo-in) var(--goo-pop) both; }
+@keyframes av-goo-in {
+  0% { opacity: .25; transform: scale(.86); }
+  62% { opacity: 1; transform: scale(1.025); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.av-goo-drop { animation: av-goo-drop 300ms var(--goo-pop) both; }
+@keyframes av-goo-drop {
+  0% { opacity: 0; transform: translateY(-.9rem) scale(.96); }
+  70% { opacity: 1; transform: translateY(.12rem) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* I riquadri entrano a cascata, senza toccare i testi lunghi. */
+.av-root > .av-panel-box,
+.av-root > section > .av-panel-box,
+.av-root > .av-card-grid > article,
+.av-root > section > .av-card-grid > article,
+.av-fiaba-invite,
+.av-ready,
+.av-story-caption {
+  animation: av-goo-in 260ms var(--goo-pop) both;
+}
+.av-root > .av-card-grid > article:nth-child(2),
+.av-root > section > .av-card-grid > article:nth-child(2) { animation-delay: 30ms; }
+.av-root > .av-card-grid > article:nth-child(3),
+.av-root > section > .av-card-grid > article:nth-child(3) { animation-delay: 60ms; }
+.av-root > .av-card-grid > article:nth-child(n+4),
+.av-root > section > .av-card-grid > article:nth-child(n+4) { animation-delay: 90ms; }
+
+/* I pin della mappa entrano a cascata dalla prima tappa. */
+.av-map-pin {
+  animation: av-goo-pin 320ms var(--goo-pop) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+@keyframes av-goo-pin {
+  0% { opacity: .15; transform: translate(-50%, -50%) scale(.68); }
+  68% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.av-map-caption.av-slide { animation: av-goo-in 230ms var(--goo-pop) both; }
+.av-notice:not([hidden]) { animation: av-goo-drop 280ms var(--goo-pop) both; }
+.av-chest .av-icon { animation: av-goo-in 500ms var(--goo-pop) both; }
+
+/* Le scelte della storia si sollevano appena, senza cambiare il layout. */
+.av-fiaba-choice:focus-visible,
+.av-fiaba-choice[aria-pressed="true"] { translate: 0 -2px; }
+
+[data-av-motion="off"] .av-fx,
+[data-av-motion="off"] .av-root .av-goo-in { display: none; }
+[data-av-motion="off"] .av-root *,
+[data-av-motion="off"] .av-map-pin { animation: none !important; transition: none !important; }
+[data-av-quality="low"] .av-fx i { animation-duration: .42s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .av-fx { display: none; }
+  .av-root *, .av-map-pin { animation: none !important; transition: none !important; }
+}

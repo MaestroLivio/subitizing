@@ -4,6 +4,7 @@ import { advanceRun, blankRun, buyOrEquip, comboTier, createGameStore, dateKey, 
 import { badgeArt, balanceArt, fiabaArt, groupsArt, guardianArt, icon, landscape, luceArt, mascotArt, storyProp } from './avventura-arte.js';
 import { move, paintStimulus, renderRound, roundRecap } from './avventura-prove.js';
 import { gameAudio } from './avventura-audio.js';
+import { goo, bindPress } from './avventura-gesti.js';
 import { trainingRounds } from './avventura-allenamento.js';
 import { DIFFICULTIES, EXERCISE_TYPES, VARIANTS, exerciseSeries, missionRounds } from './avventura-difficolta.js';
 import { storyContext, storyShots, themedRound } from './avventura-storia.js';
@@ -134,7 +135,7 @@ function map(worldId, selected, previous) {
     const status = complete ? `${complete.stars} stelle` : open ? 'disponibile' : 'da sbloccare';
     const mark = complete ? 'check' : !open ? 'lock' : tap.kind === 'boss' ? 'spark' : tap.kind === 'active' ? 'grid' : tap.kind === 'story' ? 'leaf' : 'flag';
     return `<button type="button" class="av-map-pin ${active?.id === tap.id ? 'current' : ''} ${tap.kind === 'boss' ? 'guardian' : ''}"
-      style="--x:${tap.x}%;--y:${tap.y}%" data-tap="${tap.id}" data-kind="${tap.kind}" data-activity="${esc(tap.activity || '')}" aria-pressed="${active?.id === tap.id}"
+      style="--x:${tap.x}%;--y:${tap.y}%;--i:${i}" data-tap="${tap.id}" data-kind="${tap.kind}" data-activity="${esc(tap.activity || '')}" aria-pressed="${active?.id === tap.id}"
       aria-label="Tappa ${i + 1}: ${esc(tap.title)}, ${status}">${icon(mark)}<span>${i + 1}</span></button>`;
   }).join('');
   const boss = taps.find(tap => tap.kind === 'boss');
@@ -261,6 +262,8 @@ function chest(world) {
     <div class="av-celebrate av-chest">${icon('chest')}${portrait('celebrate')}
       <h2>Hai trovato ${REWARDS.chest} monete!</h2><p>Il trofeo di questo mondo è nella tua stanza.</p>
       ${link('Vai alla stanza', href('spazio', 'collezione'), 'room', true)} ${link('Continua', href('mappa', world.id), 'map')}</div>`);
+  goo.burstAt(host.querySelector('.av-chest .av-icon'), { count: 14, seed: `chest-${world.id}`, glyph: '●', color: '#ffcd73' });
+  audio.gesture('coin');
   focusTitle();
 }
 
@@ -1152,6 +1155,22 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
     </section>`, 'laboratory');
   const root = host.querySelector('.av-laboratory-arena');
   markAnswerError(root, run);
+  if (action) {
+    if (action.result === true) {
+      goo.pop(root.querySelector('.lab-completed'));
+      goo.burstAt(root.querySelector('.lab-completed, .lab-register') || root, { count: 12, seed: `lab-ok-${round.id}` });
+    } else if (action.result === false) {
+      goo.wobble(root.querySelector('.lab-table') || root);
+    } else if (action.cmd === 'add') {
+      const pieces = [...root.querySelectorAll('[data-piece-id]')];
+      goo.pop(pieces.at(-1), { seed: pieces.at(-1)?.dataset.pieceId });
+    } else if (action.cmd === 'split' || action.cmd === 'group') {
+      goo.burstAt(root.querySelector('.lab-mini-tools') || root, { count: 9, seed: `${action.cmd}-${round.id}` });
+    } else if (action.cmd === 'zone' || action.cmd === 'move') {
+      const zone = [...root.querySelectorAll('[data-drop-zone]')].find(item => item.dataset.dropZone === action.value);
+      goo.pop(zone?.querySelector('.lab-items') || zone, { from: .92, peak: 1.03 });
+    }
+  }
   root.querySelector('[data-cmd=lab-lesson]').onclick = () => {
     dispose?.(); dispose = null;
     laboratoryLesson(round.lesson, () => play(world, level, mode), null, true);
@@ -1159,6 +1178,9 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
   async function read(id, fallback) {
     if (!await voice.play(id) && root.isConnected) tell('Questa registrazione è ancora in preparazione.');
   }
+  const gestureFor = { add: 'pop', select: 'tap', grab: 'tap', zone: 'whoosh', move: 'whoosh',
+    split: 'splat', group: 'squish', key: 'clack', erase: 'clack', keyboard: 'tap',
+    equation: 'tap', caret: 'tap', chest: 'clack', release: 'tap', return: 'pop' };
   const dispatch = commands => {
     const last = commands.at(-1)[0];
     if (last === 'listen-equation') return voice.equation(state.equation).then(ok=>{if(!ok)tell('Questa espressione non è ancora nel pacchetto vocale.');});
@@ -1188,9 +1210,10 @@ function laboratoryPlay(world, level, mode, round, rounds, action) {
     });
     const selected = root.querySelector(`[data-lab="${last}"]`);
     const focus = selected?.getAttribute('data-lab');
+    audio.gesture(result.correct === undefined ? gestureFor[last] || 'tap' : result.correct ? 'chime' : 'boing');
     // Smonta i gesti, non il parlato: si può lavorare ascoltando la consegna.
     unbind(); dispose = null;
-    laboratoryPlay(world, level, mode, round, rounds, { cmd: focus, value: commands.at(-1)[1] });
+    laboratoryPlay(world, level, mode, round, rounds, { cmd: focus, value: commands.at(-1)[1], result: result.correct });
     if (result.correct !== undefined) read(result.correct ? 'success' : 'revision', result.message || round.explain);
     if (result.message) announce(result.message);
   };
@@ -1485,6 +1508,10 @@ function summary(world, level, mode) {
         ${button('Riprova', 'retry', 'play')}${link('Ricompense', href('spazio', 'collezione'), 'chest')}${link('Torna alla mappa', href('mappa', world.id === 'libero' ? current().currentWorld : world.id), 'map')}
       </div>${mode === 'serie' || level.arcade || !mode && world.id !== 'foresta' ? difficultySelect(run.difficulty || 'auto', 'retry-difficulty', 'Difficoltà per riprovare') : ''}</section>
     ${practiceSuggestion(level, run, world)}`);
+  if (mode !== 'relax') {
+    goo.burstAt(host.querySelector('.av-stars') || host.querySelector('.av-celebrate'), { count: 14, seed: `summary-${key}-${run.stars}` });
+    audio.gesture('sparkle');
+  }
   host.querySelector('[data-cmd="retry"]').onclick = () => {
     const difficulty = host.querySelector('[name="retry-difficulty"]')?.value || run.difficulty || 'auto';
     adventureStore.update(profile => {
@@ -1912,7 +1939,7 @@ function lavagna() {
   layout(`${header('Senza obiettivi e senza risposte giuste', 'Lavagna libera', href('mappa'), 'Mappa')}
     <p class="av-kicker">Gli artefatti del banco su un foglio tutto tuo: trascina, duplica, ruota, ingrandisci e conta.</p>
     ${renderLavagna()}`);
-  dispose = bindLavagna(host.querySelector('.lav'), { tell });
+  dispose = bindLavagna(host.querySelector('.lav'), { tell, sound: name => audio.gesture(name) });
 }
 
 function creative() {
@@ -1977,6 +2004,7 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
   host = main;
   catalog = db;
   document.body.classList.add('av-active');
+  bindPress(host, { sound: name => audio.gesture(name) });
   if (route === 'missione') {
     const world = getWorld(id);
     const level = (world?.taps || world?.levels || []).find(item => item.id === levelId);
@@ -2004,4 +2032,6 @@ export function renderAdventure(main, db, route = 'mappa', id, levelId) {
   else if (route === 'sfida') freeMode(id === 'arcade-classico' ? 'arcade' : id);
   else map(id);
   sceneEntrance();
+  goo.enterScene(host);
+  audio.gesture('page');
 }
