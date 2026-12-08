@@ -1,8 +1,8 @@
 # Il colpo d’occhio
 
 Materiale didattico per la scuola primaria su **subitizing, calcolo flessibile
-e misura**: l’avventura «Atlante delle Lucciole», percorsi guidati, video, clip
-e allenamenti interattivi.
+e misura**: una palestra organizzata in **sei argomenti**, con banco, lavagna,
+schede, piste, percorsi guidati, video e clip.
 
 > ## ⚠️ Applicazione in sviluppo iniziale
 >
@@ -23,41 +23,36 @@ e allenamenti interattivi.
 
 Apri **https://maestrolivio.github.io/subitizing/** da un browser aggiornato.
 
-- **Atlante delle Lucciole**: sei mondi, 24 missioni, guardiani e forzieri,
-  una storia a capitoli, l’Arcade e la mappa delle strategie. Si gioca con
-  profili locali separati, difficoltà Base/Intermedia/Avanzata/Progressiva e
-  ripresa della partita.
-- I percorsi guidati funzionano subito; pagine e giochi restano disponibili
-  offline dopo il primo caricamento.
-- **Materiali** raccoglie tre video, 18 clip di spiegazione e 243 allenamenti
+La schermata iniziale è **Argomenti**. Sei argomenti, ognuno con le sue tappe:
+
+- **Cinquine e quantità fino a 20** — gruppi da 5 e da 10, complementi.
+- **Decine e unità fino a 100** — decine intere, unità sciolte, centinaio.
+- **La tappa alla decina** — completare la decina, salti sulla linea.
+- **Sottrazioni e calcolo flessibile** — togliere, salti comodi, correzioni.
+- **Euro, cambi e resto** — monete e banconote, resto, complementi.
+- **Massa e bilancia** — confronto, composizione, massa nascosta.
+
+Ogni argomento ha **12–14 tappe** (banco, strumento, prova, verifica), tutte
+**sempre aperte**: l’ordine è un consiglio, non un cancello. I progressi sono
+sobri: **stelle, XP, serie e traguardi**. Non ci sono storie, personaggi, monete,
+forzieri o negozi.
+
+- **Il banco** parte sempre dalla descrizione. Il banco è vuoto: il bambino
+  posa gli oggetti con un tocco o un trascinamento, può superare il bersaglio e
+  correggersi, poi scrive l’equazione. Nessun completamento automatico.
+- **La lavagna libera** (`#/avventura/lavagna`) è un foglio senza obiettivi:
+  artefatti del banco, ancoraggio alla cornice da dieci e alla griglia del cento,
+  linea dei numeri configurabile, denaro e bilancia.
+- **Materiali** raccoglie i video, le clip di spiegazione e 243 allenamenti
   individuali. Ogni scheda ha una versione sul banco che conserva consegna,
-  dati, campi e figura originali; la scheda di consultazione resta disponibile.
+  dati, campi e figura originali.
 - **Allenamenti**: le 243 schede sono divise in 27 tipologie e 42 gruppi
   tipologia/difficoltà. «Nuova partita» mescola fino a cinque schede dello
-  stesso gruppo, con seme salvato: ricaricare non cambia i numeri. I conti
-  consegnati si ritrovano in «I miei progetti».
-- **Laboratorio**: ogni problema parte dalla descrizione. Il banco è vuoto:
-  il bambino posa gli oggetti con un tocco o un trascinamento, può superare il
-  bersaglio e correggersi, poi scrive l’equazione. Nessun completamento
-  automatico e nessun pulsante di preparazione.
-- **Missioni extra** propone sei serie graduate da dodici problemi,
-  Arcade e strategie con lo stesso banco interattivo.
-  La modalità LIM alterna progetto e spiegazione del lavoro.
-- La storia del vento Soffio accompagna le 24 missioni con dialoghi in prima
-  persona, scelte che restano nel diario e due sentieri intermedi liberi.
-- **Il libro delle lucciole**: otto capitoli illustrati — prologo, un capitolo
-  per ciascuno dei sei mondi, epilogo — con i personaggi che si presentano man
-  mano, scelte persistenti e ripresa della lettura. Si aprono da «La storia
-  dell’Atlante» nella stanza e crescono con i mondi.
-- Il banco alterna materiali e motivi diversi e permette di scomporre i gruppi
-  e ricomporli; il conto scritto accetta le scritture che i pezzi possono
-  davvero formare, comprese le tappe alla decina, e rifiuta i raggruppamenti
-  inventati.
-- Le 732 battute sono registrate in italiano con VoiceStudio e si possono
-  scaricare dalle impostazioni, insieme alle figure delle 243 schede.
-- La fluidità viene allenata con situazioni differenti e passaggi progressivi,
-  senza gare di velocità.
-- I video (lezioni, eserciziari e clip) richiedono la rete e non vengono
+  stesso gruppo, con seme salvato: ricaricare non cambia i numeri.
+- **Serie e piste** propongono esercizi graduati con lo stesso banco interattivo.
+- I **percorsi guidati** (`#/biblioteca`) funzionano subito; pagine e giochi
+  restano disponibili offline dopo il primo caricamento.
+- I video (lezioni V1–V8, eserciziari e clip) richiedono la rete e non vengono
   scaricati in automatico: servono per risparmiare dati.
 - Su telefono puoi aggiungere il sito alla schermata Home dal menu del browser.
 
@@ -86,8 +81,8 @@ Ci sono cose che funzionano e cose ancora da verificare:
   la sincronizzazione è una stima automatica;
 - l’app non è stata provata su tutti i browser, i telefoni e i sistemi
   operativi;
-- le nuove voci sintetiche richiedono ancora un ascolto umano sistematico;
-  alcuni comandi e la lettura delle equazioni libere usano la voce del dispositivo;
+- alcuni comandi e la lettura delle equazioni libere usano la voce del
+  dispositivo;
 - gli aggiornamenti dell’app desktop possono richiedere un’installazione
   manuale.
 

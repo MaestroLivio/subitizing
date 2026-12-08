@@ -1,6 +1,6 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v43';
+const CACHE = 'colpo-occhio-v44';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
   './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
@@ -8,18 +8,14 @@ const SHELL = [
   './avventura.js', './avventura.css', './avventura-gesti.js', './avventura-gesti.css',
   './avventura-dati.js', './avventura-stato.js',
   './avventura-audio.js', './avventura-prove.js', './avventura-arte.js',
-  './avventura-allenamento.js',
   './avventura-schede.js',
   './avventura-difficolta.js',
-  './avventura-storia.js', './avventura-fiaba.js',
   './avventura-arcade.js',
-  './avventura-strategie.js',
   './avventura-curricolo.js', './avventura-laboratorio.js', './avventura-laboratorio.css', './avventura-lezioni.js',
   './avventura-tappe.js', './avventura-soluzione.js',
   './avventura-lavagna.js', './avventura-lavagna.css',
-  './avventura-racconto.js', './avventura-dialoghi.js', './avventura-voci.js', './avventura-voce-testi.js', './data/avventura-voci-v2.json',
   // Gli esempi sul banco sono piccoli e fanno parte del percorso: si possono
-  // guardare anche senza rete. I capitoli manga restano online.
+  // guardare anche senza rete.
   './tutorial/foresta.mp4', './tutorial/foresta.it.vtt',
   './tutorial/complemento.mp4', './tutorial/complemento.it.vtt',
   './tutorial/piazza.mp4', './tutorial/piazza.it.vtt',
@@ -75,7 +71,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   // the catalog is small and changes with every release: network first
-  if (['/content.json', '/materiali.json', '/materiali-media.json', '/avventura-voci-v2.json'].some(file => url.pathname.endsWith(file))) {
+  if (['/content.json', '/materiali.json', '/materiali-media.json'].some(file => url.pathname.endsWith(file))) {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) {
         const copy = res.clone();
@@ -88,7 +84,7 @@ self.addEventListener('fetch', (e) => {
 
   // Gli audio piccoli del pacchetto offline supportano anche Range: <audio>
   // richiede spesso bytes=0-. Non confonderli con i master video online.
-  if (req.headers.has('range') && /\/assets\/(?:voci(?:-v2)?|musica)\/.*\.mp3$/.test(url.pathname)) {
+  if (req.headers.has('range') && /\/assets\/musica\/.*\.mp3$/.test(url.pathname)) {
     e.respondWith(caches.match(url.href).then(async hit => {
       if (!hit) return fetch(req);
       const buffer = await hit.arrayBuffer();

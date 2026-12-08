@@ -81,18 +81,18 @@ const SETS = {
 // cifre restano leggibili e la situazione ha senso.
 // Ogni storia è una funzione (a, b, via) => [battuta del personaggio, risposta di Milo].
 const STORIES = {
-  nido: (a, b) => [`Nel nido ci sono ${a} uova arancioni.`, `Io ne porto ${b} blu dal prato. Quante uova custodiamo insieme?`],
-  collana: (a, b) => [`Sulla collana ho già infilato ${a} perline arancioni.`, `Io aggiungo ${b} perline blu. Quante perline avrà la collana?`],
-  frame: (a, b) => [`Nel vassoio ho disposto ${a} tessere arancioni.`, `Io ne metto ${b} blu. Quante tessere formano la figura?`],
-  cristalli: (a, b) => [`Per accendere la piazza ho ${a} cristalli arancioni.`, `Io ne porto ${b} blu dalla torre. Quanti cristalli si illuminano?`],
-  cubi_piazza: (a, b) => [`Sul carro ho caricato ${a} cubetti arancioni.`, `Io ne aggiungo ${b} blu. Quanti cubetti arrivano in piazza?`],
-  abaco: (a, b) => [`Alla biglietteria ho contato ${a} gettoni arancioni.`, `Io ne infilo ${b} blu nell’abaco. Quanti gettoni segna l’abaco?`],
-  pietre: (a, b) => [`Nel mucchio arancione ci sono ${a} pietre.`, `Nel mucchio blu ce ne sono ${b}. Quante pietre useremo per il ponte?`],
-  cubi_ponti: (a, b) => [`Nel mucchio arancione ci sono ${a} assi.`, `Nel mucchio blu ce ne sono ${b}. Quante assi servono per la passerella?`],
-  linea_ponti: (a, b, via) => [`Sono al passo ${a} del sentiero che porta al ponte.`, `Devo ancora percorrere ${b} passi, passando per ${via}. A che passo arrivo?`],
-  componenti: (a, b) => [`Nel vassoio ci sono ${a} ingranaggi.`, `Io ne uso ${b} per il motore. Quanti ingranaggi restano?`],
-  cubi_officina: (a, b) => [`Nella cassetta ci sono ${a} bulloni.`, `Io ne avvito ${b} sulla macchina. Quanti bulloni restano?`],
-  linea_officina: (a, b) => [`Sono al passo ${a} del binario.`, `Torno indietro di ${b} passi per controllare il tratto. A che passo arrivo?`],
+  nido: (a, b) => [`Nel nido ci sono ${a} uova arancioni.`, `Ne arrivano ${b} blu. Quante uova ci sono in tutto?`],
+  collana: (a, b) => [`Sulla collana ci sono ${a} perline arancioni.`, `Si aggiungono ${b} perline blu. Quante perline avrà la collana?`],
+  frame: (a, b) => [`Nel vassoio ci sono ${a} tessere arancioni.`, `Si aggiungono ${b} tessere blu. Quante tessere formano la figura?`],
+  cristalli: (a, b) => [`Nel carico ci sono ${a} cristalli arancioni.`, `Ne arrivano ${b} blu. Quanti cristalli ci sono in tutto?`],
+  cubi_piazza: (a, b) => [`Sul carro ci sono ${a} cubetti arancioni.`, `Se ne aggiungono ${b} blu. Quanti cubetti ci sono in tutto?`],
+  abaco: (a, b) => [`Nell’abaco ci sono ${a} gettoni arancioni.`, `Se ne infilano ${b} blu. Quanti gettoni segna l’abaco?`],
+  pietre: (a, b) => [`Nel mucchio arancione ci sono ${a} pietre.`, `Nel mucchio blu ce ne sono ${b}. Quante pietre ci sono in tutto?`],
+  cubi_ponti: (a, b) => [`Nel mucchio arancione ci sono ${a} assi.`, `Nel mucchio blu ce ne sono ${b}. Quante assi ci sono in tutto?`],
+  linea_ponti: (a, b, via) => [`Sono al passo ${a} della linea dei numeri.`, `Devo percorrere ${b} passi, passando per ${via}. A che passo arrivo?`],
+  componenti: (a, b) => [`Nel vassoio ci sono ${a} ingranaggi.`, `Se ne usano ${b}. Quanti ingranaggi restano?`],
+  cubi_officina: (a, b) => [`Nella cassetta ci sono ${a} bulloni.`, `Se ne usano ${b}. Quanti bulloni restano?`],
+  linea_officina: (a, b) => [`Sono al passo ${a} del binario.`, `Torno indietro di ${b} passi. A che passo arrivo?`],
 };
 
 // Il mercato vende oggetti veri, con prezzi che stanno nei numeri della tappa.
@@ -103,15 +103,15 @@ const MARKET_ITEMS = [
 
 // Una massa piccola ma credibile per ogni tappa: sacchetti, pacchetti, scatole.
 const MEASURE_STORIES = [
-  (a, b) => [`Un sacchetto di semi pesa ${a} grammi.`, `Io ho un sacchetto di sale da ${b} grammi. Quanto pesano insieme?`],
+  (a, b) => [`Un sacchetto di semi pesa ${a} grammi.`, `Un sacchetto di sale ne pesa ${b}. Quanto pesano insieme?`],
   (a, b) => [`Il pacchetto di spezie pesa ${a} grammi.`, `Il pacchetto di tè ne pesa ${b}. Quanto pesano insieme?`],
-  (a, b) => [`Ho ${a} grammi di sabbia.`, `Io ho ${b} grammi di semi. Quanto pesa il sacchetto completo?`],
+  (a, b) => [`Ci sono ${a} grammi di sabbia.`, `Se ne aggiungono ${b} di semi. Quanto pesa il sacchetto completo?`],
   (a, b) => [`Il pacco grande pesa ${a} grammi.`, `Quello piccolo ne pesa ${b}. Quanto segna la bilancia con tutti e due?`],
-  (a, b) => [`La boccetta vuota pesa ${a} grammi.`, `Il liquido che ci verso ne aggiunge ${b}. Quanto pesa la boccetta piena?`],
-  (a, b) => [`Ho pesato ${a} grammi di farina.`, `Io ne peso ${b} di zucchero. Quanto pesa il composto?`],
-  (a, b) => [`Il sacco di farina pesa ${a} grammi.`, `Io aggiungo ${b} grammi di zucchero. Quanto pesa il composto?`],
+  (a, b) => [`La boccetta vuota pesa ${a} grammi.`, `Il liquido che ci si versa ne aggiunge ${b}. Quanto pesa la boccetta piena?`],
+  (a, b) => [`Si pesano ${a} grammi di farina.`, `Se ne pesano ${b} di zucchero. Quanto pesa il composto?`],
+  (a, b) => [`Il sacco di farina pesa ${a} grammi.`, `Si aggiungono ${b} grammi di zucchero. Quanto pesa il composto?`],
   (a, b) => [`La scatola di latta pesa ${a} grammi.`, `Il contenuto ne pesa ${b}. Quanto pesa la scatola chiusa?`],
-  (a, b) => [`Ho ${a} grammi di sabbia.`, `Io ne aggiungo ${b} di ghiaia. Quanto pesa il mucchio?`],
+  (a, b) => [`Ci sono ${a} grammi di sabbia.`, `Se ne aggiungono ${b} di ghiaia. Quanto pesa il mucchio?`],
   null, null, null,
 ];
 
@@ -136,11 +136,11 @@ function setupFor(world, material, weigh, subtract, complement) {
   return 'Prendi le due quantità nel magazzino. Tocca un gruppo, poi tocca «Insieme» per spostarlo. Ripeti per ogni gruppo. Scrivi il calcolo e premi «Controlliamo insieme».';
 }
 function explainFor(world, material) {
-  if (world === 'mercato') return 'Il pagamento, il prezzo e il resto raccontano la stessa storia. Il materiale rimane nel tuo diario.';
-  if (world === 'misure') return 'La bilancia e i pesetti raccontano la stessa massa. Il progetto rimane nel tuo diario.';
-  if (world === 'officina') return 'Il progetto e il conto raccontano la stessa sottrazione. Il materiale rimane nel tuo diario.';
-  if (material.tool === 'linea') return 'Il percorso e il conto raccontano la stessa storia. I salti restano nel tuo diario.';
-  return `Il progetto e il conto raccontano la stessa storia. ${material.many.charAt(0).toUpperCase() + material.many.slice(1)} e gruppi rimangono nel tuo diario.`;
+  if (world === 'mercato') return 'Il pagamento, il prezzo e il resto raccontano la stessa quantità.';
+  if (world === 'misure') return 'La bilancia e i pesetti arrivano alla stessa massa.';
+  if (world === 'officina') return 'Il progetto e il conto raccontano la stessa sottrazione.';
+  if (material.tool === 'linea') return 'Il percorso e il conto raccontano la stessa quantità: i salti corrispondono ai numeri.';
+  return `Il progetto e il conto raccontano la stessa quantità: ${material.many} e gruppi corrispondono ai numeri.`;
 }
 
 export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna', example) {
@@ -159,7 +159,6 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
   const op = subtract ? '−' : '+';
   const [skill, label] = complement ? ['complemento', 'Trovare quanto manca'] : weigh ? ['equilibrio', 'Pesare per equilibrio'] : LAB_SKILLS[world];
   const lesson = complement ? 'complemento' : weigh ? 'equilibrio' : world;
-  const people = { foresta: 'Olmo', piazza: 'Bit', ponti: 'Fiamma', officina: 'Nova', mercato: 'Cora', misure: 'Pico' };
   let [first, second] = weigh ? ['', ''] : storyFor(artifact, a, b, via, index);
   if (complement) {
     first = `La collana completa ha ${a} posti. Ho già infilato ${b} perline.`;
@@ -172,7 +171,7 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
     // materiale resta quello che il banco disegna davvero.
     second = `${second.replace(/\?$/, '')}, portando prima gli arancioni a ${via} nel ripiano «Arancioni»?`;
   }
-  const dialogue = [{ speaker: people[world], text: first }, { speaker: 'Milo', text: second }];
+  const dialogue = [{ speaker: 'Situazione', text: first }, { speaker: 'Domanda', text: second }];
   const story = dialogue.map(turn => `${turn.speaker}: «${turn.text}»`).join(' ');
   const setup = setupFor(world, material, weigh, subtract, complement);
   const fact = `${a}${subtract ? '-' : '+'}${b}`;

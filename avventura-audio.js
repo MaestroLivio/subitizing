@@ -165,7 +165,7 @@ let relaxed = false;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'it-IT';
     utterance.rate = .91;
-    utterance.volume = settings().voice * settings().master / 10000;
+    utterance.volume = Math.min(1, (settings().voice ?? 100) * (settings().master ?? 75) / 10000);
     narration = true;
     utterance.onend = utterance.onerror = () => { narration = false; };
     speechSynthesis.speak(utterance);

@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, COMBOS, DEFAULT_SETTINGS, ITEMS, MASCOTS, REWARDS, WORLDS } from './avventura-dati.js';
+import { ACHIEVEMENTS, COMBOS, DEFAULT_SETTINGS, REWARDS, WORLDS } from './avventura-dati.js';
 import { TAPS, tapOpen } from './avventura-tappe.js';
 import { LAB_VERSION } from './avventura-curricolo.js';
 
@@ -39,13 +39,27 @@ export function migrateTaps(profile) {
 }
 export const gameEvents = new EventTarget();
 const defaultProfile = (id, name) => ({
-  id, name, mascot: 'milo', accessory: '', decor: [], xp: 0, coins: 0, record: 0,
-  steps: {}, earned: {}, sessions: {}, skills: {}, inventory: ['milo'], chests: {},
+  id, name, xp: 0, record: 0,
+  steps: {}, earned: {}, sessions: {}, skills: {}, lessons: {}, labMastery: {},
   progress: { recovered: 0, improved: 0, reviews: 0, dates: {} }, achievements: {},
-  settings: { ...DEFAULT_SETTINGS }, assignment: '', currentWorld: WORLDS[0].id,
-  tapVersion: TAP_VERSION, lessons: {},
+  settings: { ...DEFAULT_SETTINGS }, tapVersion: TAP_VERSION,
 });
-const initial = () => ({ active: 'base', profiles: [defaultProfile('base', 'Esploratore')] });
+const initial = () => ({ active: 'base', profiles: [defaultProfile('base', 'Alunno')] });
+
+// I profili della vecchia avventura restano: si conservano impostazioni,
+// progressi e stelle. Si scartano solo i campi della cornice narrativa.
+function migrateProfile(profile) {
+  profile.settings = { ...DEFAULT_SETTINGS, ...profile.settings };
+  profile.name = profile.name === 'Esploratore' ? 'Alunno' : profile.name;
+  profile.lessons ||= {};
+  profile.labMastery ||= {};
+  profile.progress = { recovered: 0, improved: 0, reviews: 0, dates: {}, ...profile.progress };
+  for (const field of ['mascot', 'accessory', 'decor', 'coins', 'inventory', 'chests',
+    'storyInventory', 'storyChoices', 'currentWorld', 'assignment',
+    'strategyEvidence', 'fiaba', 'legacySessions']) delete profile[field];
+  delete profile.settings.story;
+  migrateTaps(profile);
+}
 
 export function createGameStore(storage) {
   let state = initial();
@@ -53,10 +67,7 @@ export function createGameStore(storage) {
     const saved = JSON.parse(storage.getItem(KEY));
     if (saved?.profiles?.some(profile => profile.id === saved.active)) {
       state = saved;
-      for (const profile of state.profiles) {
-        profile.settings = { ...DEFAULT_SETTINGS, ...profile.settings };
-        migrateTaps(profile);
-      }
+      for (const profile of state.profiles) migrateProfile(profile);
     }
   } catch {}
 
@@ -115,20 +126,10 @@ const finalTap = world => caps(world).find(item => item.kind === 'boss' || item.
 const bossesOf = world => [finalTap(world), ...(world.levels || []).filter(item => item.boss)].filter(Boolean);
 const bossDone = (profile, world) => bossesOf(world).some(item => profile.steps?.[sessionKey(world, item)]);
 
-export function worldOpen(profile, world) {
-  const index = WORLDS.indexOf(world);
-  return index < 1 || profile.assignment === world.id ||
-    bossDone(profile, WORLDS[index - 1]);
-}
-export function levelOpen(profile, world, level) {
-  if (!worldOpen(profile, world)) return false;
-  if (level.kind) return tapOpen(profile, world.id, level);
-  if(profile.steps[sessionKey(world,level)]||profile.sessions[sessionKey(world,level)]?.started)return true;
-  const levels = level.kind ? caps(world) : (world.levels.includes(level) ? world.levels : caps(world));
-  const index=levels.indexOf(level);
-  const prerequisites=index===0?[]:level.boss?levels.slice(1,-1):[levels[0]];
-  return prerequisites.every(item => profile.steps[sessionKey(world, item)]);
-}
+// Tutti gli argomenti sono sempre accessibili: l'app è una palestra, non una
+// storia da sbloccare. Restano le catene interne alle singole tappe.
+export function worldOpen() { return true; }
+export function levelOpen() { return true; }
 
 export const rankFor = xp => 1 + Math.floor(xp / REWARDS.rank);
 export const starsFor = (first, count, assisted) => first === count && !assisted ? 3 : first / count >= .5 ? 2 : 1;
@@ -214,19 +215,12 @@ export function submitAnswer(profile, key, session, { correct, world, round, fin
   return events;
 }
 
-export function unlockStrategyItem(profile, id) {
-  const item = ITEMS.find(entry => entry.id === id && entry.strategy);
-  if (!item || profile.inventory.includes(id)) return [];
-  profile.inventory.push(id);
-  return [['ITEM_UNLOCKED', item]];
-}
+export function unlockStrategyItem() { return []; }
 
 function award(profile, session, xp, coins, events) {
   const rank = rankFor(profile.xp);
   profile.xp += xp;
-  profile.coins += coins;
   session.xp += xp;
-  session.coins += coins;
   if (xp) events.push(['XP_GAINED', xp]);
   if (coins) events.push(['COIN_EARNED', coins]);
   if (rankFor(profile.xp) > rank) events.push(['LEVEL_UP', rankFor(profile.xp)]);
@@ -264,15 +258,6 @@ export function advanceRun(profile, key, session) {
     profile.steps[key].tiers = { ...tiers, [tier]: Math.max(tiers[tier] || 0, stars) };
     profile.steps[key].best = Math.max(previous?.best || 0, session.best);
   }
-  const strategy = /^libero\/strategia-([a-z]+)-([0-2])$/.exec(key);
-  if (strategy) {
-    const [, id, variant] = strategy;
-    const evidence = (profile.strategyEvidence ||= {})[id] ||= {};
-    if (evidence[variant] !== 'independent') evidence[variant] = stars === 3 ? 'independent' : 'guided';
-    if (Object.values(evidence).filter(value => value === 'independent').length >= 2) {
-      events.push(...unlockStrategyItem(profile, `strategia-${id}`));
-    }
-  }
   if (session.review) profile.progress.reviews++;
   const date = profile.progress.dates[dateKey()] ||= { missions: 0, reviews: 0, stars: 0 };
   date.missions++;
@@ -284,36 +269,16 @@ export function advanceRun(profile, key, session) {
   return events;
 }
 
-export function openChest(profile, world) {
-  if (!bossDone(profile, world) || profile.chests[world.id]) return [];
-  profile.chests[world.id] = true;
-  profile.coins += REWARDS.chest;
-  return [['ITEM_UNLOCKED', { id: world.id }], ['COIN_EARNED', REWARDS.chest], ['CHEST_OPENED', world.id]];
-}
+export function openChest() { return []; }
 
-export function buyOrEquip(profile, id) {
-  const mascot = MASCOTS.find(item => item.id === id);
-  const item = mascot || ITEMS.find(entry => entry.id === id);
-  if (!item) return [];
-  const owned = profile.inventory.includes(id);
-  if (!owned && (item.strategy || profile.coins < item.cost)) return [];
-  if (!owned) {
-    profile.coins -= item.cost;
-    profile.inventory.push(id);
-  }
-  if (mascot) profile.mascot = id;
-  else if (item.kind === 'accessory') profile.accessory = profile.accessory === id ? '' : id;
-  else profile.decor = profile.decor.includes(id) ? profile.decor.filter(entry => entry !== id) : [...profile.decor, id];
-  return owned ? [] : [['ITEM_UNLOCKED', item]];
-}
+export function buyOrEquip() { return []; }
 
 export function metrics(profile) {
   const steps = Object.entries(profile.steps).filter(([id]) => !id.startsWith('libero/'));
-  const bosses = WORLDS.filter(world => world.levels.some(level => level.boss && profile.steps[sessionKey(world, level)])).length;
   return {
     steps: steps.length, stars: steps.reduce((total, [, step]) => total + step.stars, 0),
     perfect: steps.filter(([, step]) => step.stars === 3).length,
     record: profile.record, improved: profile.progress.improved, reviews: profile.progress.reviews,
-    bosses, items: profile.inventory.length - 1, worlds: bosses, recovered: profile.progress.recovered,
+    recovered: profile.progress.recovered,
   };
 }
