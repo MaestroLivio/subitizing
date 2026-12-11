@@ -307,6 +307,16 @@ body.av-active {
 .av-card-grid article.av-tap-extra { border-style: dashed; border-color: #ffcd7388; background: #243f4d; }
 .av-card-grid article.av-tap-extra .av-kicker { color: var(--av-gold); }
 .av-card-grid article.av-tap-extra .av-button { margin-top: .15rem; }
+/* Il video si guarda dentro il percorso: la card occupa la riga intera e il
+   lettore sta lì, senza cambiare schermata. */
+.av-card-grid article.av-film-open { grid-column: 1 / -1; }
+.av-inline-film { width: 100%; display: grid; gap: .45rem; }
+.av-inline-film > summary { list-style: none; cursor: pointer; }
+.av-inline-film > summary::-webkit-details-marker { display: none; }
+.av-inline-film > summary::marker { content: ''; }
+.av-inline-film .av-film-slot { width: 100%; max-width: 48rem; }
+.av-inline-film video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .6rem; background: #000; }
+.av-inline-film .av-film-more { font-size: .9rem; }
 .av-card-grid article > .av-icon { color: var(--av-gold); width: 2rem; height: 2rem; }
 .av-card-grid article > .av-mascot { width: 5.2rem; }
 .av-card-grid article p, .av-panel-box p { color: #e0e9d9; }

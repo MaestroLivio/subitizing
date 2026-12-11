@@ -35,7 +35,10 @@ La schermata iniziale è **Argomenti**. Sei argomenti, ognuno con le sue tappe:
 Ogni argomento ha **12–14 tappe** (banco, strumento, prova, verifica), tutte
 **sempre aperte**: l’ordine è un consiglio, non un cancello. **Video, serie
 graduate e percorsi guidati non sono sezioni a parte**: si incontrano fra una
-tappa e l’altra, al punto in cui servono, e riportano al percorso. I progressi
+tappa e l’altra, al punto in cui servono, e riportano al percorso. **Il video si
+guarda dentro la card**, senza cambiare schermata: le didascalie ci sono, il
+volume segue le impostazioni e la card si allarga finché il lettore è aperto; «A
+tutto schermo» apre il player con i capitoli. I progressi
 sono sobri: **stelle, XP, serie e traguardi**. Non ci sono storie, personaggi,
 monete, forzieri o negozi.
 

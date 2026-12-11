@@ -201,12 +201,72 @@ const KIND_ICON = { lab: 'grid', active: 'spark', story: 'flag', boss: 'target' 
 const MEDIA_LOOK = { video: ['video', 'Video'], serie: ['target', 'Serie'], percorso: ['map', 'Percorso'] };
 function mediaCard(item) {
   const [glyph, label] = MEDIA_LOOK[item.kind] || MEDIA_LOOK.video;
+  // Il video si guarda qui, senza uscire dal percorso: la card si allarga e
+  // compare il lettore. «A tutto schermo» resta per chi vuole i capitoli.
+  const film = item.kind === 'video' && item.src
+    ? `<details class="av-inline-film">
+        <summary class="av-button av-main">${icon('play')} Guarda qui</summary>
+        <div class="av-film-slot" data-src="${esc(item.src)}" data-captions="${esc(item.captions || '')}"
+          data-label="${esc(item.title)}"></div>
+        <p class="av-film-more">${link('A tutto schermo', item.href, 'video')}</p>
+      </details>`
+    : link(item.action, item.href, glyph);
   return `<article class="av-tap-card av-tap-extra av-tap-${item.kind}">
     <p class="av-kicker">${label} · fra le tappe</p>
     <h3>${icon(glyph)} ${esc(item.title)}</h3>
     <p>${esc(item.note)}</p>
-    ${link(item.action, item.href, glyph)}
+    ${film}
   </article>`;
+}
+
+// Un solo video per volta, volume dalle impostazioni, didascalie se ci sono.
+function bindInlineFilms() {
+  const prefs = current().settings;
+  const films = () => [...host.querySelectorAll('.av-inline-film video')];
+  for (const details of host.querySelectorAll('.av-inline-film')) {
+    const slot = details.querySelector('.av-film-slot');
+    const build = () => {
+      if (slot.querySelector('video')) return null;
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.src = slot.dataset.src;
+      video.setAttribute('aria-label', slot.dataset.label || 'Video');
+      if (slot.dataset.captions) {
+        const track = document.createElement('track');
+        track.kind = 'captions';
+        track.src = slot.dataset.captions;
+        track.srclang = 'it';
+        track.label = 'Italiano';
+        track.default = true;
+        video.append(track);
+      }
+      video.muted = Boolean(prefs.mute);
+      video.volume = Math.max(0, Math.min(1, (Number(prefs.master) || 75) / 100));
+      video.addEventListener('play', () => {
+        films().filter(other => other !== video).forEach(other => other.pause());
+        audio.video(true);
+      });
+      video.addEventListener('pause', () => audio.video(false));
+      video.addEventListener('ended', () => {
+        audio.video(false);
+        gameEvents.dispatchEvent(new CustomEvent('VIDEO_COMPLETED', { detail: video.getAttribute('src') }));
+      });
+      slot.append(video);
+      return video;
+    };
+    details.addEventListener('toggle', () => {
+      // La card resta larga finché il lettore è aperto: mettere in pausa per
+      // leggere non deve rimpicciolire il video.
+      details.closest('article')?.classList.toggle('av-film-open', details.open);
+      if (details.open) {
+        build()?.play().catch(() => {});
+      } else {
+        details.querySelector('video')?.pause();
+      }
+    });
+  }
 }
 
 function topics() {
@@ -274,6 +334,8 @@ function topic(worldId) {
     </section>
     <h2>Le tappe</h2>
     <div class="av-card-grid av-tap-grid">${stage.join('')}</div>`);
+  bindInlineFilms();
+  dispose = () => { host.querySelectorAll('.av-inline-film video').forEach(video => video.pause()); };
   audio.world(world);
   focusTitle();
 }

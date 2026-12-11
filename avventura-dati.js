@@ -152,7 +152,8 @@ for (const world of WORLDS) world.taps = TAPS[world.id] || [];
 const MEDIA = {
   foresta: [
     { after: 2, kind: 'video', title: 'Guarda: le cinquine nel nido', action: 'Guarda la lezione',
-      note: 'La lezione V1, dieci minuti', href: '#/corso/v1' },
+      note: 'La lezione V1, dieci minuti', href: '#/corso/v1',
+      src: 'media/v1.mp4', captions: 'captions/v1.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: riconoscere i gruppi', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/foresta' },
     { after: 8, kind: 'percorso', title: 'Percorso guidato: le cinquine', action: 'Segui il percorso',
@@ -160,7 +161,8 @@ const MEDIA = {
   ],
   piazza: [
     { after: 2, kind: 'video', title: 'Guarda: decine e unità fino a 100', action: 'Guarda la lezione',
-      note: 'La lezione V3, dieci minuti', href: '#/corso/v3' },
+      note: 'La lezione V3, dieci minuti', href: '#/corso/v3',
+      src: 'media/v3.mp4', captions: 'captions/v3.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: decine e cambi', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/piazza' },
     { after: 9, kind: 'percorso', title: 'Percorso guidato: le decine', action: 'Segui il percorso',
@@ -168,7 +170,8 @@ const MEDIA = {
   ],
   ponti: [
     { after: 2, kind: 'video', title: 'Guarda: passare la decina', action: 'Guarda la lezione',
-      note: 'La lezione V4, dieci minuti', href: '#/corso/v4' },
+      note: 'La lezione V4, dieci minuti', href: '#/corso/v4',
+      src: 'media/v4.mp4', captions: 'captions/v4.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: i salti alla decina', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/ponti' },
     { after: 9, kind: 'percorso', title: 'Percorso guidato: la tappa alla decina', action: 'Segui il percorso',
@@ -176,7 +179,8 @@ const MEDIA = {
   ],
   officina: [
     { after: 2, kind: 'video', title: 'Guarda: togliere e correggere', action: 'Guarda la lezione',
-      note: 'La lezione V4, dieci minuti', href: '#/corso/v4' },
+      note: 'La lezione V4, dieci minuti', href: '#/corso/v4',
+      src: 'media/v4.mp4', captions: 'captions/v4.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: sottrarre e correggere', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/officina' },
     { after: 9, kind: 'percorso', title: 'Percorso guidato: il calcolo flessibile', action: 'Segui il percorso',
@@ -184,7 +188,8 @@ const MEDIA = {
   ],
   mercato: [
     { after: 2, kind: 'video', title: 'Guarda: la bottega e il resto', action: 'Guarda gli esercizi',
-      note: 'L’eserciziario X1, con il modulo «La bottega»', href: '#/eserciziario/x1' },
+      note: 'L’eserciziario X1, con il modulo «La bottega»', href: '#/eserciziario/x1',
+      src: 'media/x1.mp4', captions: 'captions/x1.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: pagare e dare il resto', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/mercato' },
     { after: 8, kind: 'percorso', title: 'Percorso guidato: gli euro', action: 'Segui il percorso',
@@ -192,7 +197,8 @@ const MEDIA = {
   ],
   misure: [
     { after: 2, kind: 'video', title: 'Guarda: la bilancia e i pesetti', action: 'Guarda il video',
-      note: 'Il video di approfondimento sulla bilancia', href: '#/materiali/video/bilancia' },
+      note: 'Il video di approfondimento sulla bilancia', href: '#/materiali/video/bilancia',
+      src: 'media/approfondimenti/bilancia.mp4', captions: 'captions/materiali/bilancia.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: comporre e confrontare masse', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/misure' },
   ],
