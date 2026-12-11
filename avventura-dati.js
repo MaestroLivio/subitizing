@@ -183,8 +183,8 @@ const MEDIA = {
       note: 'Clip, domande e prove una dopo l’altra', href: '#/percorso/calcolo' },
   ],
   mercato: [
-    { after: 2, kind: 'video', title: 'Guarda: euro, cambi e resto', action: 'Guarda gli esercizi',
-      note: 'L’eserciziario X1, dieci minuti', href: '#/eserciziario/x1' },
+    { after: 2, kind: 'video', title: 'Guarda: la bottega e il resto', action: 'Guarda gli esercizi',
+      note: 'L’eserciziario X1, con il modulo «La bottega»', href: '#/eserciziario/x1' },
     { after: 5, kind: 'serie', title: 'Serie graduate: pagare e dare il resto', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/mercato' },
     { after: 8, kind: 'percorso', title: 'Percorso guidato: gli euro', action: 'Segui il percorso',
