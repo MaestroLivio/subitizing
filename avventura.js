@@ -84,7 +84,29 @@ function layout(body, kind = 'panel') {
       <a class="av-button" href="${href('mappa')}" aria-label="Torna agli argomenti">${icon('map')}<span class="av-compact-hide">Torna agli argomenti</span></a>${compactBtn}
     </nav>${body}<p class="av-notice" role="status" ${toastText ? '' : 'hidden'}>${esc(toastText)}</p>`;
   applyCompact();
+  watchButtonTitles(host);
   host.querySelector('[data-cmd="compact"]')?.addEventListener('click', toggleCompact);
+}
+
+// Ogni comando ha una descrizione al passaggio del mouse: quella esplicita
+// (`title` o `aria-label`) oppure, se manca, la sua etichetta visibile. Vale
+// anche per i pezzi ridisegnati dopo (cassetta della lavagna, banco), perciò
+// un osservatore riapplica le descrizioni a ogni cambiamento del DOM.
+let titleWatch = null;
+function addButtonTitles(scope = host) {
+  if (!scope) return;
+  for (const control of scope.querySelectorAll('button, a.av-button, summary, [role="button"]')) {
+    if (control.title) continue;
+    const name = control.getAttribute('aria-label') || control.textContent.replace(/\s+/g, ' ').trim();
+    if (name) control.title = name;
+  }
+}
+function watchButtonTitles(root) {
+  addButtonTitles(root);
+  titleWatch?.disconnect();
+  if (typeof MutationObserver === 'undefined') return;
+  titleWatch = new MutationObserver(() => addButtonTitles(root));
+  titleWatch.observe(root, { childList: true, subtree: true });
 }
 
 // Applica (o toglie) la modalità compatta. Non tocca i contenuti didattici:
@@ -554,9 +576,17 @@ function lessonScene(lesson, options = {}) {
   const steps = lesson.steps || [];
   const skipLabel = tap ? 'Salta il tutorial' : 'Torna alla prova';
   let step = -1;
+  let autoNext = null;
   const skip = () => {
     if (tap && world) adventureStore.update(profile => markTapLesson(profile, world.id, tap.id, 'skipped'));
     onDone?.(false);
+  };
+  // Fine del tutorial: si prosegue da soli verso l'esercizio. Il pulsante
+  // resta per chi vuole partire subito, senza aspettare.
+  const finish = () => {
+    if (autoNext) { clearTimeout(autoNext); autoNext = null; }
+    if (tap && world) adventureStore.update(profile => markTapLesson(profile, world.id, tap.id, 'done'));
+    onDone?.(true);
   };
   function draw() {
     dispose?.();
@@ -567,9 +597,25 @@ function lessonScene(lesson, options = {}) {
       }
     }
     const finished = step === steps.length;
-    const text = finished ? 'Il progetto e il calcolo raccontano la stessa cosa.' :
+    const autoAdvance = finished && Boolean(onDone);
+    const text = finished ? `Il progetto e il calcolo raccontano la stessa cosa.${autoAdvance ? ' La prova comincia tra poco.' : ''}` :
       step < 0 ? (demo.length ? 'Guarda i riquadri: qui impari lo strumento e il gesto giusto.' : 'Guarda come si risolve questo esempio. Poi toccherà a te, con altri dati.') : steps[step][0];
     const result = finished && example && labMove(example, input, 'submit').correct;
+    // Un solo posto decide i pulsanti: chi ha un esercizio dopo il tutorial
+    // vede «Ora prova tu» anche alla fine, non più «Rivedi l’esempio».
+    const actions = [];
+    if (step >= 0 && steps.length) actions.push(button('Passo precedente', 'lesson-prev', 'arrow'));
+    if (steps.length && !finished) {
+      actions.push(button(step < 0 ? 'Mostra il primo passo sul banco' : step === steps.length - 1 ? 'Controlla l’esempio' : 'Mostra il prossimo passo', 'lesson-next', 'arrow', true));
+    } else if (finished && onDone) {
+      actions.push(button(reviewing ? 'Torna alla prova' : 'Ora prova tu', 'lesson-done', 'arrow', true));
+    } else if (demo.length && !reviewing) {
+      actions.push(button('Ho capito, prova tu', 'lesson-done', 'arrow', true));
+    } else if (finished && standalone) {
+      actions.push(button('Rivedi l’esempio', 'lesson-restart', 'arrow'));
+    } else if (reviewing) {
+      actions.push(button('Torna alla prova', 'lesson-done', 'arrow', true));
+    }
     layout(`<section class="av-laboratory-arena lab-lesson" data-world="${example?.skillWorld || (world?.id || 'foresta')}">
       <header class="lab-header">
         <div class="av-actions av-lesson-skip">${button(skipLabel, 'lesson-skip')}</div>
@@ -593,11 +639,7 @@ function lessonScene(lesson, options = {}) {
         <p tabindex="-1" data-lesson-text aria-live="polite">${esc(text)}</p>
         <ol class="sr-only">${steps.map(([label], index) => `<li ${index === step ? 'aria-current="step"' : ''}>${esc(label)}</li>`).join('')}</ol>
         <div class="av-actions">
-        ${step >= 0 && steps.length ? button('Passo precedente', 'lesson-prev', 'arrow') : ''}
-        ${steps.length && !finished ? button(step < 0 ? 'Mostra il primo passo sul banco' : step === steps.length - 1 ? 'Controlla l’esempio' : 'Mostra il prossimo passo', 'lesson-next', 'arrow', true) :
-          demo.length ? button('Ho capito, prova tu', 'lesson-done', 'arrow', true) :
-          standalone ? button('Rivedi l’esempio', 'lesson-restart', 'arrow') : !reviewing ? button('Ora prova tu', 'lesson-done', 'arrow', true) : ''}
-        ${reviewing ? button('Torna alla prova', 'lesson-done', 'arrow', true) : ''}
+        ${actions.join('')}
         </div>
       </section>
       ${result ? '<p class="lab-feedback" role="status">Esempio completato: il calcolo è corretto.</p>' : ''}
@@ -620,10 +662,7 @@ function lessonScene(lesson, options = {}) {
     root.querySelector('[data-cmd=lesson-next]')?.addEventListener('click', () => { step++; draw(); });
     root.querySelector('[data-cmd=lesson-prev]')?.addEventListener('click', () => { step--; draw(); });
     root.querySelector('[data-cmd=lesson-restart]')?.addEventListener('click', () => { step = -1; draw(); });
-    root.querySelector('[data-cmd=lesson-done]')?.addEventListener('click', () => {
-      if (tap && world) adventureStore.update(profile => markTapLesson(profile, world.id, tap.id, 'done'));
-      onDone?.(true);
-    });
+    root.querySelector('[data-cmd=lesson-done]')?.addEventListener('click', finish);
     root.querySelectorAll('[data-demo-answer]').forEach(control => {
       control.addEventListener('click', () => {
         control.parentElement.querySelectorAll('[data-demo-answer]').forEach(item => item.setAttribute('aria-pressed', String(item === control)));
@@ -634,7 +673,8 @@ function lessonScene(lesson, options = {}) {
       if (event.key === 'ArrowRight' && step < steps.length) { event.preventDefault(); step++; draw(); }
       if (event.key === 'ArrowLeft' && step > -1) { event.preventDefault(); step--; draw(); }
     };
-    dispose = () => { films.forEach(film => film.pause()); audio.video(false); };
+    dispose = () => { clearTimeout(autoNext); autoNext = null; films.forEach(film => film.pause()); audio.video(false); };
+    if (autoAdvance) autoNext = setTimeout(finish, 3800);
     if (step < 0) focusTitle();
     else root.querySelector('[data-lesson-text]').focus({ preventScroll: true });
   }
@@ -1216,6 +1256,8 @@ function continueRun(world, level, mode, run) {
 
 export function leaveAdventure() {
   if (!host) return;
+  titleWatch?.disconnect();
+  titleWatch = null;
   dispose?.();
   dispose = null;
   clearTimeout(toastTimer);

@@ -386,8 +386,16 @@ export function renderLab(round, input, options = {}) {
         <button type="button" class="lab-stock-title" data-lab="return" aria-label="Magazzino: restituisci il pezzo selezionato">▣ <span>Magazzino</span></button>
         <div class="lab-stock-content">${round.weigh ? btn('<span class="lab-chest">▰</span>', 'chest', '', 'aria-label="Posa o riprendi il cofanetto"') : ''}
         ${colors.map(color => `<div class="lab-stock-row" style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':color==='blue'?'#0284C7':'#F97316'}">
-          ${supplies(tool).map(n=>btn(`${artFor({value:n,color})}<small class="lab-stock-number">${colors.length===2?`<span aria-hidden="true">${color==='blue'?'◆':'●'}</span> `:''}${n}</small>`, 'add', `${color}:${n}`,
-            `aria-label="Prendi ${n} ${round.complement ? n === 1 ? 'posto' : 'posti' : tool==='monete'?'euro':tool==='bilancia'?'grammi':color==='blue'?'elementi blu':round.skillWorld==='officina'?'componenti viola':'elementi arancioni'}" data-drag-source="${color}:${n}"`)).join('')}</div>`).join('')}</div>
+          ${supplies(tool).map(n=>{
+            const what = round.complement ? (n === 1 ? 'posto' : 'posti')
+              : tool === 'monete' ? 'euro'
+              : tool === 'bilancia' ? (n === 1 ? 'grammo' : 'grammi')
+              : color === 'blue' ? (n === 1 ? 'elemento blu' : 'elementi blu')
+              : round.skillWorld === 'officina' ? (n === 1 ? 'componente viola' : 'componenti viola')
+              : (n === 1 ? 'elemento arancione' : 'elementi arancioni');
+            return btn(`${artFor({value:n,color})}<small class="lab-stock-number">${colors.length===2?`<span aria-hidden="true">${color==='blue'?'◆':'●'}</span> `:''}${n}</small>`, 'add', `${color}:${n}`,
+              `aria-label="Prendi ${n} ${what}" title="Prendi ${n} ${what}" data-drag-source="${color}:${n}"`);
+          }).join('')}</div>`).join('')}</div>
       </div>
       ${numberLine}
       ${round.weigh && state.chest ? `<div class="lab-balance" role="img" aria-label="${outcome==='equal'?'Piatti in equilibrio':outcome==='low'?'Scende il cofanetto':'Scendono i pesetti'}">${balanceArt('Cofanetto',outcome,null,esc,'chest')}</div>` : ''}
@@ -395,14 +403,14 @@ export function renderLab(round, input, options = {}) {
       <div class="lab-table">${zones.map(zone=>{
         let offset=0;
         return `<section class="lab-zone" data-drop-zone="${zone}">
-          ${btn(names[zone],'zone',zone,`aria-label="${names[zone]}. Sposta qui il pezzo selezionato."`)}
+          ${btn(names[zone],'zone',zone,`aria-label="${names[zone]}. Sposta qui il pezzo selezionato." title="${names[zone]}: riquadro di lavoro; qui arriva il pezzo selezionato."`)}
           <div class="lab-items">${state.pieces.filter(p=>p.zone===zone).map((p,i)=>{
             const art=artFor(p,offset); offset+=p.value;
             const material = round.complement ? (p.value === 1 ? 'posto' : 'posti') : p.color === 'blue' ? 'blu' : round.skillWorld === 'officina' ? 'viola' : 'arancioni';
             return btn(`${colors.length===2?`<span class="lab-origin" aria-hidden="true">${p.color==='blue'?'◆':'●'}</span>`:''}${art}`,'select',p.id,`tabindex="0" aria-pressed="${state.grouping ? state.groupSelection.includes(p.id) : state.selected===p.id}" data-piece-id="${p.id}" aria-label="${p.value} ${material}, ${names[zone]}. ${state.grouping ? 'Seleziona per ricomporre.' : 'Tocca due volte per restituire.'}" style="--piece-color:${round.skillWorld==='officina'?'#8B5CF6':p.color==='blue'?'#0284C7':'#F97316'}"`);
           }).join('')}</div></section>`;
       }).join('')}</div>
-      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span> Scomponi','split','','aria-label="Scomponi il gruppo selezionato in pezzi più piccoli"')}
+      <div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span>','split','',`aria-label="Scomponi il gruppo selezionato in pezzi più piccoli" title="Scomponi: separa il gruppo selezionato in pezzi più piccoli"`)}
         ${btn(`<span aria-hidden="true">→←</span>${state.grouping ? ' Riunisci la selezione' : ''}`,'group','',
           `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Ricomponi il pezzo selezionato con gli altri dello stesso colore in una cinquina o in una decina'}" title="${tool==='monete'?'Cambia':'Ricomponi'}"`)}
         <span class="lab-tool-name">${esc(LAB_TOOLS[tool])}</span></div>
