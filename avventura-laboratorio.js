@@ -395,7 +395,7 @@ export function renderLab(round, input, options = {}) {
       <div class="lab-table">${zones.map(zone=>{
         let offset=0;
         return `<section class="lab-zone" data-drop-zone="${zone}">
-          ${btn(`${names[zone]} · ${total[zone]}`,'zone',zone,`aria-label="${names[zone]}, ${total[zone]}. Sposta qui il pezzo selezionato."`)}
+          ${btn(names[zone],'zone',zone,`aria-label="${names[zone]}. Sposta qui il pezzo selezionato."`)}
           <div class="lab-items">${state.pieces.filter(p=>p.zone===zone).map((p,i)=>{
             const art=artFor(p,offset); offset+=p.value;
             const material = round.complement ? (p.value === 1 ? 'posto' : 'posti') : p.color === 'blue' ? 'blu' : round.skillWorld === 'officina' ? 'viola' : 'arancioni';
