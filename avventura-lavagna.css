@@ -1,68 +1,191 @@
 /* La lavagna libera: gli stessi artefatti del banco, ma senza compito.
-   Il foglio è quadrettato, i pezzi si posano dove si vuole e il totale
-   resta in basso, fuori dalla superficie di lavoro. */
+   Il foglio prende tutto lo spazio che resta; i comandi vivono in pannelli
+   flottanti che si chiudono in una linguetta, così il foglio può crescere.
+   La trama del foglio non è decorazione: è il riferimento per posare i pezzi. */
 
 .av-active #main:has(.lav) { width: 100%; }
-.lav { max-width: none; display: grid; gap: .6rem; }
+.lav { max-width: none; display: grid; gap: .5rem; }
 
-/* --- barra dei comandi ---------------------------------------------------- */
-.lav-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
-  padding: .45rem .55rem; border: 1px solid #8ba9a6; border-radius: .9rem; background: #24404c;
-}
-.lav-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-/* Due corsie solo su telefono: qui il contenitore è trasparente al layout. */
-.lav-bar-row { display: contents; }
-.lav-bar .av-button { min-height: 44px; padding: .3rem .65rem; font-size: .9rem; }
-.lav-icon-btn { min-width: 44px; font-size: 1.2rem; padding: .2rem; }
-.lav-toggles { display: flex; flex-wrap: wrap; gap: .3rem; margin-left: auto; }
-.lav-toggle {
-  display: inline-flex; align-items: center; gap: .4rem;
-  min-height: 44px; padding: .2rem .4rem; font-size: .85rem; color: #dbead8;
-}
-.lav-toggle input { width: 20px; height: 20px; accent-color: #ffcd73; }
+/* --- il palco: foglio sopra, pannelli flottanti sotto -------------------- */
+.lav-stage { display: flex; flex-direction: column; gap: .5rem; min-width: 0; min-height: 0; }
 
-/* --- corpo: cassetta a sinistra, foglio a destra -------------------------- */
-/* Nel DOM il foglio viene prima della cassetta: su telefono si apre sul
-   foglio e la cassetta sta sotto, dove si arriva scorrendo. Da 860 px in su
-   la cassetta torna a sinistra con una disposizione esplicita. */
-.lav-body {
-  display: grid; grid-template-columns: clamp(210px, 22vw, 290px) minmax(0, 1fr);
-  gap: .6rem; align-items: start;
+/* --- il foglio ------------------------------------------------------------ */
+.lav-board {
+  position: relative; flex: 1 1 auto; min-height: clamp(320px, 54dvh, 68dvh); width: 100%;
+  border: 2px solid #6d8c88; border-radius: 1rem;
+  background-color: var(--paper-bg, #fbf6e4);
+  background-image: radial-gradient(circle at 1px 1px, var(--paper-ink, #b4c4bb) 1.4px, transparent 1.5px);
+  background-size: var(--paper-size, 22px) var(--paper-size, 22px);
+  overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  isolation: isolate;
 }
-.lav-palette { grid-column: 1; grid-row: 1; }
-.lav-stage { grid-column: 2; grid-row: 1; }
+.lav-board:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
 
-.lav-palette {
-  display: grid; gap: .45rem; min-width: 0;
-  padding: .45rem; border: 1px solid #8ba9a6; border-radius: 1rem; background: #29444f;
+/* Quattro trame: puntini, quadretti, righe, triangoli. Il colore e la
+   grandezza arrivano dai due cursori del pannello «Trama». */
+.lav-board.pattern-squares {
+  background-image:
+    linear-gradient(to right, var(--paper-ink-soft, #b4c4bb66) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-ink-soft, #b4c4bb66) 1px, transparent 1px);
+  background-size: var(--paper-size, 22px) var(--paper-size, 22px);
 }
-/* La cassetta si chiude: il foglio resta da solo e la barra si accorcia. */
-.lav-palette-title {
-  display: flex; align-items: center; justify-content: space-between; gap: .4rem;
-  min-height: 44px; padding: .1rem .25rem; cursor: pointer; list-style: none;
-  font-weight: 850; color: #ffe4a8; border-radius: .6rem;
+.lav-board.pattern-lines {
+  background-image: linear-gradient(to bottom, var(--paper-ink-soft, #b4c4bb66) 1px, transparent 1px);
+  background-size: 100% var(--paper-size, 22px);
 }
-.lav-palette-title::-webkit-details-marker { display: none; }
-.lav-palette-title::after { content: '▾'; font-size: 1.05rem; line-height: 1; transition: transform .2s; }
-.lav-palette:not([open]) .lav-palette-title::after { transform: rotate(-90deg); }
-.lav-palette-title:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
-.lav-palette:not([open]) { padding: 0 .3rem; }
-.lav-palette:not([open]) > :not(summary) { display: none; }
-/* Con la cassetta chiusa la colonna sinistra non serve più. */
-.lav-body:has(.lav-palette:not([open])) { grid-template-columns: minmax(0, 1fr); }
-.lav-body:has(.lav-palette:not([open])) .lav-palette,
-.lav-body:has(.lav-palette:not([open])) .lav-stage { grid-column: 1; grid-row: auto; }
-.lav-tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
-.lav-tab {
-  min-height: 44px; padding: .25rem .55rem; border: 1px solid #7d9996; border-radius: .7rem;
-  background: #1f3a46; color: #f2f8e8; font: inherit; font-size: .82rem; font-weight: 760;
+.lav-board.pattern-triangles {
+  background-image:
+    linear-gradient(45deg, transparent 47%, var(--paper-ink-soft, #b4c4bb66) 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, var(--paper-ink-soft, #b4c4bb66) 47% 53%, transparent 53%),
+    linear-gradient(to bottom, var(--paper-ink-soft, #b4c4bb66) 1px, transparent 1px);
+  background-size: var(--paper-size, 22px) var(--paper-size, 22px), var(--paper-size, 22px) var(--paper-size, 22px), 100% var(--paper-size, 22px);
+}
+
+/* La griglia di allineamento si accende sopra la trama, sotto i pezzi: ha la
+   stessa misura della trama, così il pezzo che si posa cade dove si vede. */
+.lav-board.snap::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--paper-ink-soft, #b4c4bb66) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--paper-ink-soft, #b4c4bb66) 1px, transparent 1px);
+  background-size: var(--paper-size, 22px) var(--paper-size, 22px);
+}
+
+/* Segni liberi: penna, riga e punti stanno sotto i pezzi ma sopra il foglio. */
+.lav-ink {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+  pointer-events: none; overflow: visible;
+}
+.lav-marquee {
+  position: absolute; z-index: 5; border: 2px dashed #0284C7; background: #0284C71f;
+  border-radius: .35rem; pointer-events: none;
+}
+.lav-marquee[hidden] { display: none; }
+.lav-board.drawing { cursor: crosshair; touch-action: none; }
+.lav-board.texting { cursor: text; }
+.lav-board.erasing { cursor: cell; }
+.lav-board.multi { touch-action: none; }
+.lav-board.multi .lav-piece { cursor: pointer; }
+
+/* Il posto che accoglierà il pezzo: si accende durante il trascinamento. */
+.lav-anchor {
+  position: absolute; z-index: 3; box-sizing: border-box; pointer-events: none;
+  border: 2px dashed #0284C7; border-radius: .35rem; background: #0284C71f;
+  transition: left .08s linear, top .08s linear, width .08s linear, height .08s linear;
+}
+.lav-anchor[hidden] { display: none; }
+.lav-piece.anchor-host { outline: 3px dashed #0284c7; outline-offset: 2px; }
+
+.lav-empty {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; gap: .35rem;
+  margin: 0; padding: 1rem; text-align: center; color: #5a6b66; font-weight: 700;
+}
+.lav-empty[hidden] { display: none; }
+.lav-empty small { font-weight: 600; font-size: .8rem; }
+.lav-only-small { display: none; }
+
+/* --- i pezzi -------------------------------------------------------------- */
+.lav-piece {
+  position: absolute; z-index: 2; display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  /* Il pezzo è largo quanto il suo contenuto: senza questo, un pezzo vicino al
+     bordo destro si restringe perché il pulsante si adatta allo spazio che
+     resta e la regola globale `svg {max-width:100%}` taglia il disegno. */
+  width: max-content;
+  padding: 0; border: 0; border-radius: .35rem; background: transparent; box-shadow: none;
+  color: inherit; cursor: grab; touch-action: none;
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  filter: drop-shadow(0 2px 1px #0000002e);
+}
+.lav-piece .lav-art svg, .lav-piece .lav-art img { max-width: none; max-height: none; }
+.lav-piece:active, .lav-piece.dragging { cursor: grabbing; }
+.lav-piece.selected { z-index: 4; outline: 3px solid #0284C7; outline-offset: 4px; background: #0284c714; }
+.lav-piece.dragging { z-index: 4; }
+.lav-art { display: grid; place-items: center; pointer-events: none; }
+.lav-svg { display: block; width: var(--size, 64px); height: auto; }
+.lav-five { display: inline-flex; gap: 3px; align-items: center; }
+.lav-art img.money-image { width: var(--size, 56px); height: auto; }
+.lav-art .lab-unit { pointer-events: none; }
+
+/* Casella di testo: si scrive nel pannello dell'oggetto, non in una finestra. */
+.lav-text-piece { background: #ffffffd9; border: 1px dashed #0284c766; padding: .12em .3em; }
+.lav-text {
+  display: block; font-size: var(--font, 32px); line-height: 1.15; color: #172f40;
+  white-space: pre-wrap; text-align: left; max-width: 70vw; overflow-wrap: anywhere;
+}
+.lav-text:empty::before { content: 'Scrivi…'; opacity: .45; font-style: italic; }
+
+/* --- pannelli flottanti -------------------------------------------------- */
+.lav-float {
+  flex: none; min-width: 0; border: 1px solid #8ba9a6; border-radius: 1rem;
+  background: #24404ccc; box-shadow: 0 10px 26px #00000038;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.lav-float[hidden] { display: none; }
+.lav-float-handle {
+  display: flex; align-items: center; gap: .4rem; width: 100%; min-height: 40px;
+  padding: .25rem .6rem; border: 0; border-radius: 1rem; background: transparent; cursor: pointer;
+  color: #ffe4a8; font: inherit; font-size: .84rem; font-weight: 850; text-align: left;
+}
+.lav-float-handle:hover { background: #ffffff12; }
+.lav-float-handle:focus-visible { outline: 3px solid #ffcd73; outline-offset: -2px; }
+.lav-float-handle svg { width: 20px; height: 20px; flex: none; }
+.lav-float-handle .lav-chev { margin-left: auto; width: 18px; height: 18px; transition: transform .2s; }
+.lav-float.folded .lav-float-handle .lav-chev { transform: rotate(-90deg); }
+.lav-float.folded .lav-float-body { display: none !important; }
+.lav-float.folded { border-radius: 1rem; }
+.lav-float-body {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  padding: 0 .45rem .45rem;
+}
+.lav-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.lav-bar-group + .lav-bar-group { padding-left: .4rem; border-left: 1px dashed #42606a; }
+.lav-bar-group[hidden] { display: none; }
+
+/* Solo icone: ogni comando ha la sua descrizione al passaggio del mouse. */
+.lav-ibtn {
+  display: grid; place-items: center; width: 42px; height: 42px; min-height: 42px; padding: 0;
+  border: 1px solid #7d9996; border-radius: .7rem; background: #1f3a46; color: #f2f8e8;
   cursor: pointer;
 }
+.lav-ibtn:hover { border-color: #ffcd73; background: #1d3d4c; }
+.lav-ibtn[aria-pressed="true"] { background: #ffcd73; border-color: #ffe4a8; color: #172f40; }
+.lav-ibtn:disabled { opacity: .42; cursor: default; }
+.lav-ibtn:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
+.lav-ibtn svg { width: 22px; height: 22px; }
+.lav-tools .lav-float-body { gap: .35rem; }
+
+/* Pannello della trama: trame, colori, sfondo, grandezza. */
+.lav-paper-panel .lav-float-body { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+.lav-paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+.lav-paper-choice {
+  display: flex; align-items: center; gap: .35rem; min-height: 42px; padding: .25rem .5rem;
+  border: 1px solid #7d9996; border-radius: .7rem; background: #1f3a46; color: #f2f8e8;
+  font: inherit; font-size: .8rem; font-weight: 760; cursor: pointer;
+}
+.lav-paper-choice:hover { border-color: #ffcd73; }
+.lav-paper-choice[aria-pressed="true"] { background: #ffcd73; border-color: #ffe4a8; color: #172f40; }
+.lav-paper-choice svg { width: 20px; height: 20px; flex: none; }
+.lav-paper-row { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lav-paper-size {
+  display: grid; gap: .2rem; font-size: .8rem; font-weight: 800; color: #ffe4ac;
+}
+.lav-paper-size output { font-variant-numeric: tabular-nums; }
+.lav-paper-size input { width: 100%; min-height: 36px; accent-color: #ffcd73; }
+
+/* --- cassetta degli artefatti -------------------------------------------- */
+.lav-palette .lav-float-body { display: grid; gap: .4rem; }
+.lav-tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.lav-tab {
+  display: flex; align-items: center; gap: .3rem;
+  min-height: 42px; padding: .25rem .55rem; border: 1px solid #7d9996; border-radius: .7rem;
+  background: #1f3a46; color: #f2f8e8; font: inherit; font-size: .8rem; font-weight: 760;
+  cursor: pointer;
+}
+.lav-tab svg { width: 18px; height: 18px; }
 .lav-tab[aria-pressed="true"] { background: #ffcd73; border-color: #ffe4a8; color: #172f40; }
 .lav-shelf {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: .35rem; max-height: 52dvh; overflow: auto; padding: .15rem;
+  gap: .35rem; max-height: 30dvh; overflow: auto; padding: .15rem;
   scrollbar-width: thin;
 }
 .lav-item {
@@ -82,83 +205,20 @@
 .lav-color > span { display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--swatch); }
 .lav-color[aria-pressed="true"] { border-color: #ffcd73; box-shadow: 0 0 0 2px #ffcd7344; }
 
-/* --- il foglio ------------------------------------------------------------ */
-.lav-stage { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
-.lav-board {
-  position: relative; min-height: clamp(320px, 56dvh, 70dvh); width: 100%;
-  border: 2px solid #6d8c88; border-radius: 1rem;
-  background-color: #fbf6e4;
-  background-image:
-    radial-gradient(circle at 1px 1px, #b4c4bb 1.4px, transparent 1.5px);
-  background-size: 22px 22px;
-  overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none;
-}
-.lav-board:focus-visible { outline: 3px solid #ffcd73; outline-offset: 2px; }
+/* Il pannello dell'oggetto raccoglie i comandi del pezzo scelto. */
+.lav-object .lav-float-body { display: grid; gap: .4rem; }
 
-/* Il foglio quadrettato: le stesse 22 px dei puntini, ma a righe. */
-.lav-board.squares {
-  background-image:
-    linear-gradient(to right, #b4c4bb66 1px, transparent 1px),
-    linear-gradient(to bottom, #b4c4bb66 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-.lav-board.snap.squares {
-  background-image:
-    linear-gradient(to right, #b4c4bb33 1px, transparent 1px),
-    linear-gradient(to bottom, #b4c4bb33 1px, transparent 1px);
-  background-size: 5% 100%, 100% 5%;
-}
-
-/* Segni liberi: penna, riga e punti stanno sotto i pezzi ma sopra il foglio. */
-.lav-ink {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; overflow: visible;
-}
-.lav-marquee {
-  position: absolute; border: 2px dashed #0284C7; background: #0284C71f;
-  border-radius: .35rem; pointer-events: none; z-index: 4;
-}
-.lav-marquee[hidden] { display: none; }
-.lav-board.drawing { cursor: crosshair; touch-action: none; }
-.lav-board.erasing { cursor: cell; }
-.lav-board.multi .lav-piece { cursor: pointer; }
-.lav-board.multi { touch-action: none; }
-
-.lav-empty {
-  position: absolute; inset: 0; display: grid; place-content: center; gap: .35rem;
-  margin: 0; padding: 1rem; text-align: center; color: #5a6b66; font-weight: 700;
-}
-.lav-empty small { font-weight: 600; font-size: .8rem; }
-.lav-only-small { display: none; }
-
-.lav-piece {
-  position: absolute; display: grid; place-items: center; min-width: 44px; min-height: 44px;
-  /* Il pezzo è largo quanto il suo contenuto: senza questo, un pezzo vicino al
-     bordo destro si restringe perché il pulsante si adatta allo spazio che
-     resta e la regola globale `svg {max-width:100%}` taglia il disegno. */
-  width: max-content;
-  padding: 0; border: 0; border-radius: .35rem; background: transparent; box-shadow: none;
-  color: inherit; cursor: grab; touch-action: none;
-  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-  filter: drop-shadow(0 2px 1px #0000002e);
-}
-.lav-piece .lav-art svg, .lav-piece .lav-art img { max-width: none; max-height: none; }
-.lav-piece:active, .lav-piece.dragging { cursor: grabbing; }
-.lav-piece.selected { z-index: 2; outline: 3px solid #0284C7; outline-offset: 4px; background: #0284c714; }
-.lav-piece.dragging { z-index: 3; }
-.lav-art { display: grid; place-items: center; pointer-events: none; }
-.lav-svg { display: block; width: var(--size, 64px); height: auto; }
-.lav-five { display: inline-flex; gap: 3px; align-items: center; }
-.lav-art img.money-image { width: var(--size, 56px); height: auto; }
-.lav-art .lab-unit { pointer-events: none; }
-
+/* --- letture fuori dal foglio -------------------------------------------- */
+.lav-status { display: grid; gap: .15rem; }
 .lav-total {
   margin: 0; min-height: 1.6em; font-size: .92rem; font-weight: 760; color: #ffe4ac;
   font-variant-numeric: tabular-nums;
 }
+.lav-total[hidden] { display: none; }
 .lav-readout {
   margin: 0; min-height: 1.4em; font-size: .84rem; line-height: 1.35; color: #d6e6d6;
 }
+.lav-readout[hidden] { display: none; }
 .lav-live { position: absolute; }
 
 /* --- strumenti interattivi ------------------------------------------------ */
@@ -179,15 +239,6 @@
 .lav-art .lav-hit { pointer-events: auto; cursor: pointer; }
 .lav-marker { pointer-events: none; }
 
-/* Griglia di allineamento: cinque punti percentuali. */
-.lav-board.snap {
-  background-image:
-    linear-gradient(to right, #b4c4bb33 1px, transparent 1px),
-    linear-gradient(to bottom, #b4c4bb33 1px, transparent 1px),
-    radial-gradient(circle at 1px 1px, #b4c4bb 1.4px, transparent 1.5px);
-  background-size: 5% 100%, 100% 5%, 22px 22px;
-}
-
 /* --- riquadro degli strumenti (cambio, perline, segnalini, piatti) -------- */
 .lav-menu {
   display: grid; gap: .4rem; min-width: 0; padding: .5rem .6rem; border: 1px solid #8ba9a6;
@@ -198,37 +249,44 @@
 .lav-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .82rem; color: #dbead8; }
 .lav-menu .av-button { min-height: 44px; padding: .25rem .6rem; font-size: .82rem; }
 
+/* Campi della casella di testo. */
+.lav-text-field { display: grid; gap: .2rem; font-size: .8rem; font-weight: 800; color: #ffe4ac; }
+.lav-text-field textarea {
+  min-height: 72px; width: 100%; padding: .4rem .5rem; border-radius: .55rem;
+  border: 1px solid #8ba9a6; background: #fbf6e4; color: #143144;
+  font: inherit; font-size: 1rem; font-weight: 700; resize: vertical;
+}
+.lav-text-size input { width: 100%; min-height: 36px; accent-color: #ffcd73; }
+
 /* --- adattamenti --------------------------------------------------------- */
 @media (max-width: 860px) {
-  .lav-body { grid-template-columns: minmax(0, 1fr); }
-  .lav-palette, .lav-stage { grid-column: 1; grid-row: auto; }
   .lav-only-small { display: block; }
-  /* Due corsie che scorrono in orizzontale: i comandi restano raggiungibili
-     senza impilare quattro righe di pulsanti prima del foglio. */
-  .lav-bar { display: grid; gap: .3rem; }
-  .lav-bar-row {
-    display: flex; flex-wrap: nowrap; align-items: center; gap: .45rem;
-    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
-  }
-  .lav-bar-group { flex: none; flex-wrap: nowrap; width: auto; }
-  .lav-bar-group > .av-button { flex: none; }
-  .lav-toggles { flex: none; margin-left: 0; flex-wrap: nowrap; }
-  .lav-toggle { white-space: nowrap; }
+  /* I comandi vanno a capo invece di scorrere: su un telefono le icone in più
+     non si vedrebbero, e nessuno cerca quello che non sa di avere. Sei per
+     riga, tutte della stessa misura, senza separatori che spezzano la griglia. */
+  .lav-float-body { flex-wrap: wrap; overflow: visible; }
+  .lav-bar-group { flex-wrap: wrap; }
+  .lav-tools .lav-float-body { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lav-tools .lav-bar-group { display: contents; }
+  .lav-tools .lav-ibtn { width: 100%; }
   .lav-shelf {
     grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82px;
     max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: .3rem;
   }
-  .lav-board { min-height: clamp(300px, 48dvh, 60dvh); }
+  .lav-board { min-height: clamp(300px, 46dvh, 58dvh); }
+  .lav-paper-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lav-paper-choice span { display: none; }
+  .lav-paper-choice { justify-content: center; }
 }
 
 @media (max-width: 520px) {
-  .lav-bar .av-button { font-size: .82rem; padding: .25rem .5rem; }
-  .lav-tab { font-size: .76rem; padding: .2rem .45rem; }
+  .lav-tab span { display: none; }
+  .lav-tab { justify-content: center; min-width: 44px; }
+  .lav-ibtn { width: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lav-piece, .lav-item, .lav-tab, .lav-color { transition: none; }
+  .lav-piece, .lav-item, .lav-tab, .lav-color, .lav-anchor { transition: none; }
 }
 
 /* --- linea dei numeri configurabile (v3) --------------------------------- */
@@ -281,9 +339,8 @@
 .lav-piece.hosted { outline: 2px solid #ffcd7355; outline-offset: -2px; }
 
 /* --- schermo ridotto: il foglio prende tutto lo spazio libero ------------ */
-.av-lavagna.av-compact .lav-board { min-height: clamp(360px, calc(100dvh - 11rem), 88dvh); }
-.av-lavagna.av-compact .lav-bar { padding: .3rem .4rem; }
-.av-lavagna.av-compact .lav-palette { position: static; }
+.av-lavagna.av-compact .lav-board { min-height: clamp(360px, calc(100dvh - 10rem), 90dvh); }
+.av-lavagna.av-compact .lav-float-handle { min-height: 36px; }
 @media (max-width: 860px) {
-  .av-lavagna.av-compact .lav-board { min-height: clamp(320px, calc(100dvh - 10rem), 82dvh); }
+  .av-lavagna.av-compact .lav-board { min-height: clamp(320px, calc(100dvh - 9rem), 84dvh); }
 }

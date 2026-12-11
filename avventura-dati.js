@@ -16,7 +16,7 @@ export const REWARDS = { answer: 8, recovered: 4, mission: 18, star: 3, rank: 10
 
 export const DEFAULT_SETTINGS = {
   motion: 'auto', quality: 'high', calm: false, combo: true, particles: true, contrast: false,
-  large: false, textScale: 100, font: 'rounded', mute: false, soundtrack: true, musicTrack: 'world',
+  large: false, textScale: 100, font: 'rounded', caps: false, mute: false, soundtrack: true, musicTrack: 'world',
   master: 75, effects: 55, music: 25, voice: 100,
   haptics: true, lim: false, support: 'auto', difficulty: 'auto',
 };

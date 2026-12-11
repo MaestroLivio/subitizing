@@ -41,8 +41,11 @@ forzieri o negozi.
   posa gli oggetti con un tocco o un trascinamento, può superare il bersaglio e
   correggersi, poi scrive l’equazione. Nessun completamento automatico.
 - **La lavagna libera** (`#/avventura/lavagna`) è un foglio senza obiettivi:
-  artefatti del banco, ancoraggio alla cornice da dieci e alla griglia del cento,
-  linea dei numeri configurabile, denaro e bilancia.
+  artefatti del banco, trama del foglio a quattro disegni (puntini, quadretti,
+  righe, triangoli) con colore e grandezza, ancoraggio alla cornice da dieci,
+  alla griglia del cento e all’abaco con il posto che si accende mentre
+  trascini, linea dei numeri configurabile, denaro, bilancia e caselle di
+  testo. I conteggi restano spenti finché non li chiedi.
 - **Materiali** raccoglie i video, le clip di spiegazione e 243 allenamenti
   individuali. Ogni scheda ha una versione sul banco che conserva consegna,
   dati, campi e figura originali.

@@ -70,6 +70,7 @@ function refreshPrefs() {
   document.body.classList.toggle('av-contrast', prefs.contrast);
   document.body.classList.toggle('av-lim', prefs.lim);
   document.body.classList.toggle('av-simple-font', prefs.font === 'system');
+  document.body.classList.toggle('av-caps', Boolean(prefs.caps));
   const scale = Math.min(160, Math.max(85, Number(prefs.textScale) || 100));
   document.documentElement.style.fontSize = `${scale}%`;
 }
@@ -122,8 +123,13 @@ function applyCompact() {
     button.title = on ? 'Espandi lo schermo' : 'Riduci lo schermo';
     button.innerHTML = `${icon(on ? 'expand' : 'shrink')}<span class="av-compact-hide">${on ? 'Espandi' : 'Riduci'}</span>`;
   }
-  // La cassetta degli artefatti si chiude: si riapre dal suo titolo.
-  for (const fold of host?.querySelectorAll('[data-fold="palette"]') || []) fold.open = !on;
+  // I pannelli si chiudono: la cassetta degli artefatti della lavagna (che ha
+  // un titolo cliccabile) e qualunque altro `<details>` pieghevole.
+  for (const fold of host?.querySelectorAll('[data-fold]') || []) {
+    if (fold.tagName === 'DETAILS') { fold.open = !on; continue; }
+    fold.setAttribute('aria-expanded', String(!on));
+    fold.closest('.lav-float')?.classList.toggle('folded', on);
+  }
 }
 
 function toggleCompact() {
@@ -1099,6 +1105,7 @@ function options() {
         <input type="range" min="85" max="150" step="5" name="textScale" value="${prefs.textScale}"></label>
       ${difficultySelect(prefs.difficulty, 'difficulty', 'Difficoltà predefinita')}
       ${toggle('lim', 'Comandi grandi', prefs)}${toggle('particles', 'Scintille e particelle', prefs)}
+      ${toggle('caps', 'Tutte maiuscole', prefs)}
       ${choice('motion', 'Animazioni', [['auto', 'Come il dispositivo'], ['off', 'Ridotte']])}
       ${choice('font', 'Carattere', [['rounded', 'Arrotondato'], ['system', 'Lineare']])}
     </fieldset><fieldset><legend>Suoni e vibrazione</legend>

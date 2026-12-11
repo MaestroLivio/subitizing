@@ -29,11 +29,30 @@
 
 import { esc, moneyImage } from './path-play.js';
 import { goo } from './avventura-gesti.js';
+import { icon } from './avventura-arte.js';
 
 export const LAV_KEY = 'cdd-lavagna-v1';
-export const LAV_VERSION = 4;
+export const LAV_VERSION = 5;
 export const LAV_MIN_SIZE = 22;
 export const LAV_MAX_SIZE = 420;
+
+// Trame del foglio: il disegno è in CSS, qui restano nome e icona. La trama
+// non è decorazione: serve da riferimento per posare e allineare i pezzi.
+export const LAV_PATTERNS = [
+  { id: 'dots', label: 'Puntini', glyph: 'dots' },
+  { id: 'squares', label: 'Quadretti', glyph: 'pattern' },
+  { id: 'lines', label: 'Righe', glyph: 'lines' },
+  { id: 'triangles', label: 'Triangoli', glyph: 'triangles' },
+];
+export const LAV_PAPER_BG = [
+  { id: 'cream', label: 'Crema', value: '#fbf6e4' },
+  { id: 'white', label: 'Bianco', value: '#ffffff' },
+  { id: 'mint', label: 'Menta', value: '#eaf4e8' },
+  { id: 'sky', label: 'Cielo', value: '#e9f2fb' },
+  { id: 'sand', label: 'Sabbia', value: '#f6ecd6' },
+];
+const PAPER_INK = { graphite: '#9aa9a2' };
+const DEFAULT_PAPER = { pattern: 'dots', ink: 'graphite', bg: 'cream', size: 22 };
 
 const INK = '#2f3a3f';
 const SOFT = '#7d8c86';
@@ -46,6 +65,8 @@ export const LAV_COLORS = [
   { id: 'green', label: 'Verde', value: '#3FA66A' },
 ];
 const colorOf = id => (LAV_COLORS.find(color => color.id === id) || LAV_COLORS[0]).value;
+const paperInk = id => PAPER_INK[id] || colorOf(id);
+const paperBg = id => (LAV_PAPER_BG.find(item => item.id === id) || LAV_PAPER_BG[0]).value;
 
 export const LAV_GROUPS = [
   { id: 'quantita', label: 'Quantità' },
@@ -84,6 +105,7 @@ export const LAV_ARTIFACTS = [
   { id: 'pesetto-1', group: 'misura', label: 'Pesetto da 1 grammo', value: 1, unit: 'grammi', size: 46, ratio: 1.1 },
   { id: 'pesetto-10', group: 'misura', label: 'Pesetto da 10 grammi', value: 10, unit: 'grammi', size: 56, ratio: 1.1 },
   { id: 'pesetto-100', group: 'misura', label: 'Pesetto da 100 grammi', value: 100, unit: 'grammi', size: 68, ratio: 1.1 },
+  { id: 'testo', group: 'strumenti', label: 'Casella di testo', value: 0, unit: 'testo', size: 180, ratio: 2 },
   { id: 'frame', group: 'strumenti', label: 'Cornice da dieci', value: 0, unit: 'strumento', size: 190, ratio: 2.5 },
   { id: 'linea', group: 'strumenti', label: 'Linea dei numeri da 0 a 20', value: 0, unit: 'strumento', size: 300, ratio: 4.4 },
   { id: 'griglia', group: 'strumenti', label: 'Griglia del cento', value: 0, unit: 'strumento', size: 120, ratio: 1 },
@@ -201,10 +223,20 @@ function groupArt(piece, color) {
       `<i class="lab-unit lab-${UNIT_SHAPES[child.kind] || 'dot'}" style="--u:calc(var(--size) * .34);--piece-color:${colorOf(child.color)}"></i>`).join('')}</span>`).join('')}</span>`;
 }
 
+// La casella di testo non è quantità: il simbolo nella cassetta è una «T» su
+// un riquadro, il contenuto vero compare solo sul foglio.
+function textArt(piece, color) {
+  if (piece) return `<span class="lav-text" style="--font:${piece.font || 32}px">${esc(piece.text || '')}</span>`;
+  return `<svg viewBox="0 0 60 40" aria-hidden="true" class="lav-svg" style="width:52px">
+    <rect x="1.5" y="1.5" width="57" height="37" rx="5" fill="none" stroke="${color}" stroke-width="2.4"/>
+    <path d="M18 12h24M30 12v18M23 30h14" fill="none" stroke="#2f3a3f" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+
 export function artifactArt(id, colorId = 'orange', piece = null) {
   const color = colorOf(colorId);
   const spec = ART.get(id);
   if (!spec) return '';
+  if (id === 'testo') return textArt(piece, color);
   if (id === 'gruppo') return groupArt(piece, color);
   if (UNIT_SHAPES[id]) return unitArt(UNIT_SHAPES[id], color);
   if (id === 'cinquina') {
@@ -457,7 +489,7 @@ export function groupMoneyOption(pieces) {
 export function composeOption(pieces) {
   if (pieces.length < 2) return null;
   const unit = pieceUnit(pieces[0]);
-  if (!unit || unit === 'strumento') return null;
+  if (!unit || unit === 'strumento' || unit === 'testo') return null;
   if (unit === 'euro') return null;
   if (!pieces.every(piece => pieceUnit(piece) === unit && !piece.children?.length)) return null;
   return { unit, value: pieces.reduce((sum, piece) => sum + pieceValue(piece), 0) };
@@ -520,13 +552,16 @@ export function structureOf(pieces) {
 }
 
 function pieceStyle(piece) {
-  return `left:${piece.x}%;top:${piece.y}%;--size:${piece.fit || piece.size}px;--ratio:${piece.ratio || 1};--rot:${piece.rot || 0}deg`;
+  const base = `left:${piece.x}%;top:${piece.y}%;--rot:${piece.rot || 0}deg`;
+  if (piece.kind === 'testo') return `${base};--font:${piece.font || 32}px`;
+  return `${base};--size:${piece.fit || piece.size}px;--ratio:${piece.ratio || 1}`;
 }
 
 function pieceLabel(piece, pieces) {
   const spec = ART.get(piece.kind);
   const value = pieceValue(piece);
   const base = `${spec.label}${value ? `, valore ${value}${unitLabel(spec.unit)}` : ''}`;
+  if (piece.kind === 'testo') return `Casella di testo: ${piece.text || 'vuota'}. Toccala per modificarla nel pannello dell’oggetto.`;
   if (piece.kind === 'abaco') return `${base}. ${abacusAltText(piece)}`;
   if (piece.kind === 'linea') return `${base}. ${lineAltText(piece)}`;
   if (piece.kind === 'bilancia') {
@@ -536,12 +571,12 @@ function pieceLabel(piece, pieces) {
   return `${base}. Frecce per spostare, più e meno per la dimensione.`;
 }
 
-function pieceMarkup(piece, pieces) {
+function pieceMarkup(piece, pieces, showCounts = false) {
   const spec = ART.get(piece.kind);
   const pan = piece.pan ? ` data-pan-on="${piece.pan}"` : '';
   const host = piece.host ? ` data-host="${esc(piece.host)}" data-slot="${Number.isInteger(piece.slot) ? piece.slot : ''}"` : '';
-  const count = piece.children?.length ? `<span class="lav-badge" aria-hidden="true">${piece.children.length}</span>` : '';
-  return `<button type="button" class="lav-piece ${spec.unit === 'strumento' ? 'lav-tool' : ''} ${piece.host ? 'hosted' : ''}" data-id="${esc(piece.id)}"${pan}${host} style="${pieceStyle(piece)}"
+  const count = showCounts && piece.children?.length ? `<span class="lav-badge" aria-hidden="true">${piece.children.length}</span>` : '';
+  return `<button type="button" class="lav-piece ${spec.unit === 'strumento' ? 'lav-tool' : ''} ${piece.kind === 'testo' ? 'lav-text-piece' : ''} ${piece.host ? 'hosted' : ''}" data-id="${esc(piece.id)}"${pan}${host} style="${pieceStyle(piece)}"
     aria-label="${esc(pieceLabel(piece, pieces))}">
     <span class="lav-art" style="--piece-color:${colorOf(piece.color)}">${artifactArt(piece.kind, piece.color, piece)}</span>${count}
   </button>`;
@@ -565,10 +600,19 @@ function normalizeInkItem(item) {
     x: clamp(Number(item.x) || 0, 0, 100), y: clamp(Number(item.y) || 0, 0, 100) };
 }
 
+export function normalizePaper(paper = {}, legacySquares = false) {
+  const pattern = LAV_PATTERNS.some(item => item.id === paper.pattern) ? paper.pattern
+    : legacySquares ? 'squares' : DEFAULT_PAPER.pattern;
+  const ink = paper.ink === 'graphite' || LAV_COLORS.some(color => color.id === paper.ink) ? paper.ink : DEFAULT_PAPER.ink;
+  const bg = LAV_PAPER_BG.some(item => item.id === paper.bg) ? paper.bg : DEFAULT_PAPER.bg;
+  const size = clamp(Math.round(Number(paper.size) || DEFAULT_PAPER.size), 12, 44);
+  return { pattern, ink, bg, size };
+}
+
 function loadBoard() {
   try {
     const raw = JSON.parse(localStorage.getItem(LAV_KEY) || 'null');
-    if (!Array.isArray(raw?.pieces)) return { pieces: [], ink: [], squares: false };
+    if (!Array.isArray(raw?.pieces)) return { pieces: [], ink: [], paper: normalizePaper(), counts: false, snap: true };
     const pieces = raw.pieces.filter(piece => piece && ART.has(piece.kind) &&
       Number.isFinite(piece.x) && Number.isFinite(piece.y)).map(piece => {
       const spec = ART.get(piece.kind);
@@ -583,6 +627,8 @@ function loadBoard() {
         beads: piece.beads && { D: clamp(Number(piece.beads.D) || 0, 0, 10), U: clamp(Number(piece.beads.U) || 0, 0, 10) },
         rods: Array.isArray(piece.rods) && piece.rods.length ? piece.rods.slice(0, 6).map(rod => normalizeRod(rod)) : undefined,
         line: piece.kind === 'linea' ? migrateLine(piece.line, piece.markers) : undefined,
+        text: piece.kind === 'testo' ? String(piece.text ?? '').slice(0, 240) : undefined,
+        font: piece.kind === 'testo' ? clamp(Math.round(Number(piece.font) || 32), 12, 96) : undefined,
         host: typeof piece.host === 'string' ? piece.host : undefined,
         slot: Number.isInteger(piece.slot) ? clamp(piece.slot, 0, 99) : undefined,
         pan: piece.pan === 'sx' || piece.pan === 'dx' ? piece.pan : undefined,
@@ -594,79 +640,127 @@ function loadBoard() {
       if (piece.host && !ids.has(piece.host)) { piece.host = undefined; piece.slot = undefined; piece.pan = undefined; }
     }
     const ink = (Array.isArray(raw.ink) ? raw.ink : []).map(normalizeInkItem).filter(Boolean);
-    return { pieces, ink, squares: Boolean(raw.squares) };
-  } catch { return { pieces: [], ink: [], squares: false }; }
+    return {
+      pieces, ink,
+      paper: normalizePaper(raw.paper, Boolean(raw.squares)),
+      counts: Boolean(raw.counts),
+      snap: raw.snap === undefined ? true : Boolean(raw.snap),
+    };
+  } catch { return { pieces: [], ink: [], paper: normalizePaper(), counts: false, snap: true }; }
 }
 
 export function renderLavagna() {
+  const tabIcon = { quantita: 'layers', denaro: 'coin', misura: 'balance', strumenti: 'grid' };
   const tabs = LAV_GROUPS.map((group, index) =>
-    `<button type="button" class="lav-tab" data-group="${group.id}"
-      aria-pressed="${index === 0}">${esc(group.label)}</button>`).join('');
+    `<button type="button" class="lav-tab" data-group="${group.id}" title="${esc(group.label)}"
+      aria-pressed="${index === 0}">${icon(tabIcon[group.id])}<span>${esc(group.label)}</span></button>`).join('');
   const colors = LAV_COLORS.map((color, index) =>
     `<button type="button" class="lav-color" data-color="${color.id}" aria-label="Colore ${esc(color.label)}"
       aria-pressed="${index === 0}" style="--swatch:${color.value}"><span aria-hidden="true"></span></button>`).join('');
+  const patterns = LAV_PATTERNS.map(item =>
+    `<button type="button" class="lav-paper-choice" data-paper-pattern="${item.id}"
+      aria-label="Trama ${esc(item.label)}" title="${esc(item.label)}">${icon(item.glyph)}<span>${esc(item.label)}</span></button>`).join('');
+  const inks = [{ id: 'graphite', label: 'Grigio', value: PAPER_INK.graphite }, ...LAV_COLORS].map(color =>
+    `<button type="button" class="lav-color lav-paper-ink" data-paper-ink="${color.id}" aria-label="Trama ${esc(color.label)}"
+      title="Trama ${esc(color.label)}" style="--swatch:${color.value}"><span aria-hidden="true"></span></button>`).join('');
+  const backgrounds = LAV_PAPER_BG.map(color =>
+    `<button type="button" class="lav-color lav-paper-bg" data-paper-bg="${color.id}" aria-label="Foglio ${esc(color.label)}"
+      title="Foglio ${esc(color.label)}" style="--swatch:${color.value}"><span aria-hidden="true"></span></button>`).join('');
+  const tool = (id, glyph, label, hint) =>
+    `<button type="button" class="av-button lav-ibtn" data-tool="${id}" aria-pressed="${id === 'select'}"
+      aria-label="${esc(label)}" title="${esc(hint)}">${icon(glyph)}</button>`;
+  const act = (id, glyph, label, hint = '', extra = '') =>
+    `<button type="button" class="av-button lav-ibtn" data-act="${id}" aria-label="${esc(label)}"
+      title="${esc(hint || label)}" ${extra}>${icon(glyph)}</button>`;
+  const chev = icon('chevron', 'lav-chev');
   return `<section class="lav" data-lav>
-    <div class="lav-bar" role="toolbar" aria-label="Azioni della lavagna">
-      <div class="lav-bar-row">
-        <div class="lav-bar-group">
-          <button type="button" class="av-button" data-act="clear">Nuova lavagna</button>
-          <button type="button" class="av-button" data-act="undo">Annulla</button>
-        </div>
-        <div class="lav-bar-group lav-bar-edit">
-          <button type="button" class="av-button" data-act="multi" aria-pressed="false">Più pezzi</button>
-          <button type="button" class="av-button" data-act="select-all">Tutti</button>
-          <button type="button" class="av-button" data-act="dup" disabled>Duplica</button>
-          <button type="button" class="av-button" data-act="rotate" disabled>Ruota</button>
-          <button type="button" class="av-button lav-icon-btn" data-act="smaller" disabled aria-label="Rimpicciolisci il pezzo">−</button>
-          <button type="button" class="av-button lav-icon-btn" data-act="bigger" disabled aria-label="Ingrandisci il pezzo">+</button>
-          <button type="button" class="av-button" data-act="move-line" disabled>Sposta linea</button>
-          <button type="button" class="av-button" data-act="delete" disabled>Elimina</button>
-        </div>
-        <div class="lav-bar-group lav-bar-tools">
-          <button type="button" class="av-button" data-act="compose" disabled>Componi</button>
-          <button type="button" class="av-button" data-act="split" disabled>Scomponi</button>
-          <button type="button" class="av-button" data-act="money" disabled>Cambia denaro</button>
-          <button type="button" class="av-button" data-act="pan-sx" hidden>Piatto sinistro</button>
-          <button type="button" class="av-button" data-act="pan-dx" hidden>Piatto destro</button>
+    <div class="lav-stage">
+      <div class="lav-board" data-lav-board role="group"
+        aria-label="Lavagna interattiva: scegli un artefatto dalla cassetta e trascinalo qui">
+        <svg class="lav-ink" data-ink viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="lav-marquee" data-marquee hidden></div>
+        <div class="lav-anchor" data-anchor-point hidden></div>
+        <p class="lav-empty" data-lav-empty>Scegli un artefatto dalla cassetta, poi trascinalo qui.<br>
+          <small>Puoi anche toccarlo per aggiungerlo al centro.</small>
+          <small class="lav-only-small">La cassetta degli artefatti è qui sotto.</small></p>
+      </div>
+
+      <div class="lav-float lav-tools" data-float="tools">
+        <button type="button" class="lav-float-handle" data-fold="tools" aria-expanded="true"
+          aria-label="Comandi della lavagna" title="Mostra o nascondi i comandi">${icon('sliders')}<span>Comandi</span>${chev}</button>
+        <div class="lav-float-body">
+          <div class="lav-bar-group lav-bar-draw" role="group" aria-label="Strumenti di lavoro">
+            ${tool('select', 'cursor', 'Seleziona', 'Seleziona e sposta i pezzi')}
+            ${act('multi', 'layers', 'Più pezzi', 'Selezione multipla: i tocchi aggiungono o tolgono pezzi')}
+            ${tool('pen', 'pen', 'Penna', 'Penna: trascina sul foglio per disegnare')}
+            ${tool('eraser', 'eraser', 'Gomma', 'Gomma: tocca o trascina sopra un tratto per toglierlo')}
+            ${tool('ruler', 'ruler', 'Riga', 'Riga: trascina da un punto all’altro per una linea dritta')}
+            ${tool('dot', 'dot', 'Punto', 'Punto: tocca il foglio per segnare un punto')}
+            ${tool('text', 'text', 'Casella di testo', 'Tocca il foglio per inserire una casella di testo')}
+          </div>
+          <div class="lav-bar-group" role="group" aria-label="Foglio e azioni">
+            ${act('undo', 'undo', 'Annulla', 'Annulla l’ultima azione')}
+            ${act('clear', 'trash', 'Nuova lavagna', 'Svuota il foglio e ricomincia')}
+            ${act('snap', 'magnet', 'Allinea alla trama', 'Allinea i pezzi alla trama del foglio', 'aria-pressed="true"')}
+            ${act('counts', 'hash', 'Mostra i conteggi', 'Mostra o nascondi i conteggi automatici', 'aria-pressed="false"')}
+            ${act('paper', 'pattern', 'Trama e colore del foglio', 'Scegli trama, colore, sfondo e grandezza')}
+          </div>
         </div>
       </div>
-      <div class="lav-bar-row">
-        <div class="lav-bar-group lav-bar-draw" role="group" aria-label="Disegno sul foglio">
-          <button type="button" class="av-button" data-tool="select" aria-pressed="true">Seleziona</button>
-          <button type="button" class="av-button" data-tool="pen" aria-pressed="false">Penna</button>
-          <button type="button" class="av-button" data-tool="eraser" aria-pressed="false">Gomma</button>
-          <button type="button" class="av-button" data-tool="ruler" aria-pressed="false">Riga</button>
-          <button type="button" class="av-button" data-tool="dot" aria-pressed="false">Punto</button>
-          <button type="button" class="av-button" data-act="clear-ink">Pulisci tratti</button>
-        </div>
-        <div class="lav-toggles">
-          <label class="lav-toggle"><input type="checkbox" data-act="snap"> Allinea</label>
-          <label class="lav-toggle"><input type="checkbox" data-act="squares"> Quadretti</label>
-          <label class="lav-toggle"><input type="checkbox" data-act="total" checked> Mostra totale</label>
+
+      <div class="lav-float lav-object" data-float="object" data-lav-object hidden>
+        <button type="button" class="lav-float-handle" data-fold="object" aria-expanded="true"
+          aria-label="Comandi dell’oggetto" title="Mostra o nascondi i comandi dell’oggetto">${icon('star')}<span>Oggetto</span>${chev}</button>
+        <div class="lav-float-body">
+          <div class="lav-bar-group" role="group" aria-label="Modifica del pezzo">
+            ${act('dup', 'copy', 'Duplica', 'Duplica la selezione')}
+            ${act('rotate', 'rotate', 'Ruota', 'Ruota la selezione di 15 gradi')}
+            ${act('smaller', 'minus', 'Rimpicciolisci', 'Rimpicciolisci il pezzo', 'disabled')}
+            ${act('bigger', 'plus', 'Ingrandisci', 'Ingrandisci il pezzo', 'disabled')}
+            ${act('delete', 'trash', 'Elimina', 'Elimina la selezione', 'disabled')}
+          </div>
+          <div class="lav-bar-group" role="group" aria-label="Strumenti del pezzo">
+            ${act('compose', 'merge', 'Componi', 'Ricomponi i pezzi in una cinquina o in una decina', 'disabled')}
+            ${act('split', 'split', 'Scomponi', 'Scomponi il pezzo in parti più piccole', 'disabled')}
+            ${act('money', 'coin', 'Cambia denaro', 'Cambia una banconota con monete equivalenti', 'disabled')}
+            ${act('move-line', 'anchor', 'Sposta linea', 'Sposta la linea dei numeri sul foglio', 'disabled')}
+            ${act('pan-sx', 'balance', 'Piatto sinistro', 'Metti i pesetti sul piatto sinistro', 'hidden')}
+            ${act('pan-dx', 'balance', 'Piatto destro', 'Metti i pesetti sul piatto destro', 'hidden')}
+          </div>
+          <div class="lav-menu" data-lav-menu hidden></div>
         </div>
       </div>
+
+      <div class="lav-float lav-paper-panel" data-float="paper" data-lav-paper hidden>
+        <button type="button" class="lav-float-handle" data-fold="paper" aria-expanded="true"
+          aria-label="Trama del foglio" title="Mostra o nascondi le trame">${icon('pattern')}<span>Trama</span>${chev}</button>
+        <div class="lav-float-body">
+          <div class="lav-paper-grid" role="group" aria-label="Tipo di trama">${patterns}</div>
+          <p class="lav-menu-title">Colore della trama</p>
+          <div class="lav-paper-row" role="group" aria-label="Colore della trama">${inks}</div>
+          <p class="lav-menu-title">Colore del foglio</p>
+          <div class="lav-paper-row" role="group" aria-label="Colore del foglio">${backgrounds}</div>
+          <label class="lav-paper-size">Grandezza della trama <output data-paper-size-out>22 px</output>
+            <input type="range" min="12" max="44" step="2" data-paper-size value="22"></label>
+          ${act('clear-ink', 'broom', 'Pulisci i tratti', 'Togli tutti i segni di penna dal foglio')}
+        </div>
+      </div>
+
+      <div class="lav-float lav-palette" data-float="palette">
+        <button type="button" class="lav-float-handle" data-fold="palette" aria-expanded="true"
+          aria-label="Cassetta degli artefatti" title="Mostra o nascondi la cassetta">${icon('chest')}<span>Cassetta</span>${chev}</button>
+        <div class="lav-float-body">
+          <div class="lav-tabs" role="group" aria-label="Categorie di artefatti">${tabs}</div>
+          <div class="lav-shelf" data-shelf></div>
+          <div class="lav-colors" role="group" aria-label="Colore degli artefatti">${colors}</div>
+        </div>
+      </div>
+
+      <p class="lav-live sr-only" data-lav-live aria-live="polite"></p>
     </div>
-    <div class="lav-body">
-      <div class="lav-stage">
-        <div class="lav-board" data-lav-board role="group"
-          aria-label="Lavagna interattiva: scegli un artefatto dalla cassetta e trascinalo qui">
-          <svg class="lav-ink" data-ink viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="lav-marquee" data-marquee hidden></div>
-          <p class="lav-empty" data-lav-empty>Scegli un artefatto dalla cassetta, poi trascinalo qui.<br>
-            <small>Puoi anche toccarlo per aggiungerlo al centro.</small>
-            <small class="lav-only-small">La cassetta degli artefatti è qui sotto.</small></p>
-        </div>
-        <div class="lav-menu" data-lav-menu hidden></div>
-        <p class="lav-total" data-lav-total aria-live="polite"></p>
-        <p class="lav-readout" data-lav-readout aria-live="polite"></p>
-        <p class="lav-live sr-only" data-lav-live aria-live="polite"></p>
-      </div>
-      <details class="lav-palette" data-fold="palette" open aria-label="Cassetta degli artefatti">
-        <summary class="lav-palette-title">Cassetta degli artefatti</summary>
-        <div class="lav-tabs" role="group" aria-label="Categorie di artefatti">${tabs}</div>
-        <div class="lav-shelf" data-shelf></div>
-        <div class="lav-colors" role="group" aria-label="Colore degli artefatti">${colors}</div>
-      </details>
+    <div class="lav-status">
+      <p class="lav-total" data-lav-total aria-live="polite"></p>
+      <p class="lav-readout" data-lav-readout aria-live="polite"></p>
     </div>
   </section>`;
 }
@@ -685,20 +779,28 @@ export function bindLavagna(root, api = {}) {
   const menu = root.querySelector('[data-lav-menu]');
   const inkLayer = root.querySelector('[data-ink]');
   const marquee = root.querySelector('[data-marquee]');
+  const anchorPoint = root.querySelector('[data-anchor-point]');
+  const objectBar = root.querySelector('[data-lav-object]');
+  const paperPanel = root.querySelector('[data-lav-paper]');
   const moveLineButton = root.querySelector('[data-act="move-line"]');
   const multiButton = root.querySelector('[data-act="multi"]');
+  const countsButton = root.querySelector('[data-act="counts"]');
+  const snapButton = root.querySelector('[data-act="snap"]');
+  const paperButton = root.querySelector('[data-act="paper"]');
+  const paperSize = root.querySelector('[data-paper-size]');
+  const paperSizeOut = root.querySelector('[data-paper-size-out]');
   const toolButtons = [...root.querySelectorAll('[data-tool]')];
-  const squaresToggle = root.querySelector('[data-act="squares"]');
   const menuButtons = [...root.querySelectorAll('[data-act="compose"],[data-act="split"],[data-act="money"]')];
   const editButtons = [...root.querySelectorAll('[data-act="dup"],[data-act="rotate"],[data-act="smaller"],[data-act="bigger"],[data-act="delete"]')];
   const panButtons = [...root.querySelectorAll('[data-act="pan-sx"],[data-act="pan-dx"]')];
+  const toolGroup = root.querySelector('[aria-label="Strumenti del pezzo"]');
   const loaded = loadBoard();
   const state = {
-    pieces: loaded.pieces, ink: loaded.ink, squares: loaded.squares,
+    pieces: loaded.pieces, ink: loaded.ink, paper: loaded.paper,
     group: 'quantita', color: 'orange', selection: [],
-    showTotal: true, snap: false, history: [], drops: 0, lastSnap: { key: '', at: 0 },
+    counts: loaded.counts, snap: loaded.snap, history: [], drops: 0, lastSnap: { key: '', at: 0 },
     linePending: null, lineMove: false, lineFrom: null, lineSteps: 1, lineSign: 1,
-    tool: 'select', multi: false,
+    tool: 'select', multi: false, textFont: 32,
   };
   let drag = null;
   let inkStroke = null;
@@ -706,6 +808,9 @@ export function bindLavagna(root, api = {}) {
   let marqueeBox = null;
   let moved = false;
   let hint = '';
+  let hotHost = null;
+  let savedFold = {};
+  try { savedFold = JSON.parse(localStorage.getItem('cdd-lav-fold') || '{}') || {}; } catch { savedFold = {}; }
 
   const sound = name => { try { api.sound?.(name); } catch {} };
 
@@ -717,7 +822,12 @@ export function bindLavagna(root, api = {}) {
   const unitText = unit => unit === 'euro' ? ' €' : unit === 'grammi' ? ' g' : '';
 
   function save() {
-    try { localStorage.setItem(LAV_KEY, JSON.stringify({ version: LAV_VERSION, pieces: state.pieces, ink: state.ink, squares: state.squares })); }
+    try {
+      localStorage.setItem(LAV_KEY, JSON.stringify({
+        version: LAV_VERSION, pieces: state.pieces, ink: state.ink,
+        paper: state.paper, counts: state.counts, snap: state.snap,
+      }));
+    }
     catch { api.tell?.('La lavagna non può essere salvata: lo spazio del browser è pieno.'); }
   }
 
@@ -739,12 +849,20 @@ export function bindLavagna(root, api = {}) {
     for (const piece of state.pieces) {
       const spec = ART.get(piece.kind);
       if (spec.unit in value) value[spec.unit] += pieceValue(piece);
-      if (spec.unit !== 'strumento') value.elementi += 1;
+      if (spec.unit !== 'strumento' && spec.unit !== 'testo') value.elementi += 1;
     }
     return value;
   }
 
+  // I conteggi sono spenti per impostazione predefinita: il numero è ciò che
+  // il bambino deve costruire, non una scritta pronta. L'opzione «Mostra i
+  // conteggi» li riaccende per chi li vuole.
   function paintTotal() {
+    if (!state.counts) {
+      totalLine.hidden = true;
+      totalLine.textContent = '';
+      return;
+    }
     const value = totals();
     const parts = [];
     if (value.elementi) parts.push(`${value.elementi} ${value.elementi === 1 ? 'elemento' : 'elementi'}`);
@@ -752,8 +870,40 @@ export function bindLavagna(root, api = {}) {
     if (value.euro) parts.push(`${value.euro} €`);
     if (value.grammi) parts.push(`${value.grammi} g`);
     const structure = structureOf(state.pieces);
-    totalLine.hidden = !state.showTotal || !parts.length;
+    totalLine.hidden = !parts.length;
     totalLine.textContent = parts.length ? `Sulla lavagna: ${parts.join(' · ')}${structure ? ` — ${structure}` : ''}` : '';
+  }
+
+  // --- trama e colore del foglio -------------------------------------------
+  function hexAlpha(hex, alpha = '66') {
+    return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}${alpha}` : hex;
+  }
+
+  function applyPaper() {
+    const paper = state.paper;
+    for (const item of LAV_PATTERNS) board.classList.toggle(`pattern-${item.id}`, item.id === paper.pattern);
+    board.classList.toggle('snap', state.snap);
+    board.style.setProperty('--paper-bg', paperBg(paper.bg));
+    board.style.setProperty('--paper-ink', paperInk(paper.ink));
+    board.style.setProperty('--paper-ink-soft', hexAlpha(paperInk(paper.ink)));
+    board.style.setProperty('--paper-size', `${paper.size}px`);
+    for (const button of root.querySelectorAll('[data-paper-pattern]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.paperPattern === paper.pattern));
+    }
+    for (const button of root.querySelectorAll('[data-paper-ink]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.paperInk === paper.ink));
+    }
+    for (const button of root.querySelectorAll('[data-paper-bg]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.paperBg === paper.bg));
+    }
+    if (paperSize) paperSize.value = String(paper.size);
+    if (paperSizeOut) paperSizeOut.textContent = `${paper.size} px`;
+    if (countsButton) countsButton.setAttribute('aria-pressed', String(state.counts));
+    if (snapButton) {
+      snapButton.setAttribute('aria-pressed', String(state.snap));
+      snapButton.title = state.snap ? 'Allineamento alla trama attivo' : 'Allineamento libero';
+    }
+    if (paperButton) paperButton.setAttribute('aria-pressed', String(!paperPanel.hidden));
   }
 
   function paintShelf() {
@@ -767,11 +917,12 @@ export function bindLavagna(root, api = {}) {
   }
 
   function paintBoard() {
+    hideAnchor();
     for (const balance of state.pieces.filter(piece => piece.kind === 'bilancia')) {
       balance.tilt = balanceTotals(state.pieces, balance.id).tilt;
     }
     board.querySelectorAll('.lav-piece').forEach(element => element.remove());
-    for (const piece of state.pieces) board.insertAdjacentHTML('beforeend', pieceMarkup(piece, state.pieces));
+    for (const piece of state.pieces) board.insertAdjacentHTML('beforeend', pieceMarkup(piece, state.pieces, state.counts));
     empty.hidden = state.pieces.length > 0 || state.ink.length > 0;
     for (const piece of state.pieces) {
       const host = piece.host ? find(piece.host) : null;
@@ -780,8 +931,7 @@ export function bindLavagna(root, api = {}) {
         applyStyle(piece);
       } else fitInside(piece);
     }
-    board.classList.toggle('squares', state.squares);
-    if (squaresToggle) squaresToggle.checked = state.squares;
+    applyPaper();
     paintInk();
     applyTool();
     paintTotal();
@@ -819,7 +969,8 @@ export function bindLavagna(root, api = {}) {
   }
 
   function applyTool() {
-    board.classList.toggle('drawing', state.tool !== 'select');
+    board.classList.toggle('drawing', ['pen', 'eraser', 'ruler', 'dot'].includes(state.tool));
+    board.classList.toggle('texting', state.tool === 'text');
     board.classList.toggle('erasing', state.tool === 'eraser');
     board.classList.toggle('multi', state.multi);
     for (const button of toolButtons) button.setAttribute('aria-pressed', String(button.dataset.tool === state.tool));
@@ -833,6 +984,7 @@ export function bindLavagna(root, api = {}) {
       eraser: 'Gomma: tocca o trascina sopra un tratto per toglierlo.',
       ruler: 'Riga: trascina da un punto all’altro per una linea dritta.',
       dot: 'Punto: tocca il foglio per segnare un punto.',
+      text: 'Testo: tocca il foglio per inserire una casella di testo.',
     }[tool] || '';
   }
 
@@ -1000,13 +1152,15 @@ export function bindLavagna(root, api = {}) {
     const list = selected();
     const one = only();
     const on = list.length > 0;
+    if (objectBar) objectBar.hidden = !on;
     for (const button of editButtons) button.disabled = !on;
     if (moveLineButton) {
       const isLine = on && list.every(piece => piece.kind === 'linea');
       if (!isLine) state.lineMove = false;
       moveLineButton.disabled = !isLine;
       moveLineButton.setAttribute('aria-pressed', String(state.lineMove));
-      moveLineButton.textContent = state.lineMove ? 'Sposta: trascina' : 'Sposta linea';
+      moveLineButton.setAttribute('aria-label', state.lineMove ? 'Linea pronta: trascinala' : 'Sposta la linea');
+      moveLineButton.title = state.lineMove ? 'Trascina la linea sul foglio' : 'Sposta la linea dei numeri';
     }
     if (multiButton) multiButton.setAttribute('aria-pressed', String(state.multi));
     board.classList.toggle('moving-line', Boolean(one && one.kind === 'linea' && state.lineMove));
@@ -1020,6 +1174,12 @@ export function bindLavagna(root, api = {}) {
     const balance = state.pieces.find(piece => piece.kind === 'bilancia');
     const assignable = list.filter(piece => pieceUnit(piece) && pieceUnit(piece) !== 'strumento');
     for (const button of panButtons) button.hidden = !(balance && assignable.length);
+    // «Economia di pulsanti»: la fila degli strumenti compare solo se almeno
+    // uno dei suoi comandi serve al pezzo scelto.
+    if (toolGroup) {
+      toolGroup.hidden = ![...toolGroup.querySelectorAll('button')]
+        .some(button => !button.disabled && !button.hidden);
+    }
     paintReadout();
     paintPanel();
   }
@@ -1030,13 +1190,20 @@ export function bindLavagna(root, api = {}) {
       const sides = balanceTotals(state.pieces, balance.id);
       const unit = unitText(sides.unit || 'grammi');
       if (!sides.count) lines.push('Bilancia vuota: trascina i pesetti su un piatto (S = sinistro, D = destro).');
-      else if (sides.unit === 'mista') lines.push(`Bilancia: sui piatti ci sono unità diverse (${sides.sx} e ${sides.dx}). Per pesare usa solo i pesetti.`);
+      else if (sides.unit === 'mista') lines.push('Bilancia: sui piatti ci sono unità diverse. Per pesare usa solo i pesetti.');
+      else if (!state.counts) {
+        lines.push(sides.sx === sides.dx
+          ? 'Bilancia: i piatti sono in equilibrio.'
+          : `Bilancia: scende il piatto ${sides.sx > sides.dx ? 'sinistro' : 'destro'}.`);
+      }
       else if (sides.sx === sides.dx) lines.push(`Bilancia: ${sides.sx}${unit} a sinistra e ${sides.dx}${unit} a destra. I piatti sono in equilibrio.`);
       else lines.push(`Bilancia: ${sides.sx}${unit} a sinistra, ${sides.dx}${unit} a destra. Scende il piatto ${sides.sx > sides.dx ? 'sinistro' : 'destro'}: ${Math.abs(sides.sx - sides.dx)}${unit} di più.`);
     }
     const tool = only();
     if (tool?.kind === 'abaco') {
-      lines.push(`Abaco: ${abacusReading(tool)}. Vale ${abacusValue(tool)}. Tocca una perlina per spostarla; il colore di ogni asta si sceglie qui sotto.`);
+      lines.push(state.counts
+        ? `Abaco: ${abacusReading(tool)}. Vale ${abacusValue(tool)}. Tocca una perlina per spostarla; il colore di ogni asta si sceglie qui sotto.`
+        : 'Abaco: tocca le perline per spostarle; il colore di ogni asta si sceglie qui sotto.');
     }
     if (tool?.kind === 'linea') {
       const line = lineOf(tool);
@@ -1050,11 +1217,13 @@ export function bindLavagna(root, api = {}) {
     if (tool?.kind === 'frame' || tool?.kind === 'griglia') {
       const grid = HOST_GRID[tool.kind];
       const hosted = state.pieces.filter(piece => piece.host === tool.id).length;
-      lines.push(`${tool.kind === 'frame' ? 'Cornice da dieci' : 'Griglia del cento'}: ${grid.cols} × ${grid.rows} posti, ${hosted} occupati. ${tool.kind === 'frame' ? 'Ogni posto è una cornice, non un conteggio.' : ''}`);
+      lines.push(`${tool.kind === 'frame' ? 'Cornice da dieci' : 'Griglia del cento'}: ${grid.cols} × ${grid.rows} posti` +
+        (state.counts ? `, ${hosted} occupati.` : '.') +
+        (tool.kind === 'frame' ? ' Ogni posto è una cornice, non un conteggio.' : ''));
     }
     if (tool?.host) {
       const host = find(tool.host);
-      const slotText = Number.isInteger(tool.slot) ? `, posto ${tool.slot + 1}` : '';
+      const slotText = state.counts && Number.isInteger(tool.slot) ? `, posto ${tool.slot + 1}` : '';
       if (host) lines.push(`Ancorato a ${ART.get(host.kind)?.label || host.kind}${slotText}.`);
     }
     if (state.multi) lines.push('Selezione multipla attiva: i tocchi aggiungono o tolgono pezzi; trascina sul foglio vuoto per un riquadro.');
@@ -1068,6 +1237,13 @@ export function bindLavagna(root, api = {}) {
     const list = selected();
     const one = only();
     const options = [];
+    if (one?.kind === 'testo') {
+      const font = one.font || 32;
+      options.push(`<p class="lav-menu-title">Casella di testo</p>
+        <label class="lav-text-field">Testo<textarea data-text-edit maxlength="240" rows="3">${esc(one.text || '')}</textarea></label>
+        <label class="lav-text-field lav-text-size">Dimensione carattere <output data-text-size-out>${font}</output>
+          <input type="range" min="12" max="96" step="2" value="${font}" data-text-size></label>`);
+    }
     if (one && isMoney(one.kind)) {
       options.push(`<p class="lav-menu-title">Cambia ${moneyValue(one.kind)} € in…</p>`);
       options.push(...changeOptions(moneyValue(one.kind)).map(option =>
@@ -1243,6 +1419,30 @@ export function bindLavagna(root, api = {}) {
     announce(`${spec.label} ${spec.value ? `da ${spec.value}${unitLabel(spec.unit)} ` : ''}aggiunto.`);
   }
 
+  // Una casella di testo dove si tocca: nasce vuota e si scrive subito nel
+  // pannello dell'oggetto, senza finestre di dialogo.
+  function addTextAt(point) {
+    snapshot();
+    const piece = {
+      id: newId(), kind: 'testo',
+      x: clamp(point.x, 6, 94), y: clamp(point.y, 5, 95),
+      size: 180, rot: 0, ratio: 2, color: state.color,
+      text: '', font: clamp(state.textFont || 32, 12, 96),
+    };
+    state.pieces.push(piece);
+    state.selection = [piece.id];
+    state.tool = 'select';
+    hint = '';
+    paintBoard(); save();
+    const element = pieceEl(piece.id);
+    goo.pop(element, { from: .7, peak: 1.06 });
+    sound('pop');
+    focusPiece(piece.id);
+    setFold('object', true);
+    root.querySelector('[data-text-edit]')?.focus({ preventScroll: true });
+    announce('Casella di testo aggiunta: scrivi nel pannello dell’oggetto.');
+  }
+
   function remove() {
     const list = selected();
     if (!list.length) return;
@@ -1345,12 +1545,16 @@ export function bindLavagna(root, api = {}) {
     const list = selected();
     if (!list.length) return;
     snapshot('scale');
-    for (const piece of list) piece.size = clamp(Math.round(piece.size * factor), LAV_MIN_SIZE, LAV_MAX_SIZE);
+    for (const piece of list) {
+      if (piece.kind === 'testo') piece.font = clamp(Math.round((piece.font || 32) * factor), 12, 96);
+      else piece.size = clamp(Math.round(piece.size * factor), LAV_MIN_SIZE, LAV_MAX_SIZE);
+    }
     for (const piece of list) { applyStyle(piece); fitInside(piece); }
     for (const piece of list) goo.pop(pieceEl(piece.id), { from: .94, peak: 1.04, duration: 220 });
     sound('tap');
     save();
-    announce(`Dimensione ${list[0].size} pixel.`);
+    const one = list[0];
+    announce(one.kind === 'testo' ? `Carattere ${one.font} pixel.` : `Dimensione ${one.size} pixel.`);
   }
 
   function undo() {
@@ -1743,7 +1947,70 @@ export function bindLavagna(root, api = {}) {
     if (button) add(button.dataset.add);
   });
 
+  // I pannelli flottanti si chiudono dal loro titolo e restano chiusi al
+  // ritorno: il foglio guadagna spazio senza perdere i comandi.
+  function setFold(name, open, persist = true) {
+    const handle = root.querySelector(`[data-fold="${name}"]`);
+    const panel = handle?.closest('.lav-float');
+    if (!handle || !panel) return;
+    handle.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('folded', !open);
+    if (!persist) return;
+    savedFold[name] = open;
+    try { localStorage.setItem('cdd-lav-fold', JSON.stringify(savedFold)); } catch {}
+  }
+
+  for (const handle of root.querySelectorAll('[data-fold]')) {
+    const name = handle.dataset.fold;
+    // In schermo ridotto i pannelli partono chiusi: comanda il foglio.
+    setFold(name, savedFold[name] === undefined ? !root.closest('.av-compact') : Boolean(savedFold[name]), false);
+    handle.addEventListener('click', () => {
+      setFold(name, handle.getAttribute('aria-expanded') !== 'true');
+      sound('tap');
+    });
+  }
+
+  function setPaperPanel(open) {
+    if (!paperPanel) return;
+    paperPanel.hidden = !open;
+    if (open) setFold('paper', true);
+    if (paperButton) paperButton.setAttribute('aria-pressed', String(open));
+  }
+
+  // La casella di testo si modifica sul posto: si ridisegna solo il pezzo,
+  // altrimenti il cursore salterebbe fuori dal riquadro di scrittura.
+  function refreshTextPiece(piece) {
+    const element = pieceEl(piece.id);
+    if (!element) return;
+    element.setAttribute('style', pieceStyle(piece));
+    const art = element.querySelector('.lav-art');
+    if (art) art.innerHTML = artifactArt('testo', piece.color, piece);
+    element.setAttribute('aria-label', pieceLabel(piece, state.pieces));
+  }
+
   root.addEventListener('click', event => {
+    // --- il foglio: trama, colore dei segni, sfondo -----------------------
+    const pattern = event.target.closest('[data-paper-pattern]');
+    if (pattern) {
+      state.paper = { ...state.paper, pattern: pattern.dataset.paperPattern };
+      applyPaper(); save(); sound('tap');
+      announce(`Trama ${LAV_PATTERNS.find(item => item.id === state.paper.pattern)?.label || ''}.`);
+      return;
+    }
+    const paperInk = event.target.closest('[data-paper-ink]');
+    if (paperInk) {
+      state.paper = { ...state.paper, ink: paperInk.dataset.paperInk };
+      applyPaper(); save(); sound('tap');
+      announce(`Trama color ${paperInk.getAttribute('aria-label').replace('Trama ', '')}.`);
+      return;
+    }
+    const paperBg = event.target.closest('[data-paper-bg]');
+    if (paperBg) {
+      state.paper = { ...state.paper, bg: paperBg.dataset.paperBg };
+      applyPaper(); save(); sound('tap');
+      announce(`Foglio ${paperBg.getAttribute('aria-label').replace('Foglio ', '')}.`);
+      return;
+    }
     const change = event.target.closest('[data-change]');
     if (change) { changeMoney(change.dataset.change.split(',').map(Number)); return; }
     const group = event.target.closest('[data-group-money]');
@@ -1797,10 +2064,10 @@ export function bindLavagna(root, api = {}) {
     if (tool) { setTool(tool.dataset.tool); return; }
     const tab = event.target.closest('.lav-tab');
     if (tab) { state.group = tab.dataset.group; paintShelf(); announce(`Categoria ${tab.textContent}.`); return; }
-    const swatch = event.target.closest('.lav-color');
+    const swatch = event.target.closest('.lav-color[data-color]');
     if (swatch) {
       state.color = swatch.dataset.color;
-      for (const button of root.querySelectorAll('.lav-color')) button.setAttribute('aria-pressed', String(button === swatch));
+      for (const button of root.querySelectorAll('.lav-color[data-color]')) button.setAttribute('aria-pressed', String(button === swatch));
       const list = selected();
       if (list.length) {
         snapshot('color');
@@ -1822,11 +2089,30 @@ export function bindLavagna(root, api = {}) {
     else if (action === 'delete') remove();
     else if (action === 'compose') compose();
     else if (action === 'split') split();
-    else if (action === 'money') { menu.hidden = false; menu.scrollIntoView({ block: 'nearest' }); announce('Scegli il cambio nel riquadro sotto il foglio.'); }
+    else if (action === 'money') {
+      setFold('object', true);
+      menu.hidden = false;
+      menu.scrollIntoView({ block: 'nearest' });
+      announce('Scegli il cambio nel pannello dell’oggetto.');
+    }
     else if (action === 'pan-sx') assignPan('sx');
     else if (action === 'pan-dx') assignPan('dx');
     else if (action === 'move-line') toggleLineMove();
     else if (action === 'clear-ink') clearInk();
+    else if (action === 'counts') {
+      state.counts = !state.counts;
+      paintBoard(); save(); sound('tap');
+      announce(state.counts ? 'Conteggi visibili.' : 'Conteggi nascosti: il numero lo costruisci tu.');
+    }
+    else if (action === 'snap') {
+      state.snap = !state.snap;
+      applyPaper(); save(); sound('tap');
+      announce(state.snap ? 'Pezzi allineati alla trama del foglio.' : 'Pezzi liberi di stare dove vuoi.');
+    }
+    else if (action === 'paper') {
+      setPaperPanel(paperPanel.hidden);
+      sound('tap');
+    }
     else if (action === 'select-all') selectAll();
     else if (action === 'multi') {
       state.multi = !state.multi;
@@ -1835,29 +2121,41 @@ export function bindLavagna(root, api = {}) {
       announce(state.multi ? 'Selezione multipla attiva: tocca i pezzi o trascina un riquadro sul foglio vuoto.' : 'Selezione singola.');
     }
   });
-  root.querySelector('[data-act="total"]').addEventListener('change', event => {
-    state.showTotal = event.target.checked; paintTotal();
-  });
-  root.querySelector('[data-act="snap"]').addEventListener('change', event => {
-    state.snap = event.target.checked;
-    board.classList.toggle('snap', state.snap);
-    announce(state.snap ? 'Allineamento a cinque punti attivo.' : 'Allineamento libero.');
-  });
-  root.querySelector('[data-act="squares"]')?.addEventListener('change', event => {
-    state.squares = event.target.checked;
-    board.classList.toggle('squares', state.squares);
-    save();
-    announce(state.squares ? 'Foglio a quadretti.' : 'Foglio a puntini.');
-  });
   root.addEventListener('change', event => {
     const field = event.target.closest('[data-line-field]');
     if (field) lineField(field.dataset.lineField, field.value);
     const color = event.target.closest('[data-rod-color]');
     if (color) setRodColor(Number(color.dataset.rodColor), color.value);
+    if (event.target.matches('[data-paper-size]')) save();
   });
   root.addEventListener('input', event => {
     if (event.target.matches('[data-line-from]')) state.lineFrom = Number(event.target.value);
     if (event.target.matches('[data-line-steps]')) state.lineSteps = Number(event.target.value);
+    if (event.target.matches('[data-paper-size]')) {
+      state.paper = { ...state.paper, size: clamp(Math.round(Number(event.target.value) || 22), 12, 44) };
+      applyPaper();
+    }
+    if (event.target.matches('[data-text-edit]')) {
+      const one = only();
+      if (one?.kind === 'testo') { one.text = event.target.value.slice(0, 240); refreshTextPiece(one); }
+    }
+    if (event.target.matches('[data-text-size]')) {
+      const one = only();
+      if (one?.kind === 'testo') {
+        one.font = clamp(Math.round(Number(event.target.value) || 32), 12, 96);
+        state.textFont = one.font;
+        const out = menu.querySelector('[data-text-size-out]');
+        if (out) out.textContent = one.font;
+        refreshTextPiece(one);
+      }
+    }
+  });
+  root.addEventListener('change', event => {
+    if (event.target.matches('[data-text-edit]') || event.target.matches('[data-text-size]')) {
+      save();
+      const one = only();
+      if (one?.kind === 'testo') announce(one.text ? 'Testo aggiornato.' : 'La casella di testo è vuota: scrivi qualcosa.');
+    }
   });
 
   // --- perline, segnalini, piatti -------------------------------------------
@@ -1890,6 +2188,8 @@ export function bindLavagna(root, api = {}) {
 
   // --- trascinamento --------------------------------------------------------
   board.addEventListener('pointerdown', event => {
+    // La casella di testo nasce dove si tocca e si scrive subito.
+    if (state.tool === 'text') { event.preventDefault(); addTextAt(boardPoint(event)); return; }
     // Gli strumenti di disegno prendono il foglio: penna, gomma, riga e punto
     // non spostano i pezzi, scrivono sopra il foglio.
     if (state.tool !== 'select') { startInk(event); return; }
@@ -1984,6 +2284,17 @@ export function bindLavagna(root, api = {}) {
     announce(inside.length ? `${inside.length} pezzi aggiunti alla selezione.` : 'Nessun pezzo nel riquadro.');
   }
 
+  // La trama è la griglia su cui si posa: con l'allineamento acceso il centro
+  // del pezzo va al centro di una casella della trama, quella che si vede.
+  function paperCell() {
+    const rect = board.getBoundingClientRect();
+    const size = Number(state.paper?.size) || 22;
+    return {
+      x: Math.max(1, size / Math.max(1, rect.width) * 100),
+      y: Math.max(1, size / Math.max(1, rect.height) * 100),
+    };
+  }
+
   board.addEventListener('pointermove', event => {
     if (state.tool !== 'select') { moveInk(event); return; }
     if (marqueeBox) {
@@ -1996,7 +2307,11 @@ export function bindLavagna(root, api = {}) {
     const { rect, piece, hx, hy } = drag;
     let x = (event.clientX - rect.left - drag.dx) / rect.width * 100;
     let y = (event.clientY - rect.top - drag.dy) / rect.height * 100;
-    if (state.snap) { x = Math.round(x / 5) * 5; y = Math.round(y / 5) * 5; }
+    if (state.snap) {
+      const cell = paperCell();
+      x = (Math.floor(x / cell.x) + .5) * cell.x;
+      y = (Math.floor(y / cell.y) + .5) * cell.y;
+    }
     x = clamp(x, Math.min(50, hx + 1), Math.max(50, 99 - hx));
     y = clamp(y, Math.min(50, hy + 1), Math.max(50, 99 - hy));
     if (!drag.snapshot && (Math.abs(x - piece.x) > .2 || Math.abs(y - piece.y) > .2)) {
@@ -2018,11 +2333,13 @@ export function bindLavagna(root, api = {}) {
       piece.host = undefined; piece.slot = undefined; piece.pan = undefined;
       delete piece.fit;
     }
+    anchorPreview(event.clientX, event.clientY, piece);
   });
 
   const endDrag = event => {
     if (!drag) return;
     drag.element.classList.remove('dragging');
+    hideAnchor();
     if (moved) {
       const { piece } = drag;
       if (pieceUnit(piece) && pieceUnit(piece) !== 'strumento') {
@@ -2110,6 +2427,44 @@ export function bindLavagna(root, api = {}) {
       if (distance < bestDistance) { best = host; bestDistance = distance; }
     }
     return best;
+  }
+
+  // Il posto che accoglierà il pezzo si accende già durante il trascinamento:
+  // la trama dello strumento fa da guida, non da decorazione.
+  function hideAnchor() {
+    if (anchorPoint) anchorPoint.hidden = true;
+    if (hotHost) {
+      pieceEl(hotHost.id)?.classList.remove('anchor-host');
+      hotHost = null;
+    }
+  }
+
+  function anchorPreview(clientX, clientY, piece) {
+    if (!anchorPoint) return;
+    if (!piece || pieceUnit(piece) === 'strumento') { hideAnchor(); return; }
+    const host = hostAt(clientX, clientY, piece);
+    if (!host || !HOST_GRID[host.kind] || host.kind === 'bilancia' || host.kind === 'abaco') { hideAnchor(); return; }
+    const element = pieceEl(host.id);
+    const area = board.getBoundingClientRect();
+    const box = element?.getBoundingClientRect();
+    if (!box || !area.width || !area.height) { hideAnchor(); return; }
+    const grid = HOST_GRID[host.kind];
+    const wanted = slotAt(clientX, clientY, host);
+    const slot = wanted == null ? slotFor(piece, host, state.pieces) : freeSlotNear(host, wanted, piece.id);
+    if (slot == null) { hideAnchor(); return; }
+    if (hotHost && hotHost.id !== host.id) pieceEl(hotHost.id)?.classList.remove('anchor-host');
+    hotHost = host;
+    element.classList.add('anchor-host');
+    const inset = host.kind === 'griglia' ? .03 : .1;
+    const cellW = box.width * (1 - inset * 2) / grid.cols;
+    const cellH = box.height * (1 - inset * 2) / grid.rows;
+    const col = slot % grid.cols, row = Math.floor(slot / grid.cols);
+    anchorPoint.hidden = false;
+    anchorPoint.dataset.slot = String(slot + 1);
+    anchorPoint.style.left = `${(box.left - area.left + box.width * inset + col * cellW) / area.width * 100}%`;
+    anchorPoint.style.top = `${(box.top - area.top + box.height * inset + row * cellH) / area.height * 100}%`;
+    anchorPoint.style.width = `${cellW / area.width * 100}%`;
+    anchorPoint.style.height = `${cellH / area.height * 100}%`;
   }
 
   // Chi arriva con il tasto Tab seleziona il pezzo che riceve il fuoco: le

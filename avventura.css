@@ -380,6 +380,10 @@ body.av-active {
 .av-lim .av-button { min-height: 58px; font-size: 1.07em; }
 .av-large .av-root { font-size: 1.22rem; }
 .av-simple-font .av-root { font-family: system-ui, sans-serif; }
+/* «Tutte maiuscole»: chi impara a leggere riconosce prima le lettere maiuscole.
+   Vale per i testi dell'app, non per quello che scrive il bambino. */
+.av-caps { text-transform: uppercase; }
+.av-caps :is(input, textarea, select, .lav-text) { text-transform: none; }
 .av-contrast { --av-border: #efffff !important; --av-gold: #ffdf51 !important; }
 .av-contrast :is(.av-button,.av-map-pin) { border-width: 2px; }
 .av-contrast .av-landscape { filter: contrast(1.3); }
