@@ -146,6 +146,60 @@ export const WORLDS = [
 
 for (const world of WORLDS) world.taps = TAPS[world.id] || [];
 
+// Video, serie graduate e percorsi non sono sezioni a parte: sono intermezzi
+// dentro il percorso dell'argomento, al punto in cui servono. `after` è il
+// numero di tappe che li precedono (2 = dopo la seconda tappa).
+const MEDIA = {
+  foresta: [
+    { after: 2, kind: 'video', title: 'Guarda: le cinquine nel nido', action: 'Guarda la lezione',
+      note: 'La lezione V1, dieci minuti', href: '#/corso/v1' },
+    { after: 5, kind: 'serie', title: 'Serie graduate: riconoscere i gruppi', action: 'Allena l’abilità',
+      note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/foresta' },
+    { after: 8, kind: 'percorso', title: 'Percorso guidato: le cinquine', action: 'Segui il percorso',
+      note: 'Clip, domande e prove una dopo l’altra', href: '#/percorso/cinquine' },
+  ],
+  piazza: [
+    { after: 2, kind: 'video', title: 'Guarda: decine e unità fino a 100', action: 'Guarda la lezione',
+      note: 'La lezione V3, dieci minuti', href: '#/corso/v3' },
+    { after: 5, kind: 'serie', title: 'Serie graduate: decine e cambi', action: 'Allena l’abilità',
+      note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/piazza' },
+    { after: 9, kind: 'percorso', title: 'Percorso guidato: le decine', action: 'Segui il percorso',
+      note: 'Clip, domande e prove una dopo l’altra', href: '#/percorso/decine' },
+  ],
+  ponti: [
+    { after: 2, kind: 'video', title: 'Guarda: passare la decina', action: 'Guarda la lezione',
+      note: 'La lezione V4, dieci minuti', href: '#/corso/v4' },
+    { after: 5, kind: 'serie', title: 'Serie graduate: i salti alla decina', action: 'Allena l’abilità',
+      note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/ponti' },
+    { after: 9, kind: 'percorso', title: 'Percorso guidato: la tappa alla decina', action: 'Segui il percorso',
+      note: 'Clip, domande e prove una dopo l’altra', href: '#/percorso/tappa' },
+  ],
+  officina: [
+    { after: 2, kind: 'video', title: 'Guarda: togliere e correggere', action: 'Guarda la lezione',
+      note: 'La lezione V4, dieci minuti', href: '#/corso/v4' },
+    { after: 5, kind: 'serie', title: 'Serie graduate: sottrarre e correggere', action: 'Allena l’abilità',
+      note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/officina' },
+    { after: 9, kind: 'percorso', title: 'Percorso guidato: il calcolo flessibile', action: 'Segui il percorso',
+      note: 'Clip, domande e prove una dopo l’altra', href: '#/percorso/calcolo' },
+  ],
+  mercato: [
+    { after: 2, kind: 'video', title: 'Guarda: euro, cambi e resto', action: 'Guarda gli esercizi',
+      note: 'L’eserciziario X1, dieci minuti', href: '#/eserciziario/x1' },
+    { after: 5, kind: 'serie', title: 'Serie graduate: pagare e dare il resto', action: 'Allena l’abilità',
+      note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/mercato' },
+    { after: 8, kind: 'percorso', title: 'Percorso guidato: gli euro', action: 'Segui il percorso',
+      note: 'Clip, domande e prove una dopo l’altra', href: '#/percorso/euro' },
+  ],
+  misure: [
+    { after: 2, kind: 'video', title: 'Guarda: la bilancia e i pesetti', action: 'Guarda il video',
+      note: 'Il video di approfondimento sulla bilancia', href: '#/materiali/video/bilancia' },
+    { after: 5, kind: 'serie', title: 'Serie graduate: comporre e confrontare masse', action: 'Allena l’abilità',
+      note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/misure' },
+  ],
+};
+
+export function mediaOf(worldId) { return MEDIA[worldId] || []; }
+
 export function getWorld(id) { return WORLDS.find(world => world.id === id); }
 
 const milestones = [

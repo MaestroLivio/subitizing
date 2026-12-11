@@ -444,7 +444,7 @@ function corso(id) {
   }).join('');
 
   main.innerHTML = `
-    <p><a class="crumb" href="#/">← Tutte le lezioni</a></p>
+    <p><a class="crumb" href="#/">← Argomenti</a></p>
     <div class="row" style="${vars(id)}; margin-bottom:12px">
       <h1 style="margin:0">${esc(c.title)}</h1>
       <span class="tag">${esc(c.classLabel)}</span>
@@ -1090,7 +1090,9 @@ function info() {
 const ROUTES = [
   [/^\/?$/, () => renderAdventure(main, db)],
   [/^\/avventura(?:\/([a-z]+)(?:\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?)?)?$/, (...parts) => renderAdventure(main, db, ...parts)],
-  [/^\/biblioteca$/, home],
+  // La vecchia biblioteca non è più una sezione: video, serie e percorsi
+  // vivono dentro gli argomenti. Il collegamento storico torna alla home.
+  [/^\/biblioteca$/, () => { location.replace('#/'); }],
   [/^\/percorso\/([a-z0-9-]+)(?:\/(?:(\d+)|extra\/([a-z0-9]+)))?$/, percorso],
   [/^\/corso\/(v\d)$/, corso],
   [/^\/gioca\/?(v\d)?$/, gioca],

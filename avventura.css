@@ -302,6 +302,11 @@ body.av-active {
   background: #1f3b49; border: 1px solid var(--av-border); border-radius: .85rem; padding: .7rem;
 }
 .av-card-grid article { display: grid; align-content: start; justify-items: start; gap: .35rem; }
+/* Gli intermezzi (video, serie, percorsi) si riconoscono a colpo d'occhio: non
+   sono tappe, non danno stelle, e stanno fra una tappa e l'altra. */
+.av-card-grid article.av-tap-extra { border-style: dashed; border-color: #ffcd7388; background: #243f4d; }
+.av-card-grid article.av-tap-extra .av-kicker { color: var(--av-gold); }
+.av-card-grid article.av-tap-extra .av-button { margin-top: .15rem; }
 .av-card-grid article > .av-icon { color: var(--av-gold); width: 2rem; height: 2rem; }
 .av-card-grid article > .av-mascot { width: 5.2rem; }
 .av-card-grid article p, .av-panel-box p { color: #e0e9d9; }
@@ -394,6 +399,8 @@ body.av-active {
 .av-fiaba-film video { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #12212f; border-radius: 12px; }
 .av-fiaba-film-status:empty { display: none; }
 .av-map-return { position: sticky; top: 0; z-index: 20; display: flex; padding: .3rem; background: #12212f; border-radius: .6rem; }
+/* Sulla mappa non c'è un «indietro»: la barra sparisce e resta solo il titolo. */
+.av-root.av-on-map .av-map-return { display: none; }
 .av-map-return a { min-height: 44px; }
 .av-answer-error { outline: 3px dashed #EF4444 !important; outline-offset: 3px; box-shadow: 0 0 0 5px #fff4de !important; }
 [data-av-motion="off"] .av-story-arrived .av-story-hero { left: 50%; }

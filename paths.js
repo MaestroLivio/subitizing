@@ -341,7 +341,7 @@ export function renderPath(main, id, clips, requestedStep = 0, optionalId, stora
     ? step.key === 'a10' ? 'receipt' : step.spec?.follow
     : order[position + 1];
   const nextUrl = optionalId ? `${base}/extra/${next}` : `${base}/${next}`;
-  main.innerHTML = `<p class="journey-crumb"><a class="crumb" href="#/biblioteca">← Tutti i percorsi</a>
+  main.innerHTML = `<p class="journey-crumb"><a class="crumb" href="#/">← Argomenti</a>
     ${index || optionalId ? `<strong>${esc(p.short)}</strong>` : ''}</p>
     ${optionalId ? '<p class="journey-progress">Allenamento facoltativo</p>' : `<div class="journey-progress" role="progressbar"
       aria-label="Avanzamento del percorso" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${position + 1}">

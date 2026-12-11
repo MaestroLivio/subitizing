@@ -169,6 +169,7 @@ const ROWS = {
     ['schede-misura', 'Tre schede di misura', 'A', 'tool-allenamento', 'schede', '3 schede di massa', 'ramo'],
     ['rifornimento', 'Il rifornimento', 'L', 'mass-sum', 'bilancia', '12+5, 24+6, 35+7', 'catena'],
     ['carico', 'Il carico pesante', 'L', 'mass-sum', 'bilancia', '85+16, 64+28, 73+19', 'catena'],
+    ['pista-bilancia', 'Pista: la bilancia', 'A', 'tool-arcade', 'arcade', 'Pista «La bilancia» (4 varchi)', 'ramo'],
     ['lanterna', 'Una prova in più: massa nascosta', 'S', 'story', 'bilancia', 'Una prova in più: 46+8', 'storia'],
     ['grande-bilancia', 'Verifica: massa e bilancia', 'B', 'mixed', 'misto', '10+5, 32+4, 108', 'boss'],
   ],

@@ -2,7 +2,7 @@
 // piste. Il motore delle prove è lo stesso di sempre (`avventura-prove`,
 // `avventura-laboratorio`, `avventura-schede`, …); qui cambia solo la cornice,
 // che non racconta più una storia e non usa personaggi, monete o negozi.
-import { ACHIEVEMENTS, ERROR_HINTS, REWARDS, SCAFFOLDS, WORLDS, getWorld } from './avventura-dati.js';
+import { ACHIEVEMENTS, ERROR_HINTS, REWARDS, SCAFFOLDS, WORLDS, getWorld, mediaOf } from './avventura-dati.js';
 import {
   advanceRun, blankRun, comboTier, createGameStore, gameEvents, levelOpen,
   metrics, rankFor, sessionKey, startRun, submitAnswer, markTapLesson, tapLesson,
@@ -173,7 +173,7 @@ gameEvents.addEventListener('ACHIEVEMENT_UNLOCKED', event => tell(`Traguardo: ${
 
 function header(kicker, title, back = href('mappa'), backLabel = 'Argomenti') {
   return `<div class="av-heading"><div><p class="av-kicker">${esc(kicker)}</p><h1 tabindex="-1">${esc(title)}</h1></div>
-    ${link(backLabel, back, 'map')}</div>`;
+    ${back ? link(backLabel, back, 'map') : ''}</div>`;
 }
 
 function progressHud(profile = current()) {
@@ -195,13 +195,27 @@ function topicProgress(profile, world) {
 const KIND_LABEL = { lab: 'Banco', active: 'Strumento', story: 'Prova', boss: 'Verifica' };
 const KIND_ICON = { lab: 'grid', active: 'spark', story: 'flag', boss: 'target' };
 
+// Gli intermezzi non sono tappe: non danno stelle e non chiudono il percorso.
+// Portano a un video, a una serie graduata o a un percorso guidato e si
+// incontrano fra una tappa e l'altra.
+const MEDIA_LOOK = { video: ['video', 'Video'], serie: ['target', 'Serie'], percorso: ['map', 'Percorso'] };
+function mediaCard(item) {
+  const [glyph, label] = MEDIA_LOOK[item.kind] || MEDIA_LOOK.video;
+  return `<article class="av-tap-card av-tap-extra av-tap-${item.kind}">
+    <p class="av-kicker">${label} · fra le tappe</p>
+    <h3>${icon(glyph)} ${esc(item.title)}</h3>
+    <p>${esc(item.note)}</p>
+    ${link(item.action, item.href, glyph)}
+  </article>`;
+}
+
 function topics() {
   const profile = current();
   const total = WORLDS.reduce((n, world) => n + (world.taps?.length || 0), 0);
   const done = WORLDS.reduce((n, world) => n + (world.taps || []).filter(tap => profile.steps[sessionKey(world, tap)]).length, 0);
-  layout(`${header('Scegli un argomento', 'Argomenti')}
+  layout(`${header('Scegli un argomento', 'Argomenti', null)}
     <section class="av-panel-box av-home-lead">${progressHud(profile)}
-      <p>Sei argomenti, ognuno con il suo banco, le schede e una verifica finale. Le prove restano tutte aperte: scegli da dove cominciare.</p>
+      <p>Sei argomenti. Dentro ciascuno: banco, video, serie graduate, piste e una verifica finale. Le tappe restano tutte aperte: scegli da dove cominciare.</p>
       <p class="av-home-count"><strong>${done}/${total}</strong> tappe affrontate</p>
     </section>
     <div class="av-card-grid av-topic-grid">${WORLDS.map(world => {
@@ -215,16 +229,14 @@ function topics() {
         <div class="av-actions">${link('Allenati qui', href('argomento', world.id), 'arrow', true)}</div>
       </article>`;
     }).join('')}</div>
-    <h2>Altri modi di allenarsi</h2>
+    <h2>Strumenti</h2>
     <div class="av-card-grid av-tools-grid">
-      <article>${icon('grid')}<h3>Schede</h3><p>243 schede con figure originali, banco ed equazione.</p>${link('Apri le schede', href('allenamento'), 'arrow')}</article>
-      <article>${icon('target')}<h3>Serie per abilità</h3><p>Problemi graduati su una sola abilità, senza cronometro.</p>${link('Scegli una serie', href('serie'), 'arrow')}</article>
-      <article>${icon('spark')}<h3>Piste</h3><p>Quattro varchi da aprire, una mossa matematica alla volta.</p>${link('Apri le piste', href('arcade'), 'arrow')}</article>
       <article>${icon('room')}<h3>Lavagna libera</h3><p>Gli artefatti del banco su un foglio tutto tuo: trascina e conta.</p>${link('Apri la lavagna', href('lavagna'), 'arrow')}</article>
-      <article>${icon('video')}<h3>Video e percorsi</h3><p>Le lezioni V1–V8 e i percorsi guidati, passo dopo passo.</p><a class="av-button" href="#/biblioteca">Apri video e percorsi</a></article>
+      <article>${icon('grid')}<h3>Schede</h3><p>243 schede con figure originali, banco ed equazione.</p>${link('Apri le schede', href('allenamento'), 'arrow')}</article>
     </div>
     <div class="av-actions">${link('I miei progressi', href('spazio', 'progressi'), 'target')}${link('Impostazioni', href('spazio', 'impostazioni'), 'sliders')}</div>`);
   audio.world(getWorld('foresta'));
+  host.classList.add('av-on-map');
 }
 
 function topic(worldId) {
@@ -247,22 +259,21 @@ function topic(worldId) {
       <p class="av-tap-status">${esc(status)}</p>
       ${link(running ? 'Riprendi' : complete ? 'Rivedi' : 'Entra', href('missione', world.id, tap.id), 'arrow', true)}
     </article>`;
-  }).join('');
-  const extras = [
-    world.path ? link('Percorso guidato', `#/percorso/${world.path}`, 'map') : '',
-    world.course ? link('Video della lezione', `#/${world.course.startsWith('x') ? 'eserciziario' : 'corso'}/${world.course}`, 'play') : '',
-    world.material ? link('Approfondimento', `#/materiali/video/${world.material}`, 'video') : '',
-  ].filter(Boolean).join('');
+  });
+  // Video, serie e percorsi stanno fra una tappa e l'altra: si incontrano
+  // cammin facendo, non in una sezione a parte.
+  for (const extra of mediaOf(world.id).slice().sort((a, b) => b.after - a.after)) {
+    stage.splice(Math.max(0, Math.min(extra.after, stage.length)), 0, mediaCard(extra));
+  }
   layout(`${header(world.area, world.name, href('mappa'), 'Argomenti')}
     <section class="av-panel-box" style="--topic:${world.theme[1]};--topic-soft:${world.theme[2]}">
       <p class="av-kicker">${icon(world.symbol)} ${esc(world.area)}</p>
       <p>${esc(world.summary)}</p>
       <p class="av-topic-progress"><progress value="${progress.done}" max="${progress.total}" aria-label="${progress.pct}% dell’argomento"></progress>
         <span>${progress.done}/${progress.total} tappe · ${progress.earned} stelle</span></p>
-      ${extras ? `<div class="av-actions">${extras}</div>` : ''}
     </section>
     <h2>Le tappe</h2>
-    <div class="av-card-grid av-tap-grid">${stage}</div>`);
+    <div class="av-card-grid av-tap-grid">${stage.join('')}</div>`);
   audio.world(world);
   focusTitle();
 }
@@ -288,9 +299,10 @@ function goalFor(round, level) {
   return round?.contextGoal || level?.scene || PURPOSES[round?.kind] || 'Completa la consegna con il materiale del banco.';
 }
 
-const backFrom = (world, mode) =>
-  mode === 'serie' ? href('serie') : mode === 'arcade' ? href('arcade') :
-    mode === 'allenamento' ? href('allenamento') : href('argomento', world.id);
+const backFrom = (world, mode, level = null) =>
+  mode === 'serie' ? href('argomento', level?.labWorld || world.id)
+    : mode === 'arcade' ? href('argomento', level?.arcade?.world || world.id)
+      : mode === 'allenamento' ? href('allenamento') : href('argomento', world.id);
 
 function practiceArchive(id) {
   layout(`${header('Tutte le schede, con banco e registro', 'Allenamento laboratoriale')}<p class="av-loading" role="status">Apro le 243 schede…</p>`);
@@ -312,7 +324,7 @@ function practiceArchive(id) {
     const groups=[...new Set(items.map(catalogGroup))];
     layout(`${header('243 schede: stessi obiettivi, oggetti e relazioni', 'Allenamento laboratoriale')}
       <p>Una partita mescola soltanto schede della stessa tipologia e difficoltà. I dati cambiano tra le partite; una pausa conserva la sequenza e il banco.</p>
-      <div class="av-actions">${link('Serie della campagna',href('serie'),'target')}${link('I miei progetti',href('allenamento','progetti'),'grid')}${link('Biblioteca originale','#/materiali','video')}</div>
+      <div class="av-actions">${link('Torna agli argomenti',href('mappa'),'map')}${link('I miei progetti',href('allenamento','progetti'),'grid')}${link('Biblioteca originale','#/materiali','video')}</div>
       <label>Tipologia e difficoltà <select class="catalog-filter"><option value="">Tutte</option>${groups.map(group=>`<option value="${esc(group)}">${esc(group.replace('|',' · '))}</option>`).join('')}</select></label>
       <div class="catalog-random"></div><p class="catalog-count" role="status"></p><div class="av-card-grid catalog-list"></div>`);
     const select=host.querySelector('.catalog-filter');
@@ -413,18 +425,8 @@ function catalogPlay(items,id,action) {
 
 function series(kind) {
   const worldId = LAB_SKILLS[kind] ? kind : EXERCISE_TYPES[kind]?.[1];
-  if (!worldId) {
-    layout(`${header('Scegli un’abilità', 'Serie per tipologia')}
-      <p>Scegli un’abilità. Nelle serie graduate costruisci ogni scena: prima gruppi semplici, poi collegamenti e trasferimento. La fluidità nasce dalla pratica, non da un cronometro.</p>
-      <div class="av-panel-box">${difficultySelect(current().settings.difficulty)}</div>
-      <div class="av-card-grid av-series-grid">${Object.entries(LAB_SKILLS).map(([id, [, title]]) =>
-        `<article>${icon('target')}<h2>${esc(title)}</h2><p>12 problemi graduati · artefatti ed equazioni</p>${link(`Gioca: ${title}`, href('serie', id), 'play', true)}</article>`).join('')}</div>`);
-    host.querySelector('.av-difficulty select').onchange = event => {
-      adventureStore.update(profile => { profile.settings.difficulty = event.target.value; });
-      tell('Difficoltà salvata.');
-    };
-    return;
-  }
+  // Le serie non hanno più una pagina propria: vivono dentro il loro argomento.
+  if (!worldId) { location.hash = href('mappa'); return; }
   const [, title] = LAB_SKILLS[worldId];
   const world = getWorld(worldId);
   briefing({ ...world, id: 'libero' }, { id: `serie-${kind}`, series: kind, labWorld: worldId, title, scene: 'Prepara il banco, poi scrivi il conto.' }, 'serie');
@@ -454,7 +456,10 @@ function roundsFor(world, level, difficulty) {
 }
 
 const arcadeKey = stage => `libero/arcade-${stage.id}`;
-const arcadeOpen = (profile, index) => index === 0 || Boolean(profile.steps[arcadeKey(ARCADE[index - 1])]);
+// Ogni argomento porta alla sua pista: le piste non sono una fila da aprire in
+// ordine, come le tappe.
+const arcadeOpen = () => true;
+const arcadeOf = worldId => ARCADE.find(stage => stage.world === worldId) || null;
 
 function arcade(id) {
   const profile = current();
@@ -513,15 +518,14 @@ function briefing(world, level, mode = '') {
   const firstRound = roundsFor(world, level, initialDifficulty)[0];
   const firstLesson = LAB_LESSONS[firstRound?.lesson] || (level.kind ? lessonFor(level, world.id) : null) || { title: level.title };
   layout(`${header(level.arcade ? 'Pista' : level.boss ? 'Verifica finale' : world.name, level.title,
-    backFrom(world, mode), level.arcade ? 'Piste' : mode === 'serie' ? 'Tutte le serie' : undefined)}
+    backFrom(world, mode, level))}
     <div class="av-brief">
       <div><p class="av-kicker">${esc(world.area)}</p><h2>${esc(firstLesson.title)}</h2>
       <p>${level.arcade ? 'Il segnalino raggiunge la bandiera quando apri tutti i varchi. Cominciamo con un esempio.' : 'Prima segui l’esempio. Poi sarai tu a costruire la soluzione sul banco.'}</p>
       <p><span class="av-round-count">${roundsFor(world, level, initialDifficulty).length}</span> prove · Nessun cronometro</p>
       ${adjustable ? `${difficultySelect(initialDifficulty)}<p class="av-difficulty-help"></p>` : ''}
         <div class="av-actions">${button('Inizia la prova', 'start', 'arrow', true)}${button('Ascolta la consegna', 'briefing-read', 'sound')}</div>
-        ${level.original ? `<p><a href="#/materiali/esercizio/${level.original}">Apri la scheda originale</a></p>` :
-          world.path ? `<p><a href="#/percorso/${world.path}">Apri il percorso originale</a></p>` : ''}
+        ${level.original ? `<p><a href="#/materiali/esercizio/${level.original}">Apri la scheda originale</a></p>` : ''}
       </div></div>`);
   const selector = host.querySelector('.av-difficulty select');
   host.querySelector('[data-cmd=briefing-read]').onclick = () => {
@@ -692,10 +696,13 @@ function tapActivity(world, tap) {
   const key = sessionKey(world, tap);
   const done = Boolean(current().steps[key]);
   const view = lessonFor(tap, world.id);
+  const track = tap.activity === 'arcade' ? arcadeOf(world.id) : null;
   const tool = tap.activity === 'lavagna' ? href('lavagna')
-    : tap.activity === 'arcade' ? href('arcade')
+    : tap.activity === 'arcade' ? href('arcade', track?.id || '')
       : href('allenamento');
-  const toolName = tap.activity === 'lavagna' ? 'Apri la lavagna' : tap.activity === 'arcade' ? 'Apri le piste' : 'Apri le schede';
+  const toolName = tap.activity === 'lavagna' ? 'Apri la lavagna'
+    : tap.activity === 'arcade' ? (track ? `Apri: ${track.title}` : 'Apri la pista')
+      : 'Apri le schede';
   layout(`${header(world.name, tap.title, href('argomento', world.id), 'Argomenti')}
     <section class="av-panel-box av-active-tap">
       <p class="av-kicker">Tappa con lo strumento · ${esc(view.title)}</p>
@@ -1062,11 +1069,11 @@ function summary(world, level, mode) {
   const next = remaining[remaining.indexOf(level) + 1];
   const nextTrack = level.arcade && ARCADE[ARCADE.indexOf(level.arcade) + 1];
   const onward = nextTrack ? link(`Prossima pista: ${nextTrack.title}`, href('arcade', nextTrack.id), 'arrow', true)
-    : level.arcade ? link('Tutte le piste', href('arcade'), 'flag', true)
+    : level.arcade ? link('Torna all’argomento', href('argomento', level.arcade.world), 'arrow', true)
       : !mode && next ? link('Torna all’argomento', href('argomento', world.id), 'arrow', true)
         : link(mode === 'allenamento' ? 'Scegli un’altra prova' : 'Prosegui', mode ? backFrom(world, mode) : href('mappa'), 'arrow', true);
   layout(`${header(level.arcade ? 'Pista completata' : level.boss ? 'Verifica completata' : 'Prova completata', level.title,
-    backFrom(world, mode), level.arcade ? 'Piste' : mode === 'serie' ? 'Tutte le serie' : undefined)}
+    backFrom(world, mode, level))}
     <section class="av-celebrate">${mode !== 'relax' ? sparks(10) : ''}${stars(run.stars)}
       <h2>${esc(level.arcade ? 'Hai aperto tutti i varchi!' : level.boss ? 'Verifica completata' : 'Hai completato la prova')}</h2>
       <div class="av-result-coins"><span>${icon('spark')} +${run.xp} XP</span>

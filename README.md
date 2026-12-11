@@ -33,9 +33,11 @@ La schermata iniziale è **Argomenti**. Sei argomenti, ognuno con le sue tappe:
 - **Massa e bilancia** — confronto, composizione, massa nascosta.
 
 Ogni argomento ha **12–14 tappe** (banco, strumento, prova, verifica), tutte
-**sempre aperte**: l’ordine è un consiglio, non un cancello. I progressi sono
-sobri: **stelle, XP, serie e traguardi**. Non ci sono storie, personaggi, monete,
-forzieri o negozi.
+**sempre aperte**: l’ordine è un consiglio, non un cancello. **Video, serie
+graduate e percorsi guidati non sono sezioni a parte**: si incontrano fra una
+tappa e l’altra, al punto in cui servono, e riportano al percorso. I progressi
+sono sobri: **stelle, XP, serie e traguardi**. Non ci sono storie, personaggi,
+monete, forzieri o negozi.
 
 - **Il banco** parte sempre dalla descrizione. Il banco è vuoto: il bambino
   posa gli oggetti con un tocco o un trascinamento, può superare il bersaglio e
@@ -52,8 +54,9 @@ forzieri o negozi.
 - **Allenamenti**: le 243 schede sono divise in 27 tipologie e 42 gruppi
   tipologia/difficoltà. «Nuova partita» mescola fino a cinque schede dello
   stesso gruppo, con seme salvato: ricaricare non cambia i numeri.
-- **Serie e piste** propongono esercizi graduati con lo stesso banco interattivo.
-- I **percorsi guidati** (`#/biblioteca`) funzionano subito; pagine e giochi
+- **Serie e piste** si aprono dall’argomento a cui appartengono: problemi
+  graduati con lo stesso banco interattivo e piste a quattro varchi.
+- I **percorsi guidati** (`#/percorso/…`) funzionano subito; pagine e giochi
   restano disponibili offline dopo il primo caricamento.
 - I video (lezioni V1–V8, eserciziari e clip) richiedono la rete e non vengono
   scaricati in automatico: servono per risparmiare dati.
