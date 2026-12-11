@@ -406,7 +406,7 @@ export function renderLab(round, input, options = {}) {
         ${btn(`<span aria-hidden="true">→←</span>${state.grouping ? ' Riunisci la selezione' : ''}`,'group','',
           `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Ricomponi il pezzo selezionato con gli altri dello stesso colore in una cinquina o in una decina'}" title="${tool==='monete'?'Cambia':'Ricomponi'}"`)}
         <span class="lab-tool-name">${esc(LAB_TOOLS[tool])}</span></div>
-      ${state.grouping ? `<p role="status">Caselle selezionate: ${state.groupSelection.length}. Totale: ${sum(state.pieces.filter(p=>state.groupSelection.includes(p.id)))}. ${btn('Annulla selezione','release')}</p>` : ''}
+      ${state.grouping ? `<p class="lab-grouping" role="status">Scegli i pezzi da riunire. ${btn('Annulla selezione','release')}</p>` : ''}
       ${options.afterWorkspace || ''}
     </div>`}
     <section class="lab-register">${options.fields || ''}<label class="sr-only" for="lab-equation">Scrivi il conto</label>
