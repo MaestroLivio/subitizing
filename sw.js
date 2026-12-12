@@ -1,6 +1,6 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v53';
+const CACHE = 'colpo-occhio-v54';
 const CARDS_CACHE = 'colpo-occhio-schede';
 const LEGACY_CARDS_CACHE = 'colpo-occhio-v35';
 const SHELL = [

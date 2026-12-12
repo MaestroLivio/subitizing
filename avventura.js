@@ -362,6 +362,7 @@ function topic(worldId) {
   audio.world(world);
   const previous = host.querySelector(`#tappa-${lastTapByTopic.get(world.id)}`);
   if (previous) {
+    previous.querySelector('a').dataset.avFocus = 'resume-tap';
     previous.scrollIntoView({ block: 'center' });
     previous.querySelector('a').focus({ preventScroll: true });
   } else focusTitle();
