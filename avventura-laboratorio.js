@@ -27,6 +27,7 @@ function exactGroup(pieces, target, required) {
 export function labState(input, round) {
   const state = input.lab ||= { version: 2, pieces: [], equation: '', nextId: 0, selected: null, visited: [], keyboard: 'tiles' };
   state.pieces ||= []; state.visited ||= [];
+  state.undoStack ||= []; state.redoStack ||= [];
   state.groupSelection ||= [];
   state.grouping ||= false;
   if (round) state.tool = toolFor(round);
@@ -188,19 +189,33 @@ export function validateLab(round, state) {
   }
   return { correct: true };
 }
-const materialCommands = new Set(['add', 'chest', 'return', 'move', 'zone', 'split', 'group', 'select']);
+const historyCommands = new Set(['add', 'chest', 'return', 'move', 'zone', 'split', 'group', 'select', 'equation', 'key']);
+const historySnapshot = state => structuredClone({
+  pieces: state.pieces, visited: state.visited, chest: Boolean(state.chest), equation: state.equation || '',
+});
 
 export function labMove(round, input, cmd, value) {
   const state = labState(input, round);
   if (cmd === 'undo') {
-    if (!state.undo) return {};
-    Object.assign(state, state.undo, { undo: null, selected: null, grouping: false, groupSelection: [] });
-    return { message: 'Ultima modifica annullata.' };
+    if (!state.undoStack.length) return {};
+    state.redoStack.push(historySnapshot(state));
+    Object.assign(state, state.undoStack.pop(), { selected: null, grouping: false, groupSelection: [] });
+    return { message: 'Ultima operazione annullata.' };
   }
-  if (!materialCommands.has(cmd) || round.catalog) return applyLabMove(round, state, cmd, value);
-  const before = structuredClone({ pieces: state.pieces, visited: state.visited, chest: Boolean(state.chest) });
+  if (cmd === 'redo') {
+    if (!state.redoStack.length) return {};
+    state.undoStack.push(historySnapshot(state));
+    Object.assign(state, state.redoStack.pop(), { selected: null, grouping: false, groupSelection: [] });
+    return { message: 'Operazione ripristinata.' };
+  }
+  if (!historyCommands.has(cmd)) return applyLabMove(round, state, cmd, value);
+  const before = historySnapshot(state);
   const result = applyLabMove(round, state, cmd, value);
-  if (before.chest !== Boolean(state.chest) || JSON.stringify(before.pieces) !== JSON.stringify(state.pieces)) state.undo = before;
+  if (JSON.stringify(before) !== JSON.stringify(historySnapshot(state))) {
+    state.undoStack.push(before);
+    if (state.undoStack.length > 100) state.undoStack.shift();
+    state.redoStack = [];
+  }
   return result;
 }
 
@@ -457,7 +472,8 @@ export function renderLab(round, input, options = {}) {
       ${options.readOnly ? '' : `<div class="lab-mini-tools">${btn('<span aria-hidden="true">↔</span>','split','',`aria-label="Scomponi il gruppo selezionato in pezzi più piccoli" title="Scomponi: separa il gruppo selezionato in pezzi più piccoli"`)}
         ${btn(`<span aria-hidden="true">→←</span>${state.grouping ? ' Riunisci la selezione' : ''}`,'group','',
           `aria-label="${tool==='monete'?'Cambia con moneta o banconota equivalente':tool==='bilancia'?'Cambia con un pesetto equivalente':'Riunisci i pezzi selezionati nello stesso riquadro'}" title="${tool==='monete'?'Cambia':'Ricomponi'}"`)}
-        ${round.catalog ? '' : btn('Annulla', 'undo', '', `title="Annulla l’ultima modifica ai pezzi" ${state.undo ? '' : 'disabled'}`)}
+        ${btn('<span aria-hidden="true">↶</span>', 'undo', '', `aria-label="Annulla" title="Annulla l’ultima operazione" ${state.undoStack.length ? '' : 'disabled'}`)}
+        ${btn('<span aria-hidden="true">↷</span>', 'redo', '', `aria-label="Ripristina" title="Ripristina l’operazione annullata" ${state.redoStack.length ? '' : 'disabled'}`)}
         <span class="lab-tool-name">${esc(LAB_TOOLS[tool])}</span></div>
       ${state.grouping ? `<p class="lab-grouping" role="status">Scegli i pezzi da riunire. ${btn('Annulla selezione','release')}</p>` : ''}
       ${options.afterWorkspace || ''}`}

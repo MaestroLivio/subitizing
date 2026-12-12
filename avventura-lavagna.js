@@ -1,4 +1,4 @@
-// La lavagna libera del laboratorio (versione 3).
+// La lavagna libera del laboratorio (versione 5).
 //
 // Una superficie su cui disporre gli stessi artefatti del banco — uova,
 // perline, cubetti, monete, pesetti — senza obiettivi e senza risposte giuste.
@@ -92,8 +92,8 @@ export const LAV_ARTIFACTS = [
   { id: 'cristallo', group: 'quantita', label: 'Cristallo', value: 1, unit: 'quantita', size: 44, ratio: 1, hidden: true },
   { id: 'pietra', group: 'quantita', label: 'Pietra', value: 1, unit: 'quantita', size: 42, ratio: 1, hidden: true },
   { id: 'cinquina', group: 'quantita', label: 'Cinquina', value: 5, unit: 'quantita', size: 44, ratio: 2, hidden: true },
-  { id: 'decina', group: 'quantita', label: 'Decina', value: 10, unit: 'quantita', size: 40, ratio: 2.9, hidden: true },
-  { id: 'centinaio', group: 'quantita', label: 'Centinaio', value: 100, unit: 'quantita', size: 82, ratio: 1, hidden: true },
+  { id: 'decina', group: 'quantita', label: 'Barra da dieci', value: 10, unit: 'quantita', size: 44, ratio: 3.4 },
+  { id: 'centinaio', group: 'quantita', label: 'Piastra del cento', value: 100, unit: 'quantita', size: 82, ratio: 1 },
   { id: 'gruppo', group: 'quantita', label: 'Gruppo', value: 0, unit: 'quantita', size: 40, ratio: 2, hidden: true },
   { id: 'moneta-1', group: 'denaro', label: 'Moneta da 1 euro', value: 1, unit: 'euro', size: 56, ratio: 1 },
   { id: 'moneta-2', group: 'denaro', label: 'Moneta da 2 euro', value: 2, unit: 'euro', size: 58, ratio: 1 },
@@ -105,7 +105,7 @@ export const LAV_ARTIFACTS = [
   { id: 'pesetto-1', group: 'misura', label: 'Pesetto da 1 grammo', value: 1, unit: 'grammi', size: 46, ratio: 1.1 },
   { id: 'pesetto-10', group: 'misura', label: 'Pesetto da 10 grammi', value: 10, unit: 'grammi', size: 56, ratio: 1.1 },
   { id: 'pesetto-100', group: 'misura', label: 'Pesetto da 100 grammi', value: 100, unit: 'grammi', size: 68, ratio: 1.1 },
-  { id: 'testo', group: 'strumenti', label: 'Casella di testo', value: 0, unit: 'testo', size: 180, ratio: 2 },
+  { id: 'testo', group: 'strumenti', label: 'Casella di testo', value: 0, unit: 'testo', size: 180, ratio: 2, hidden: true },
   { id: 'frame', group: 'strumenti', label: 'Cornice da dieci', value: 0, unit: 'strumento', size: 190, ratio: 2.5 },
   { id: 'linea', group: 'strumenti', label: 'Linea dei numeri da 0 a 20', value: 0, unit: 'strumento', size: 300, ratio: 4.4 },
   { id: 'griglia', group: 'strumenti', label: 'Griglia del cento', value: 0, unit: 'strumento', size: 120, ratio: 1 },
@@ -502,9 +502,10 @@ export function composeOption(pieces) {
   if (!unit || unit === 'strumento' || unit === 'testo') return null;
   if (unit === 'euro') return null;
   const eligible = piece => !piece.children?.length || unit === 'quantita' &&
-    [5, 10].includes(pieceValue(piece)) && piece.children.every(child => child.kind === 'cubetto');
+    [5, 10].includes(pieceValue(piece)) && piece.children.every(child => ['cubetto', 'decina'].includes(child.kind));
   if (!pieces.every(piece => pieceUnit(piece) === unit && eligible(piece))) return null;
-  return { unit, value: pieces.reduce((sum, piece) => sum + pieceValue(piece), 0) };
+  const value = pieces.reduce((sum, piece) => sum + pieceValue(piece), 0);
+  return { unit, value };
 }
 
 export function decomposeParts(piece) {
@@ -572,7 +573,9 @@ function pieceStyle(piece) {
 function pieceLabel(piece, pieces, showCounts = false) {
   const spec = ART.get(piece.kind);
   const value = pieceValue(piece);
-  const base = `${spec.label}${value && (showCounts || !piece.children?.length) ? `, valore ${value}${unitLabel(spec.unit)}` : ''}`;
+  const label = piece.kind === 'gruppo' && value === 10 ? 'Barra da dieci'
+    : piece.kind === 'gruppo' && value === 100 ? 'Piastra del cento' : spec.label;
+  const base = `${label}${value && (showCounts || !piece.children?.length) ? `, valore ${value}${unitLabel(spec.unit)}` : ''}`;
   if (piece.kind === 'testo') return `Casella di testo: ${piece.text || 'vuota'}. Toccala per modificarla nel pannello dell’oggetto.`;
   if (piece.kind === 'abaco') return `${base}. ${showCounts ? abacusAltText(piece) : 'Tocca una perlina per spostarla.'}`;
   if (piece.kind === 'linea') return `${base}. ${lineAltText(piece)}`;
@@ -733,7 +736,7 @@ export function renderLavagna() {
             ${act('delete', 'trash', 'Elimina', 'Elimina la selezione', 'disabled')}
           </div>
           <div class="lav-bar-group" role="group" aria-label="Strumenti del pezzo">
-            ${act('compose', 'merge', 'Componi', 'Ricomponi i pezzi in una cinquina o in una decina', 'disabled')}
+            ${act('compose', 'merge', 'Componi', 'Ricomponi i pezzi in gruppi', 'disabled')}
             ${act('split', 'split', 'Scomponi', 'Scomponi il pezzo in parti più piccole', 'disabled')}
             ${act('money', 'coin', 'Cambia denaro', 'Cambia una banconota con monete equivalenti', 'disabled')}
             ${act('move-line', 'anchor', 'Sposta linea', 'Sposta la linea dei numeri sul foglio', 'disabled')}
