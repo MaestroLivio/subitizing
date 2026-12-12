@@ -1,6 +1,8 @@
 // Offline shell for "Il colpo d’occhio". Videos are not downloaded or cached
 // automatically; the full masters always require a network connection.
-const CACHE = 'colpo-occhio-v52';
+const CACHE = 'colpo-occhio-v53';
+const CARDS_CACHE = 'colpo-occhio-schede';
+const LEGACY_CARDS_CACHE = 'colpo-occhio-v35';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './art.js', './paths.js',
   './data/content.json', './manifest.webmanifest', './path-play.js', './path-activities.js', './path-figures.js',
@@ -55,13 +57,17 @@ const SHELL = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(
-    SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})),
+    SHELL.map((u) => {
+      const request = c.add(new Request(u, { cache: 'reload' }));
+      return /\.(?:png|jpe?g|svg|vtt|mp[34]|wav|md)$/.test(u) ? request.catch(() => {}) : request;
+    }),
   )).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(
-    keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)),
+    keys.filter((k) => /^colpo-occhio-v\d+$/.test(k) && k !== CACHE && k !== LEGACY_CARDS_CACHE)
+      .map((k) => caches.delete(k)),
   )).then(() => self.clients.claim()));
 });
 
@@ -78,14 +84,16 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
       }
       return res;
-    }).catch(() => caches.match(req)));
+    }).catch(async () => await (await caches.open(CACHE)).match(req) || await caches.match(req, { cacheName: CARDS_CACHE }) ||
+      caches.match(req, { cacheName: LEGACY_CARDS_CACHE })));
     return;
   }
 
   // Gli audio piccoli del pacchetto offline supportano anche Range: <audio>
   // richiede spesso bytes=0-. Non confonderli con i master video online.
-  if (req.headers.has('range') && /\/assets\/musica\/.*\.mp3$/.test(url.pathname)) {
-    e.respondWith(caches.match(url.href).then(async hit => {
+  const tutorial = /\/tutorial\/[^/]+\.mp4$/.test(url.pathname);
+  if (req.headers.has('range') && (tutorial || /\/assets\/musica\/.*\.mp3$/.test(url.pathname))) {
+    e.respondWith(caches.match(url.href, { cacheName: CACHE }).then(async hit => {
       if (!hit) return fetch(req);
       const buffer = await hit.arrayBuffer();
       const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range'));
@@ -94,7 +102,7 @@ self.addEventListener('fetch', (e) => {
       const end = match[1] && match[2] ? Math.min(Number(match[2]), buffer.byteLength - 1) : buffer.byteLength - 1;
       if (start > end || start >= buffer.byteLength) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${buffer.byteLength}` } });
       return new Response(buffer.slice(start, end + 1), { status: 206, headers: {
-        'Content-Type': 'audio/mpeg', 'Content-Length': String(end - start + 1),
+        'Content-Type': tutorial ? 'video/mp4' : 'audio/mpeg', 'Content-Length': String(end - start + 1),
         'Content-Range': `bytes ${start}-${end}/${buffer.byteLength}`, 'Accept-Ranges': 'bytes',
       } });
     }));
@@ -102,9 +110,12 @@ self.addEventListener('fetch', (e) => {
   }
   // Let the browser handle video requests and byte ranges directly. Never
   // put large media files in Cache Storage without an explicit user action.
-  if (url.pathname.endsWith('.mp4') || req.headers.has('range')) return;
+  if (url.pathname.endsWith('.mp4') && !tutorial || req.headers.has('range')) return;
 
-  e.respondWith(caches.match(req).then((hit) => {
+  e.respondWith((async () => await caches.match(req, { cacheName: CACHE }) ||
+    (url.pathname.includes('/assets/materiali/')
+      ? await caches.match(req, { cacheName: CARDS_CACHE }) || await caches.match(req, { cacheName: LEGACY_CARDS_CACHE })
+      : undefined))().then((hit) => {
     const net = fetch(req).then((res) => {
       if (res.ok) {
         const copy = res.clone();

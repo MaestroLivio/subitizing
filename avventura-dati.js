@@ -170,7 +170,7 @@ const MEDIA = {
   ],
   ponti: [
     { after: 2, kind: 'video', title: 'Guarda: passare la decina', action: 'Guarda la lezione',
-      note: 'La lezione V4, dieci minuti', href: '#/corso/v4',
+      note: 'Dal capitolo sulla tappa alla decina', href: '#/corso/v4', chapter: 3,
       src: 'media/v4.mp4', captions: 'captions/v4.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: i salti alla decina', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/ponti' },
@@ -179,7 +179,7 @@ const MEDIA = {
   ],
   officina: [
     { after: 2, kind: 'video', title: 'Guarda: togliere e correggere', action: 'Guarda la lezione',
-      note: 'La lezione V4, dieci minuti', href: '#/corso/v4',
+      note: 'Dal capitolo sulla compensazione', href: '#/corso/v4', chapter: 4,
       src: 'media/v4.mp4', captions: 'captions/v4.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: sottrarre e correggere', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/officina' },
@@ -188,7 +188,7 @@ const MEDIA = {
   ],
   mercato: [
     { after: 2, kind: 'video', title: 'Guarda: la bottega e il resto', action: 'Guarda gli esercizi',
-      note: 'L’eserciziario X1, con il modulo «La bottega»', href: '#/eserciziario/x1',
+      note: 'Dal modulo «La bottega» dell’eserciziario X1', href: '#/eserciziario/x1', chapter: 5,
       src: 'media/x1.mp4', captions: 'captions/x1.it.vtt' },
     { after: 5, kind: 'serie', title: 'Serie graduate: pagare e dare il resto', action: 'Allena l’abilità',
       note: 'Dodici problemi su una sola abilità, senza cronometro', href: '#/avventura/serie/mercato' },

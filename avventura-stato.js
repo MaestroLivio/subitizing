@@ -68,7 +68,7 @@ function migrateProfile(profile) {
   profile.progress = { recovered: 0, improved: 0, reviews: 0, dates: {}, ...profile.progress };
   for (const field of ['mascot', 'accessory', 'decor', 'coins', 'inventory', 'chests',
     'storyInventory', 'storyChoices', 'currentWorld', 'assignment',
-    'strategyEvidence', 'fiaba', 'legacySessions']) delete profile[field];
+    'strategyEvidence', 'fiaba']) delete profile[field];
   delete profile.settings.story;
   migrateTaps(profile);
 }

@@ -44,17 +44,25 @@ export function solutionActions(round) {
           move('grab', piece.id); move('move', 'a'); need -= piece.value;
         }
       }
+      if (round.exchange) {
+        const units = state.pieces.filter(piece => piece.zone === 'a' && piece.value < 10);
+        move('group');
+        for (const piece of units) move('select', piece.id);
+        move('group');
+      }
       for (const p of [...state.pieces]) { move('grab', p.id); move('move', 'c'); }
     } else {
-      let need = round.b;
-      while (need > 0) {
-        let p = state.pieces.find(p => p.zone === 'a' && p.value <= need);
-        if (!p) {
-          p = state.pieces.find(p => p.zone === 'a' && p.value > 1);
-          if (!p) fail('Nessun gruppo da scomporre per la sottrazione.');
-          move('grab', p.id); move('split'); continue;
+      const lengths = round.via ? [round.a - round.via, round.via - round.target] : [round.b];
+      for (let need of lengths) {
+        while (need > 0) {
+          let p = state.pieces.find(p => p.zone === 'a' && p.value <= need);
+          if (!p) {
+            p = state.pieces.find(p => p.zone === 'a' && p.value > 1);
+            if (!p) fail('Nessun gruppo da scomporre per la sottrazione.');
+            move('grab', p.id); move('split'); continue;
+          }
+          move('grab', p.id); move('move', 'b'); need -= p.value;
         }
-        move('grab', p.id); move('move', 'b'); need -= p.value;
       }
     }
   }

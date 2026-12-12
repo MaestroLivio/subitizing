@@ -35,7 +35,7 @@ export function askFor(tap, round = tap.rounds?.[0]) {
   const lesson = tap.lesson;
   if (lesson === 'complement') return `La collana completa ha ${a} posti. ${b} sono occupati. Quante perline mancano?`;
   if (lesson === 'mass-compare') return `Quale carico pesa di più: ${a} g o ${b} g?`;
-  if (lesson === 'mass-equil') return `Il cofanetto non ha etichetta. Trova la massa: ${a} g.`;
+  if (round.kind === 'weigh' || lesson === 'mass-equil') return 'Trova la massa del cofanetto senza etichetta.';
   if (lesson === 'money-sum') return `Somma ${a} euro e ${b} euro. Quanto si spende in tutto?`;
   if (lesson === 'money-line') return `Dal prezzo di ${b} euro al pagamento di ${a} euro: quanti euro di resto?`;
   if (lesson?.startsWith('money')) return `Costa ${b} euro e paghi con ${a}. Quanto resto ricevi?`;
@@ -92,7 +92,7 @@ const ROWS = {
     ['sentiero', 'Il sentiero delle cinque', 'L', 'add10', 'nido', '8+5, 9+4, 7+6', 'catena'],
     ['lucciole', 'Pista: le cinquine', 'A', 'tool-arcade', 'arcade', 'Pista «Le cinquine» (4 varchi)', 'ramo'],
     ['doppie', 'Le coppie uguali', 'L', 'double', 'frame', '5+5, 6+6, 7+7', 'catena'],
-    ['voce', 'Una prova in più: 9 + 4', 'S', 'story', 'nido', 'Una prova in più: 9+4', 'storia'],
+    ['voce', 'Una prova in più: 9 + 4', 'S', 'story', 'nido', '9+4', 'storia'],
     ['grande', 'Il nido grande', 'L', 'add', 'nido', '10+3, 10+5, 10+7', 'catena'],
     ['albero', 'Verifica: entro il 20', 'B', 'mixed', 'misto', '8+5, 10−6, 10+4', 'boss'],
   ],
@@ -102,13 +102,13 @@ const ROWS = {
     ['targhe', 'Comporre decine e unità', 'L', 'place', 'cubi', '20+4, 30+7, 42+8', 'catena'],
     ['facciata', 'Arrivare al centinaio', 'L', 'hundred', 'abaco', '56+4, 64+36, 76+24', 'catena'],
     ['lavagna-cento', 'La lavagna del cento', 'A', 'tool-lavagna', 'lavagna', 'Ricostruisci 56 sulla griglia', 'ramo'],
-    ['cambio', 'Cambiare dieci unità con una decina', 'L', 'exchange', 'cubi', '36+13, 28+12, 47+13', 'catena'],
+    ['cambio', 'Cambiare dieci unità con una decina', 'L', 'exchange', 'cubi', '36+14, 28+12, 47+13', 'catena'],
     ['torre', 'Aggiungere 7 a 31', 'L', 'ten', 'cristalli', '31+7, 42+15, 48+12', 'catena'],
     ['schede-decine', 'Tre schede del gruppo decine', 'A', 'tool-allenamento', 'schede', '3 schede con figura', 'ramo'],
     ['carichi', 'Somme con decine e unità', 'L', 'units', 'abaco', '33+24, 45+35, 50+50', 'catena'],
     ['pannello', 'Completare il centinaio', 'L', 'hundred', 'cubi', '82+18, 64+36, 90+10', 'catena'],
     ['binari', 'Pista: le righe', 'A', 'tool-arcade', 'arcade', 'Pista «Le righe» (4 varchi)', 'ramo'],
-    ['ricevuta-cento', 'Una prova in più: 47 + 13', 'S', 'story', 'abaco', 'Una prova in più: 47+13', 'storia'],
+    ['ricevuta-cento', 'Una prova in più: 47 + 13', 'S', 'story', 'cubi', '47+13', 'storia'],
     ['segnale', 'Somme entro il 100', 'L', 'mixed', 'abaco', '58+42, 65+35, 74+26', 'catena'],
     ['grande-torre', 'Verifica: entro il 100', 'B', 'mixed', 'misto', '42+15, 50+50, 76+24', 'boss'],
   ],
@@ -124,23 +124,23 @@ const ROWS = {
     ['sosta', 'Salti oltre il 50', 'L', 'add10', 'pietre', '58+7, 69+5, 77+6', 'catena'],
     ['ritorno', 'Andare avanti e indietro', 'L', 'sub10', 'linea', '37+8, 43−8, 52−38', 'catena'],
     ['schede-tappa', 'Tre schede della tappa', 'A', 'tool-allenamento', 'schede', '3 schede con linea', 'ramo'],
-    ['zattera', 'Una prova in più: 46 + 19', 'S', 'story', 'pietre', 'Una prova in più: 46+19', 'storia'],
+    ['zattera', 'Una prova in più: 46 + 19', 'S', 'story', 'cubi', '46+19', 'storia'],
     ['sospeso', 'Problemi misti entro il 100', 'L', 'mixed', 'linea', '37+8, 46+19, 56+28', 'catena'],
     ['grande-ponte', 'Verifica: la tappa alla decina', 'B', 'mixed', 'misto', '8+5, 28+17, 67+25', 'boss'],
   ],
   officina: [
     ['motore', 'Sottrarre con i cubi', 'L', 'sub', 'componenti', '15−5, 16−5, 17−6', 'catena'],
-    ['bulloni', 'Sottrazioni senza prestito', 'L', 'sub', 'cubi', '18−6, 19−7, 23−8', 'catena'],
+    ['bulloni', 'Sottrazioni senza aprire una barra', 'L', 'sub', 'cubi', '18−6, 19−7, 28−8', 'catena'],
     ['rotaie', 'Sottrarre sulla linea', 'L', 'subline', 'linea', '32−8, 43−7, 54−9', 'catena'],
     ['freno', 'Sottrarre passando la decina', 'L', 'sub10', 'componenti', '62−9, 72−8, 83−6', 'catena'],
     ['lavagna-sottrai', 'La lavagna della sottrazione', 'A', 'tool-lavagna', 'lavagna', 'Togli 29 da 62', 'ramo'],
     ['comodo', 'Il numero comodo', 'L', 'correction', 'linea', '62−29, 71−28, 82−39', 'catena'],
-    ['scambio', 'Sottrazioni con il prestito', 'L', 'sub', 'cubi', '47−29, 56−28, 68−39', 'catena'],
+    ['scambio', 'Aprire una barra per sottrarre', 'L', 'sub', 'cubi', '47−29, 56−28, 68−39', 'catena'],
     ['schede-sottrai', 'Tre schede della sottrazione', 'A', 'tool-allenamento', 'schede', '3 schede con linea', 'ramo'],
     ['correggi', 'Pista: togli e correggi', 'A', 'tool-arcade', 'arcade', 'Pista «Togli e correggi»', 'ramo'],
     ['galleria', 'Sottrazioni entro il 100', 'L', 'correction', 'linea', '74−38, 85−37, 96−48', 'catena'],
     ['ritorno-decina', 'Il ritorno alla decina', 'L', 'sub10', 'linea', '43−8, 52−18, 63−27', 'catena'],
-    ['scatola', 'Una prova in più: 54 − 9', 'S', 'story', 'componenti', 'Una prova in più: 54−9', 'storia'],
+    ['scatola', 'Una prova in più: 54 − 9', 'S', 'story', 'cubi', '54−9', 'storia'],
     ['macchina', 'Problemi misti di sottrazione', 'L', 'mixed', 'componenti', '62−29, 74−38, 83−6', 'catena'],
     ['grande-macchina', 'Verifica: calcolo flessibile', 'B', 'mixed', 'misto', '19−7, 62−29, 54−9', 'boss'],
   ],
@@ -155,7 +155,7 @@ const ROWS = {
     ['vicoli', 'Pista: il resto giusto', 'A', 'tool-arcade', 'arcade', 'Pista «Il resto giusto»', 'ramo'],
     ['ultimo-conto', 'Problemi di resto misti', 'L', 'money-rest', 'monete', '50−27, 45−28, 36−19', 'catena'],
     ['spesa', 'Spese e totali', 'L', 'money-sum', 'monete', '19+6, 28+7, 37+8', 'catena'],
-    ['battello', 'Una prova in più: resto da 50', 'S', 'story', 'monete', 'Una prova in più: 50−36', 'storia'],
+    ['battello', 'Una prova in più: resto da 50', 'S', 'story', 'monete', '50−36', 'storia'],
     ['grande-battello', 'Verifica: euro e resto', 'B', 'mixed', 'misto', '10−6, 50−39, 100−73', 'boss'],
   ],
   misure: [
@@ -170,18 +170,19 @@ const ROWS = {
     ['rifornimento', 'Il rifornimento', 'L', 'mass-sum', 'bilancia', '12+5, 24+6, 35+7', 'catena'],
     ['carico', 'Il carico pesante', 'L', 'mass-sum', 'bilancia', '85+16, 64+28, 73+19', 'catena'],
     ['pista-bilancia', 'Pista: la bilancia', 'A', 'tool-arcade', 'arcade', 'Pista «La bilancia» (4 varchi)', 'ramo'],
-    ['lanterna', 'Una prova in più: massa nascosta', 'S', 'story', 'bilancia', 'Una prova in più: 46+8', 'storia'],
-    ['grande-bilancia', 'Verifica: massa e bilancia', 'B', 'mixed', 'misto', '10+5, 32+4, 108', 'boss'],
+    ['lanterna', 'Una prova in più: massa nascosta', 'S', 'story', 'bilancia', '54', 'storia'],
+    ['grande-bilancia', 'Verifica: massa e bilancia', 'B', 'mixed', 'misto', '10+5, 32 vs 36, 108', 'boss'],
   ],
 };
 
 // Una tappa completa, costruita dalla riga compatta.
 function buildTap(world, row, index, rows) {
-  const [id, title, letter, lesson, artifact, prove, unlock, goal] = row;
+  const [id, title, letter, lesson, medium, prove, unlock, goal] = row;
+  const artifact = ['abaco', 'cristalli', 'pietre', 'componenti'].includes(medium) ? 'cubi' : medium;
   const kind = TAP_KINDS[letter];
   let rounds = parseRounds(prove).filter(item => item.kind !== 'text');
   if (kind === 'active') rounds = [];
-  if (kind === 'story' && !rounds.length) rounds = [{ kind: 'sum', a: 5, operation: '+', b: 3 }];
+  if (kind !== 'active' && !rounds.length) throw new Error(`Tappa senza prove valide: ${world}/${id}`);
   if (kind === 'story') rounds = rounds.slice(0, 1);
   if (kind === 'lab' || kind === 'boss') rounds = rounds.slice(0, 3);
   const tap = {

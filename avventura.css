@@ -307,6 +307,10 @@ body.av-active {
 .av-card-grid article.av-tap-extra { border-style: dashed; border-color: #ffcd7388; background: #243f4d; }
 .av-card-grid article.av-tap-extra .av-kicker { color: var(--av-gold); }
 .av-card-grid article.av-tap-extra .av-button { margin-top: .15rem; }
+.av-tap-phase { grid-column:1/-1; margin:.8rem 0 0; padding-bottom:.3rem; border-bottom:1px solid var(--av-border); }
+.av-optional-abacus { margin-top:1rem; }
+.av-optional-abacus summary { cursor:pointer; padding:.4rem 0; }
+.av-optional-abacus [role=img] { display:flex; flex-wrap:wrap; align-items:start; gap:1.5rem; margin:.65rem 0; }
 /* Il video si guarda dentro il percorso: la card occupa la riga intera e il
    lettore sta lì, senza cambiare schermata. */
 .av-card-grid article.av-film-open { grid-column: 1 / -1; }

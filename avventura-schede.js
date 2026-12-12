@@ -120,9 +120,10 @@ export function convertCard(item) {
     task.object=task.unit==='g'?'gomma':'nastro';task.tokens=['g','cm'];r.artifact='cubi';r.skillWorld='misure';
   } else throw new Error(`Tipologia non convertita: ${item.type}`);
   requireData(Number.isFinite(r.target)&&Number.isFinite(r.a),item);
-  const guide=r.skillWorld==='misure'?'Pico':r.skillWorld==='mercato'?'Cora':r.skillWorld==='officina'?'Nova':r.skillWorld==='ponti'?'Fiamma':'Bit';
-  r.dialogue=[{speaker:guide,text:`Ti propongo questa prova: ${item.prompt}`},{speaker:'Milo',text:'Posso provare sul banco e scrivere come ho ragionato. Se cambio idea, tengo il mio progetto.'}];
-  r.prompt=r.dialogue.map(t=>`${t.speaker}: «${t.text}»`).join(' ');
+  r.prompt=item.type==='money_grid'
+    ? `Paghi con ${r.a} €. Metti il costo di ${r.b} € in «Prezzo» e osserva la griglia. Quanto ricevi di resto? Scrivi la sottrazione.`
+    : item.prompt;
+  r.dialogue=[{speaker:'Consegna',text:r.prompt}];
   r.tools=[r.artifact];return r;
 }
 

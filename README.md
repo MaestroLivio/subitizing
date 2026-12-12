@@ -32,6 +32,10 @@ La schermata iniziale è **Argomenti**. Sei argomenti, ognuno con le sue tappe:
 - **Euro, cambi e resto** — monete e banconote, resto, complementi.
 - **Massa e bilancia** — confronto, composizione, massa nascosta.
 
+Da 2.5.0, nel banco di decine e unità si usano **cubetti, barre e piastre**.
+Puoi formare oppure aprire una barra senza perdere il colore dei pezzi.
+[Novità della 2.5.0](RELEASE-NOTES-2.5.0.md).
+
 Ogni argomento ha **12–14 tappe** (banco, strumento, prova, verifica), tutte
 **sempre aperte**: l’ordine è un consiglio, non un cancello. **Video, serie
 graduate e percorsi guidati non sono sezioni a parte**: si incontrano fra una

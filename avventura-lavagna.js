@@ -124,8 +124,9 @@ function hundredArt(color) {
   const id = `lav-grid-${++uid}`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true" class="lav-svg">
     <defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse">
-      <circle cx="5" cy="5" r="3" fill="${color}"/></pattern></defs>
-    <rect x="1.5" y="1.5" width="97" height="97" fill="url(#${id})" stroke="${INK}" stroke-width="3"/></svg>`;
+      <rect width="10" height="10" fill="${color}" stroke="${INK}" stroke-width="1"/></pattern></defs>
+    <rect x="1.5" y="1.5" width="97" height="97" fill="url(#${id})" stroke="${INK}" stroke-width="3"/>
+    <path d="M50 0v100M0 50h100" stroke="${INK}" stroke-width="2"/></svg>`;
 }
 
 function frameArt(color) {
@@ -216,6 +217,15 @@ function weightArt(value, color) {
 
 function groupArt(piece, color) {
   const children = piece?.children || [];
+  const cells = children.every(child => ['cubetto', 'decina', 'centinaio'].includes(child.kind))
+    ? children.flatMap(child => Array(ART.get(child.kind).value).fill(child.color)) : [];
+  if ([5, 10, 100].includes(cells.length)) {
+    const columns = Math.min(10, cells.length);
+    return `<svg viewBox="0 0 ${columns * 10} ${cells.length / columns * 10}" class="lav-svg" aria-hidden="true">
+      ${cells.map((id, i) => `<rect x="${i % columns * 10}" y="${Math.floor(i / columns) * 10}" width="10" height="10" fill="${colorOf(id)}" stroke="${INK}" stroke-width="1"/>`).join('')}
+      ${columns === 10 ? `<path d="M50 0v${cells.length}" stroke="${INK}" stroke-width="2"/>` : ''}
+      ${cells.length === 100 ? `<path d="M0 50h100" stroke="${INK}" stroke-width="2"/>` : ''}</svg>`;
+  }
   const rows = [];
   for (let i = 0; i < children.length; i += 5) rows.push(children.slice(i, i + 5));
   return `<span class="lav-group" style="--u:calc(var(--size) * .34)">${rows.map(row =>
@@ -491,7 +501,9 @@ export function composeOption(pieces) {
   const unit = pieceUnit(pieces[0]);
   if (!unit || unit === 'strumento' || unit === 'testo') return null;
   if (unit === 'euro') return null;
-  if (!pieces.every(piece => pieceUnit(piece) === unit && !piece.children?.length)) return null;
+  const eligible = piece => !piece.children?.length || unit === 'quantita' &&
+    [5, 10].includes(pieceValue(piece)) && piece.children.every(child => child.kind === 'cubetto');
+  if (!pieces.every(piece => pieceUnit(piece) === unit && eligible(piece))) return null;
   return { unit, value: pieces.reduce((sum, piece) => sum + pieceValue(piece), 0) };
 }
 
@@ -557,15 +569,16 @@ function pieceStyle(piece) {
   return `${base};--size:${piece.fit || piece.size}px;--ratio:${piece.ratio || 1}`;
 }
 
-function pieceLabel(piece, pieces) {
+function pieceLabel(piece, pieces, showCounts = false) {
   const spec = ART.get(piece.kind);
   const value = pieceValue(piece);
-  const base = `${spec.label}${value ? `, valore ${value}${unitLabel(spec.unit)}` : ''}`;
+  const base = `${spec.label}${value && (showCounts || !piece.children?.length) ? `, valore ${value}${unitLabel(spec.unit)}` : ''}`;
   if (piece.kind === 'testo') return `Casella di testo: ${piece.text || 'vuota'}. Toccala per modificarla nel pannello dell’oggetto.`;
-  if (piece.kind === 'abaco') return `${base}. ${abacusAltText(piece)}`;
+  if (piece.kind === 'abaco') return `${base}. ${showCounts ? abacusAltText(piece) : 'Tocca una perlina per spostarla.'}`;
   if (piece.kind === 'linea') return `${base}. ${lineAltText(piece)}`;
   if (piece.kind === 'bilancia') {
     const sides = balanceTotals(pieces, piece.id);
+    if (!showCounts) return `${base}. ${sides.sx === sides.dx ? 'Piatti in equilibrio' : `Scende il piatto ${sides.sx > sides.dx ? 'sinistro' : 'destro'}`}.`;
     return `${base}. Sinistro ${sides.sx}${unitLabel(sides.unit || 'grammi')}, destro ${sides.dx}${unitLabel(sides.unit || 'grammi')}.`;
   }
   return `${base}. Frecce per spostare, più e meno per la dimensione.`;
@@ -577,7 +590,7 @@ function pieceMarkup(piece, pieces, showCounts = false) {
   const host = piece.host ? ` data-host="${esc(piece.host)}" data-slot="${Number.isInteger(piece.slot) ? piece.slot : ''}"` : '';
   const count = showCounts && piece.children?.length ? `<span class="lav-badge" aria-hidden="true">${piece.children.length}</span>` : '';
   return `<button type="button" class="lav-piece ${spec.unit === 'strumento' ? 'lav-tool' : ''} ${piece.kind === 'testo' ? 'lav-text-piece' : ''} ${piece.host ? 'hosted' : ''}" data-id="${esc(piece.id)}"${pan}${host} style="${pieceStyle(piece)}"
-    aria-label="${esc(pieceLabel(piece, pieces))}">
+    aria-label="${esc(pieceLabel(piece, pieces, showCounts))}">
     <span class="lav-art" style="--piece-color:${colorOf(piece.color)}">${artifactArt(piece.kind, piece.color, piece)}</span>${count}
   </button>`;
 }
@@ -1985,7 +1998,7 @@ export function bindLavagna(root, api = {}) {
     element.setAttribute('style', pieceStyle(piece));
     const art = element.querySelector('.lav-art');
     if (art) art.innerHTML = artifactArt('testo', piece.color, piece);
-    element.setAttribute('aria-label', pieceLabel(piece, state.pieces));
+    element.setAttribute('aria-label', pieceLabel(piece, state.pieces, state.counts));
   }
 
   root.addEventListener('click', event => {

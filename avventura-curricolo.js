@@ -1,7 +1,7 @@
 // Problemi nuovi, con dati espliciti: nessuna deduzione della consegna dal risultato.
 // Il materiale e la situazione cambiano a ogni variante; i numeri restano ancorati
 // ad alcuni fatti da ricordare e variano per difficoltà.
-export const LAB_VERSION = 4;
+export const LAB_VERSION = 5;
 export const LAB_SKILLS = {
   foresta: ['cinquine', 'Comporre e riconoscere gruppi'],
   piazza: ['decine', 'Decine, unità e cambi'],
@@ -26,10 +26,10 @@ const MATERIALS = {
   cubi_piazza: { tool: 'cubi', one: 'cubetto', many: 'cubetti', container: 'carico', colorA: 'arancioni', colorB: 'blu' },
   abaco: { tool: 'abaco', one: 'gettone', many: 'gettoni', container: 'abaco', colorA: 'arancioni', colorB: 'blu' },
   pietre: { tool: 'pietre', one: 'pietra', many: 'pietre', container: 'ponte', colorA: 'arancioni', colorB: 'blu' },
-  cubi_ponti: { tool: 'cubi', one: 'asse', many: 'assi', container: 'passerella', colorA: 'arancioni', colorB: 'blu' },
+  cubi_ponti: { tool: 'cubi', one: 'cubetto', many: 'cubetti', container: 'vassoio', colorA: 'arancioni', colorB: 'blu' },
   linea_ponti: { tool: 'linea', one: 'passo', many: 'passi', container: 'sentiero', colorA: 'arancioni', colorB: 'blu' },
   componenti: { tool: 'componenti', one: 'ingranaggio', many: 'ingranaggi', container: 'vassoio', colorA: 'viola', colorB: 'blu' },
-  cubi_officina: { tool: 'cubi', one: 'bullone', many: 'bulloni', container: 'cassetta', colorA: 'viola', colorB: 'blu' },
+  cubi_officina: { tool: 'cubi', one: 'cubetto', many: 'cubetti', container: 'vassoio', colorA: 'viola', colorB: 'blu' },
   linea_officina: { tool: 'linea', one: 'salto', many: 'salti', container: 'binario', colorA: 'viola', colorB: 'blu' },
   monete: { tool: 'monete', one: 'euro', many: 'euro', container: 'cassa', colorA: 'del pagamento', colorB: 'del prezzo' },
   bilancia: { tool: 'bilancia', one: 'pesetto', many: 'pesetti', container: 'bilancia', colorA: 'del carico', colorB: 'di prova' },
@@ -39,9 +39,11 @@ const MATERIALS = {
 // missione non mostra sempre uova, cristalli o pietre.
 const ARTIFACTS = {
   foresta: ['nido', 'collana', 'frame', 'nido', 'frame', 'collana', 'nido', 'collana', 'frame', 'nido', 'collana', 'frame'],
-  piazza: ['cristalli', 'cubi_piazza', 'abaco', 'cristalli', 'abaco', 'cubi_piazza', 'cristalli', 'abaco', 'cubi_piazza', 'cristalli', 'cubi_piazza', 'abaco'],
-  ponti: ['pietre', 'cubi_ponti', 'linea_ponti', 'pietre', 'linea_ponti', 'cubi_ponti', 'pietre', 'cubi_ponti', 'linea_ponti', 'pietre', 'linea_ponti', 'cubi_ponti'],
-  officina: ['componenti', 'cubi_officina', 'linea_officina', 'componenti', 'linea_officina', 'cubi_officina', 'componenti', 'cubi_officina', 'linea_officina', 'componenti', 'linea_officina', 'cubi_officina'],
+  piazza: Array(12).fill('cubi_piazza'),
+  ponti: ['cubi_ponti', 'cubi_ponti', 'linea_ponti', 'cubi_ponti', 'linea_ponti', 'cubi_ponti',
+    'cubi_ponti', 'cubi_ponti', 'linea_ponti', 'cubi_ponti', 'linea_ponti', 'cubi_ponti'],
+  officina: ['cubi_officina', 'cubi_officina', 'linea_officina', 'cubi_officina', 'linea_officina', 'cubi_officina',
+    'cubi_officina', 'cubi_officina', 'linea_officina', 'cubi_officina', 'linea_officina', 'cubi_officina'],
   mercato: Array.from({ length: 12 }, () => 'monete'),
   misure: Array.from({ length: 12 }, () => 'bilancia'),
 };
@@ -88,10 +90,10 @@ const STORIES = {
   cubi_piazza: (a, b) => [`Sul carro ci sono ${a} cubetti arancioni.`, `Se ne aggiungono ${b} blu. Quanti cubetti ci sono in tutto?`],
   abaco: (a, b) => [`Nell’abaco ci sono ${a} gettoni arancioni.`, `Se ne infilano ${b} blu. Quanti gettoni segna l’abaco?`],
   pietre: (a, b) => [`Nel mucchio arancione ci sono ${a} pietre.`, `Nel mucchio blu ce ne sono ${b}. Quante pietre ci sono in tutto?`],
-  cubi_ponti: (a, b) => [`Nel mucchio arancione ci sono ${a} assi.`, `Nel mucchio blu ce ne sono ${b}. Quante assi ci sono in tutto?`],
-  linea_ponti: (a, b, via) => [`Sono al passo ${a} della linea dei numeri.`, `Devo percorrere ${b} passi, passando per ${via}. A che passo arrivo?`],
+  cubi_ponti: (a, b) => [`Parti da ${a} cubetti e aggiungine ${b}.`, 'Quanti ne hai in tutto?'],
+  linea_ponti: (a, b, via) => [`Parti da ${a} sulla linea dei numeri.`, `Fai ${b} passi in avanti${via ? `, passando per ${via}` : ''}. Dove arrivi?`],
   componenti: (a, b) => [`Nel vassoio ci sono ${a} ingranaggi.`, `Se ne usano ${b}. Quanti ingranaggi restano?`],
-  cubi_officina: (a, b) => [`Nella cassetta ci sono ${a} bulloni.`, `Se ne usano ${b}. Quanti bulloni restano?`],
+  cubi_officina: (a, b) => [`Parti da ${a} cubetti.`, `Togline ${b}. Quanti ne restano?`],
   linea_officina: (a, b) => [`Sono al passo ${a} del binario.`, `Torno indietro di ${b} passi. A che passo arrivo?`],
 };
 
@@ -126,13 +128,13 @@ function hash(text) {
   for (const char of String(text)) value = Math.imul(value ^ char.codePointAt(0), 16777619);
   return (value >>> 0).toString(36);
 }
-function setupFor(world, material, weigh, subtract, complement) {
-  if (world === 'mercato') return 'Prendi il pagamento. Scomponi la banconota se serve. Sposta nel ripiano «Prezzo» una parte che abbia il valore del biglietto.';
+function setupFor(world, material, weigh, subtract, complement, via) {
+  if (world === 'mercato' && subtract) return 'Prendi il pagamento. Cambia la banconota se serve. Metti il costo in «Prezzo» e controlla che cosa resta.';
   if (weigh) return 'Tocca il cofanetto e i pesetti nel magazzino: vanno sui loro piatti. Puoi restituire un pezzo trascinandolo nel magazzino.';
   if (complement) return 'Prendi tanti posti quanti ne ha la collana intera. Sposta nel ripiano «Occupati» un posto per ogni perlina già presente. Quanti posti restano liberi?';
   if (material.tool === 'linea') return 'La linea dei numeri segna il passo di partenza. Prendi i gruppi dal magazzino e spostali nel ripiano giusto: la linea disegna ogni salto, con i numeri ben leggibili.';
   if (subtract) return 'Prendi la quantità iniziale. Sposta i pezzi usati nel secondo ripiano. Per annullare una presa, riporta il materiale nel magazzino.';
-  if (world === 'ponti') return 'Prepara le due quantità. Seleziona un gruppo blu e usa «Scomponi» se serve. Sposta solo la parte che porta gli arancioni alla decina indicata. Poi riunisci tutto.';
+  if (via) return 'Prepara le due quantità. Sposta dagli elementi blu solo il gruppo che completa la decina. Poi riunisci tutto.';
   return 'Prendi le due quantità nel magazzino. Tocca un gruppo, poi tocca «Insieme» per spostarlo. Ripeti per ogni gruppo. Scrivi il calcolo e premi «Controlliamo insieme».';
 }
 function explainFor(world, material) {
@@ -155,7 +157,8 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
   const artifact = (ARTIFACTS[world] || ARTIFACTS.foresta)[index];
   const material = complement ? MATERIALS.collana : MATERIALS[artifact];
   const subtract = complement || ['officina', 'mercato'].includes(world);
-  const via = world === 'ponti' ? Math.ceil(a / 10) * 10 : null;
+  const nextTen = Math.ceil(a / 10) * 10;
+  const via = world === 'ponti' && nextTen > a && nextTen < a + b ? nextTen : null;
   const op = subtract ? '−' : '+';
   const [skill, label] = complement ? ['complemento', 'Trovare quanto manca'] : weigh ? ['equilibrio', 'Pesare per equilibrio'] : LAB_SKILLS[world];
   const lesson = complement ? 'complemento' : weigh ? 'equilibrio' : world;
@@ -166,6 +169,8 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
   } else if (weigh) {
     first = 'Ho un cofanetto sigillato e non conosco la sua massa.';
     second = 'Quanti grammi servono per portare i due piatti in equilibrio?';
+  } else if (world === 'misure') {
+    [first, second] = massSum(a, b);
   } else if (via && artifact !== 'linea_ponti') {
     // La tappa alla decina è la strategia della storia: va detta, ma il
     // materiale resta quello che il banco disegna davvero.
@@ -173,7 +178,7 @@ export function labProblem(world, variant = 0, tier = 'auto', scope = 'campagna'
   }
   const dialogue = [{ speaker: 'Situazione', text: first }, { speaker: 'Domanda', text: second }];
   const story = dialogue.map(turn => `${turn.speaker}: «${turn.text}»`).join(' ');
-  const setup = setupFor(world, material, weigh, subtract, complement);
+  const setup = setupFor(world, material, weigh, subtract, complement, via);
   const fact = `${a}${subtract ? '-' : '+'}${b}`;
   const hint = material.tool === 'linea'
     ? `Guarda la linea dei numeri: parte dal passo ${a} e mostra ogni salto. ${subtract ? 'Torna indietro' : 'Avanza'} solo della quantità indicata.`
@@ -206,7 +211,8 @@ function materialKeyFor(world, artifact) {
   return MATERIALS[artifact] ? artifact : 'nido';
 }
 
-const TAP_GUIDES = { foresta: 'Olmo', piazza: 'Bit', ponti: 'Fiamma', officina: 'Nova', mercato: 'Cora', misure: 'Pico' };
+const massSum = (a, b) => [`Sul piatto ci sono ${a} g. Aggiungi ${b} g.`, 'Qual è la massa totale in grammi?'];
+const amountOf = (n, material) => `${n} ${n === 1 ? material.one : material.many}`;
 
 export function tapProblem(world, tap, spec, index = 0, tier = 'auto') {
   world = LAB_SKILLS[world] ? world : 'foresta';
@@ -223,9 +229,12 @@ export function tapProblem(world, tap, spec, index = 0, tier = 'auto') {
   const operation = subtract ? '−' : '+';
   const target = weigh ? a : subtract ? a - b : a + b;
   const nextTen = Math.ceil(a / 10) * 10;
-  const via = !weigh && operation === '+' && (tap.lesson === 'add10' || tap.lesson === 'line10') &&
-    nextTen > a && nextTen < target ? nextTen : null;
-  const guide = TAP_GUIDES[world] || 'Milo';
+  const previousTen = Math.floor(a / 10) * 10;
+  const exchange = tap.lesson === 'exchange' && nextTen > a && nextTen <= target;
+  const viaUp = !weigh && !subtract && (exchange || tap.lesson === 'add10' || tap.lesson === 'line10') &&
+    nextTen > a && nextTen < target;
+  const viaDown = subtract && tap.lesson === 'sub10' && previousTen < a && previousTen > target;
+  const via = viaUp ? nextTen : viaDown ? previousTen : null;
   let first, second;
   if (complement) {
     first = `La collana completa ha ${a} posti. ${b} sono già occupati.`;
@@ -243,18 +252,22 @@ export function tapProblem(world, tap, spec, index = 0, tier = 'auto') {
       first = `${market[index % market.length]} costa ${b} euro.`;
       second = `Pago con ${a} euro. Quanto resto devo ricevere?`;
     }
+  } else if (world === 'misure') {
+    [first, second] = massSum(a, b);
   } else if (line) {
-    first = `Sono al passo ${a} ${material.container}.`;
+    first = `Parto da ${a} sulla linea dei numeri.`;
     second = subtract ? `Torno indietro di ${b} passi. A che passo arrivo?` : `Devo percorrere ${b} passi. A che passo arrivo?`;
   } else if (operation === '−') {
-    first = `${guide} ha ${a} ${material.many} nel ${material.container}.`;
-    second = `Ne servono ${b} per il lavoro. Quanti ${material.many} restano?`;
+    first = `Nel ${material.container} ci sono ${amountOf(a, material)}.`;
+    second = `Togline ${b}. Quanti ne restano?`;
   } else {
-    first = `${guide} ha disposto ${a} ${material.many} arancioni.`;
-    second = `Ne arrivano ${b} blu. Quanti ${material.many} ci sono in tutto?`;
+    first = `Parti da ${amountOf(a, material)}. Aggiungine ${b}.`;
+    second = 'Quanti ne hai in tutto?';
   }
-  const dialogue = [{ speaker: guide, text: first }, { speaker: 'Milo', text: second }];
-  const setup = setupFor(world, material, weigh, subtract, complement);
+  if (via) second = `${second} Passa prima per ${via}.`;
+  if (exchange) second = `${second} Riunisci dieci unità in una barra.`;
+  const dialogue = [{ speaker: 'Dati', text: first }, { speaker: 'Domanda', text: second }];
+  const setup = setupFor(world, material, weigh, subtract, complement, via);
   const hint = material.tool === 'linea'
     ? `Guarda la linea dei numeri: parte dal passo ${a}. ${subtract ? 'Torna indietro' : 'Avanza'} solo della quantità indicata.`
     : 'Confronta i dati della domanda con il materiale e i gruppi che hai preparato. Puoi scomporre, ricomporre e cambiare idea.';
@@ -262,8 +275,8 @@ export function tapProblem(world, tap, spec, index = 0, tier = 'auto') {
   return {
     id: `lab-tap-${world}-${tap.id}-${index}`, kind: 'lab', labVersion: LAB_VERSION,
     skillWorld: world, skill: LAB_SKILLS[world][0], label: LAB_SKILLS[world][1], lesson: tap.lesson,
-    a, b, operation, weigh, complement, target, via, tier,
-    prompt: dialogue.map(turn => `${turn.speaker}: «${turn.text}»`).join(' '),
+    a, b, operation, weigh, complement, target, via, exchange, tier,
+    prompt: `${first} ${second}`,
     setup, dialogue, material: material.tool,
     anchor: ANCHORS[world].includes(fact),
     artifact: material.tool,

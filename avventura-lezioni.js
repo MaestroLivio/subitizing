@@ -28,9 +28,9 @@ export const LAB_LESSONS = {
   },
   piazza: {
     title: 'Unire decine e unità', example: ['piazza', 4],
-    narration: 'L’abaco segna ventuno: due gettoni sull’asta delle decine e uno su quella delle unità. Aggiungiamo sei gettoni blu. Ora sull’abaco ci sono due decine e sette unità: ventisette.',
+    narration: 'Ventuno sono due barre da dieci e un cubetto. Aggiungiamo sei cubetti blu. Ora vediamo due decine e sette unità: ventisette.',
     steps: [
-      ['Alla biglietteria l’abaco segna ventuno. Prendi due gruppi da dieci e un gettone arancione: sono due decine e un’unità.', take(10), take(10), take(1)],
+      ['Costruisci ventuno: prendi due barre da dieci e un cubetto arancione.', take(10), take(10), take(1)],
       ['Il secondo carico vale sei. Prendi cinque e uno blu. Porta tutti i gruppi in «Insieme». Osserva le due decine e le sette unità.', take(5, 'blue'), take(1, 'blue'), ...move(1, 'c'), ...move(2, 'c'), ...move(3, 'c'), ...move(4, 'c'), ...move(5, 'c')],
       ['Scrivi 21 + 6 = 27. Le decine e le unità fanno parte dello stesso totale: due decine valgono venti, sette unità valgono sette.', write('21+6=27')],
     ],
@@ -101,6 +101,7 @@ export function lessonExample(lesson) {
 import { tapProblem } from './avventura-curricolo.js';
 import { tapSpecs } from './avventura-tappe.js';
 import { solutionActions } from './avventura-soluzione.js';
+import { labMove, labState } from './avventura-laboratorio.js';
 
 const LESSON_TITLES = {
   five: 'Righe da cinque', add: 'Unire due gruppi', complement: 'Trovare quanto manca',
@@ -208,7 +209,22 @@ export function lessonFor(tap, world = tap.world) {
   const { take, shift, write } = groupActions(actions);
   const steps = [];
   if (take.length) steps.push([stepText('take', example, tap, take), ...take]);
-  if (shift.length) steps.push([stepText('shift', example, tap, shift), ...shift]);
+  if (example.via && example.operation === '+') {
+    const crossing = shift.findLastIndex(([cmd, value]) => cmd === 'move' && value === 'a');
+    steps.push([`Quanto manca a ${example.via}? Cerca quella parte nel gruppo da aggiungere.`]);
+    steps.push([`Sposta ${example.via - example.a} per arrivare a ${example.via}.`, ...shift.slice(0, crossing + 1)]);
+    steps.push([`Ne restano ${example.target - example.via} da aggiungere. ${example.exchange ? 'Forma la barra nuova, poi riunisci tutto.' : 'Ora riunisci tutto.'}`, ...shift.slice(crossing + 1)]);
+  } else if (example.via) {
+    const preview = {};
+    for (const [command, value] of take) labMove(example, preview, command, value);
+    const crossing = shift.findIndex(([command, value]) => {
+      labMove(example, preview, command, value);
+      return labState(preview).visited.includes(example.via);
+    });
+    steps.push([`Quanto devi togliere per scendere a ${example.via}?`]);
+    steps.push([`Togli ${example.a - example.via} per arrivare a ${example.via}.`, ...shift.slice(0, crossing + 1)]);
+    steps.push([`Apri una barra se serve e togli ancora ${example.via - example.target}.`, ...shift.slice(crossing + 1)]);
+  } else if (shift.length) steps.push([stepText('shift', example, tap, shift), ...shift]);
   if (write.length) steps.push([stepText('write', example, tap, write), ...write]);
   const [one, many] = words(tap);
   return {
